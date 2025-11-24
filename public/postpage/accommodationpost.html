@@ -1,262 +1,762 @@
-<!-- public/accommodationpost.html -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <title>Post Accommodation</title>
+  <meta charset="utf-8" />
+  <title>Post Accommodation • SDA / SIL</title>
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <style>
     :root{
-      --primary:#00c2ff;--secondary:#7d2ae8;--bg:#0f1720;--card:rgba(255,255,255,.04);
-      color: #eaf6ff;
+      --primary: #00c2ff;
+      --accent: #7d2ae8;
+      --bg: #071021;
+      --card: rgba(255,255,255,0.04);
+      --muted: #9fd7ff;
+      --ok: #6ad09d;
+      --danger: #ff6b6b;
+      --warning: #ffa500;
+      --glass: rgba(255,255,255,0.03);
+      --badge-bg: rgba(255,255,255,0.04);
     }
-    body{font-family:Segoe UI,Arial,sans-serif;background:linear-gradient(135deg,#071021 0%,#0f1720 100%);min-height:100vh;padding:28px;color:var(--primary)}
-    .wrap{max-width:980px;margin:0 auto;display:grid;grid-template-columns:1fr 420px;gap:20px}
+    *{box-sizing:border-box}
+    body{
+      font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+      background: linear-gradient(135deg,#061323 0%, #071021 100%);
+      color: #eaf6ff;
+      margin: 0;
+      min-height: 100vh;
+      padding: 18px;
+      -webkit-font-smoothing:antialiased;
+    }
+
+    header{
+      display:flex;
+      gap:18px;
+      align-items:center;
+      justify-content:space-between;
+      margin-bottom:18px;
+      flex-wrap:wrap;
+    }
+    .brand{
+      display:flex; gap:12px; align-items:center;
+    }
+    .logo{
+      width:46px; height:46px; border-radius:10px;
+      background:linear-gradient(135deg,var(--primary),var(--accent));
+      display:grid; place-items:center; color:#012; font-weight:700;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.6);
+    }
+    .user-info{
+      background:var(--card);padding:8px 14px;border-radius:8px;
+      font-size:.9rem;color:var(--muted);
+    }
+
+    /* layout */
+    .wrap{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:1fr 480px;gap:20px}
     .card{background:var(--card);padding:18px;border-radius:12px;border:1px solid rgba(255,255,255,.04)}
-    h1{color:#fff;margin-bottom:8px}
-    label{display:block;margin-top:12px;color:#cfefff;font-size:.95rem}
-    input, select, textarea{width:100%;padding:10px;border-radius:8px;border:none;background:rgba(255,255,255,.03);color:#fff}
-    .btn{background:linear-gradient(45deg,var(--primary),var(--secondary));border:none;padding:10px 14px;border-radius:12px;color:#012;cursor:pointer;margin-top:12px}
+    h1{color:#fff;margin:0 0 8px 0}
+    .muted{color:var(--muted);font-size:.95rem}
+    label{display:block;margin-top:10px;color:#cfefff;font-size:.95rem}
+    input[type="text"], input[type="email"], input[type="tel"], input[type="date"], select, textarea{
+      width:100%; padding:10px;border-radius:8px;border:none;background:rgba(255,255,255,.02);color:#eaf6ff;margin-top:6px;
+    }
+    textarea{min-height:96px; resize:vertical}
+    .row{display:flex;gap:8px}
+    .row > *{flex:1}
+
+    .btn{background:linear-gradient(45deg,var(--primary),var(--accent));border:none;padding:10px 14px;border-radius:12px;color:#012;cursor:pointer;margin-top:12px;font-weight:600}
+    .btn:disabled{opacity:0.5;cursor:not-allowed}
+    .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,.04);color:var(--muted)}
+    .btn.warn{background:var(--danger);color:#fff}
+    .btn.ok{background:var(--ok);color:#012}
+
     .small{font-size:.9rem;color:#a6dfff}
     .posts{max-height:72vh;overflow:auto;padding:6px}
-    .post{padding:12px;border-radius:10px;background:rgba(0,0,0,.18);margin-bottom:8px}
-    .thumbs{display:flex;gap:8px;margin-top:8px}
-    .thumbs img{height:64px;border-radius:8px;object-fit:cover}
-    .actions{display:flex;gap:8px;margin-top:8px}
-    .danger{background:#ff6b6b;color:#fff;border:none;padding:8px;border-radius:8px;cursor:pointer}
-    .muted{opacity:.9;color:#cfefff}
-    .note{background:rgba(255,80,80,.08);padding:8px;border-radius:8px;margin-top:8px;color:#ffdad6}
+    .post{padding:12px;border-radius:10px;background:rgba(0,0,0,.18);margin-bottom:12px;border:1px solid rgba(255,255,255,.02);position:relative}
+    .thumbs{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+    .thumbs .thumb-wrap{position:relative;display:inline-block}
+    .thumbs img{height:64px;width:64px;border-radius:8px;object-fit:cover}
+    .thumbs .remove-photo{
+      position:absolute;top:-6px;right:-6px;background:var(--danger);color:#fff;
+      border:none;border-radius:50%;width:20px;height:20px;cursor:pointer;
+      font-size:12px;display:grid;place-items:center;
+    }
+
+    .meta{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}
+    .badge{background:var(--badge-bg);color:#cfefff;padding:6px 8px;border-radius:999px;font-size:.85rem}
+    .tag{background:rgba(0,0,0,.28);padding:6px 8px;border-radius:6px;color:#cfefff;font-size:.85rem}
+
+    .actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+    .note{background:rgba(255,80,80,.06);padding:8px;border-radius:8px;margin-top:8px;color:#ffdad6}
+
+    .status-badge{
+      position:absolute;top:12px;right:12px;padding:6px 12px;border-radius:6px;
+      font-size:.85rem;font-weight:600;
+    }
+    .status-pending{background:var(--warning);color:#012}
+    .status-approved{background:var(--ok);color:#012}
+    .status-rejected{background:var(--danger);color:#fff}
+
+    .alert{padding:12px;border-radius:8px;margin-bottom:12px}
+    .alert-success{background:rgba(106,208,157,.1);color:var(--ok);border:1px solid var(--ok)}
+    .alert-error{background:rgba(255,107,107,.1);color:var(--danger);border:1px solid var(--danger)}
+    .alert-info{background:rgba(0,194,255,.1);color:var(--primary);border:1px solid var(--primary)}
+
+    footer{margin-top:18px;color:#9fd7ff;font-size:.85rem;text-align:center}
+    @media (max-width:1000px){
+      .wrap{grid-template-columns:1fr}
+      header{flex-direction:column;align-items:flex-start;gap:12px}
+    }
+
+    .loading{text-align:center;padding:20px;color:var(--muted)}
+    .spinner{
+      border:3px solid rgba(255,255,255,.1);
+      border-top:3px solid var(--primary);
+      border-radius:50%;width:40px;height:40px;
+      animation:spin 1s linear infinite;margin:0 auto;
+    }
+    @keyframes spin{to{transform:rotate(360deg)}}
   </style>
 </head>
 <body>
+  <header>
+    <div class="brand">
+      <div class="logo">SDA</div>
+      <div>
+        <div style="font-size:18px;font-weight:700">Accommodation Hub</div>
+        <div style="font-size:12px;color:#9fd7ff">Post & Manage Your SDA, SIL & Accessible Homes</div>
+      </div>
+    </div>
+    <div class="user-info" id="userInfo">
+      <span id="userEmail">Loading...</span>
+    </div>
+  </header>
+
   <div class="wrap">
-    <div class="card">
-      <h1>Create / Edit Accommodation</h1>
-      <div class="small">You must provide your email to identify ownership of the post (no auth required for this demo)</div>
+    <!-- LEFT: FORM -->
+    <div class="card" id="formCard">
+      <h1 id="formTitle">Create Accommodation Post</h1>
+      <div class="small">All posts require admin approval before going live.</div>
 
-      <label>Email (your contact)</label>
-      <input id="posterEmail" placeholder="you@example.com" type="email" />
+      <div id="formAlert"></div>
 
-      <label>Title</label>
-      <input id="title" placeholder="Modern SDA Villa" />
+      <label>Title *</label>
+      <input id="title" placeholder="e.g., Modern 2BR SDA Villa" type="text" required/>
 
-      <label>Location</label>
-      <input id="location" placeholder="Suburb, State" />
+      <label>Location *</label>
+      <input id="location" placeholder="Suburb, State" type="text" required/>
 
-      <label>Funding Eligibility</label>
-      <select id="fundingEligibility">
-        <option>NDIS Funded</option>
-        <option>SDA Funding Required</option>
-      </select>
+      <div class="row">
+        <div>
+          <label>Funding Eligibility</label>
+          <select id="fundingEligibility">
+            <option>NDIS Funded</option>
+            <option>SDA Funding Required</option>
+          </select>
+        </div>
+        <div>
+          <label>Design Category</label>
+          <select id="designCategory">
+            <option>Improved Liveability</option>
+            <option>Fully Accessible</option>
+            <option>High Physical Support</option>
+            <option>Robust</option>
+          </select>
+        </div>
+      </div>
 
-      <label>Design Category</label>
-      <select id="designCategory">
-        <option>Improved Liveability</option>
-        <option>Fully Accessible</option>
-        <option>High Physical Support</option>
-        <option>Robust</option>
-      </select>
+      <div class="row">
+        <div>
+          <label>SIL Availability</label>
+          <select id="silAvailability"><option>No</option><option>Yes</option></select>
+        </div>
+        <div>
+          <label>Short-Term / Respite</label>
+          <select id="respiteAvailability"><option>No</option><option>Yes</option></select>
+        </div>
+      </div>
 
-      <label>Short-Term Respite</label>
-      <select id="respiteAvailability"><option>No</option><option>Yes</option></select>
-      <label>SIL Availability</label>
-      <select id="silAvailability"><option>No</option><option>Yes</option></select>
-
-      <label>Stay Length</label>
+      <label>Available From (Optional)</label>
       <input id="stayLength" type="date" />
 
-      <label>Accessibility Features (comma separated)</label>
-      <input id="accessibilityFeatures" placeholder="Wheelchair Accessible, Hoist Ready" />
-
-      <label>Description</label>
-      <textarea id="description" rows="4" placeholder="Add any details..."></textarea>
-
-      <div style="display:flex;gap:8px;align-items:center;margin-top:8px">
-        <input id="photoFiles" type="file" multiple accept="image/*" />
-        <button id="uploadPhotosBtn" class="btn">Upload Photos (after create)</button>
+      <label style="margin-top:12px">Accessibility Features</label>
+      <div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap">
+        <label class="tag"><input id="accWheel" type="checkbox" style="margin-right:6px"/> Wheelchair Accessible</label>
+        <label class="tag"><input id="accSmart" type="checkbox" style="margin-right:6px"/> Smart Home</label>
+        <label class="tag"><input id="accHoist" type="checkbox" style="margin-right:6px"/> Hoist Ready</label>
       </div>
 
-      <div style="display:flex;gap:8px">
-        <button id="createBtn" class="btn">Create Post (send for approval)</button>
-        <button id="updateBtn" class="btn" style="display:none;background:#6ad09d">Save Edit</button>
+      <label>Description *</label>
+      <textarea id="description" placeholder="Describe the property, amenities, support services, transport links..." required></textarea>
+
+      <label style="margin-top:8px">Photos (Max 6)</label>
+      <input id="photoFiles" type="file" multiple accept="image/*" />
+      <div id="photoPreview" class="thumbs" style="margin-top:8px"></div>
+
+      <div style="display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap">
+        <button id="createBtn" class="btn">Create Post</button>
+        <button id="updateBtn" class="btn ok" style="display:none">Save Changes</button>
+        <button id="resetBtn" class="btn ghost">Reset Form</button>
       </div>
 
-      <div id="status" style="margin-top:8px"></div>
+      <div id="status" style="margin-top:10px"></div>
     </div>
 
+    <!-- RIGHT: MY POSTS -->
     <div class="card">
-      <h3>Your Posts</h3>
-      <div class="small">Enter your email above then click "Load My Posts" to manage them.</div>
-      <div style="display:flex;gap:8px;margin-top:8px">
-        <button id="loadPosts" class="btn">Load My Posts</button>
+      <div style="display:flex;gap:8px;align-items:center;justify-content:space-between">
+        <h2 style="margin:0;font-size:1.2rem">My Posts</h2>
+        <button id="refreshBtn" class="btn ghost" style="margin:0">Refresh</button>
       </div>
 
-      <div class="posts" id="postsList"></div>
+      <div style="margin-top:10px;display:flex;gap:8px">
+        <button class="filter-btn active" data-filter="all">All</button>
+        <button class="filter-btn" data-filter="pending">Pending</button>
+        <button class="filter-btn" data-filter="approved">Approved</button>
+        <button class="filter-btn" data-filter="rejected">Rejected</button>
+      </div>
+
+      <div class="posts" id="postsList">
+        <div class="loading">
+          <div class="spinner"></div>
+          <div style="margin-top:10px">Loading your posts...</div>
+        </div>
+      </div>
     </div>
   </div>
 
+  <footer>
+    Your posts will be reviewed by admin before appearing publicly. You can edit or delete your posts anytime.
+  </footer>
+
 <script>
-const base = "/accommodation";
+const API_BASE = "/accommodation";
+let userEmail = null;
 let editingId = null;
+let selectedFiles = [];
+let currentFilter = "all";
 
-function showStatus(msg, ok=true){
-  const el = document.getElementById("status");
-  el.textContent = msg; el.style.color = ok ? "#a6ffd8" : "#ffd1d1";
+// ---------- INIT ----------
+async function init(){
+  // Get user email from session/cookie (you should implement proper auth)
+  // For now, we'll prompt or use localStorage
+  userEmail = localStorage.getItem("userEmail");
+  if (!userEmail) {
+    userEmail = prompt("Enter your email to continue:");
+    if (!userEmail) {
+      alert("Email is required to post accommodation");
+      window.location.href = "/index.html";
+      return;
+    }
+    localStorage.setItem("userEmail", userEmail);
+  }
+  document.getElementById("userEmail").textContent = userEmail;
+  await loadMyPosts();
 }
 
-document.getElementById("createBtn").addEventListener("click", async () => {
-  const payload = collectForm();
-  if (!payload.posterEmail) return showStatus("Provide your email", false);
-  const res = await fetch(base + "/post", {
-    method: "POST",
-    headers: {"Content-Type":"application/json"},
-    body: JSON.stringify(payload)
-  });
-  const j = await res.json();
-  if (j.success){
-    showStatus("Created. Post is pending admin approval.");
-    editingId = j.post._id;
-    document.getElementById("updateBtn").style.display = "inline-block";
-    // upload photos if any selected
-    await uploadPhotosIfAny(editingId);
-    loadMyPosts();
-  } else showStatus(j.message || "Create failed", false);
-});
+// ---------- DOM REFS ----------
+const els = {
+  title: document.getElementById("title"),
+  location: document.getElementById("location"),
+  fundingEligibility: document.getElementById("fundingEligibility"),
+  designCategory: document.getElementById("designCategory"),
+  silAvailability: document.getElementById("silAvailability"),
+  respiteAvailability: document.getElementById("respiteAvailability"),
+  stayLength: document.getElementById("stayLength"),
+  accWheel: document.getElementById("accWheel"),
+  accSmart: document.getElementById("accSmart"),
+  accHoist: document.getElementById("accHoist"),
+  description: document.getElementById("description"),
+  photoFiles: document.getElementById("photoFiles"),
+  photoPreview: document.getElementById("photoPreview"),
+  createBtn: document.getElementById("createBtn"),
+  updateBtn: document.getElementById("updateBtn"),
+  resetBtn: document.getElementById("resetBtn"),
+  status: document.getElementById("status"),
+  postsList: document.getElementById("postsList"),
+  formAlert: document.getElementById("formAlert"),
+  formTitle: document.getElementById("formTitle")
+};
 
-document.getElementById("uploadPhotosBtn").addEventListener("click", async () => {
-  if (!editingId) return showStatus("Create the post first (it becomes pending).", false);
-  await uploadPhotosIfAny(editingId);
-});
-
-async function uploadPhotosIfAny(id){
-  const input = document.getElementById("photoFiles");
-  if (!input.files.length) return showStatus("No photos selected", false);
-  const fd = new FormData();
-  for (const f of input.files) fd.append("photos", f);
-  const res = await fetch(`${base}/${id}/photo`, { method: "POST", body: fd });
-  const j = await res.json();
-  if (j.success) showStatus("Photos uploaded");
-  else showStatus("Upload error", false);
+// ---------- HELPERS ----------
+function showStatus(msg, type="info"){
+  els.status.innerHTML = `<div class="alert alert-${type}">${msg}</div>`;
+  setTimeout(() => els.status.innerHTML = "", 5000);
 }
 
+function showFormAlert(msg, type="info"){
+  els.formAlert.innerHTML = `<div class="alert alert-${type}">${msg}</div>`;
+  setTimeout(() => els.formAlert.innerHTML = "", 5000);
+}
+
+function escapeHtml(s){
+  if(!s) return "";
+  return s.replaceAll("&","&amp;").replaceAll("<","<").replaceAll(">",">");
+}
+
+// ---------- FORM HANDLING ----------
 function collectForm(){
   return {
-    posterEmail: document.getElementById("posterEmail").value.trim(),
-    title: document.getElementById("title").value.trim(),
-    location: document.getElementById("location").value.trim(),
-    fundingEligibility: document.getElementById("fundingEligibility").value,
-    designCategory: document.getElementById("designCategory").value,
-    respiteAvailability: document.getElementById("respiteAvailability").value,
-    silAvailability: document.getElementById("silAvailability").value,
-    stayLength: document.getElementById("stayLength").value,
-    accessibilityFeatures: document.getElementById("accessibilityFeatures").value.split(",").map(s=>s.trim()).filter(Boolean),
-    description: document.getElementById("description").value.trim()
+    posterEmail: userEmail,
+    title: els.title.value.trim(),
+    location: els.location.value.trim(),
+    fundingEligibility: els.fundingEligibility.value,
+    designCategory: els.designCategory.value,
+    silAvailability: els.silAvailability.value,
+    respiteAvailability: els.respiteAvailability.value,
+    stayLength: els.stayLength.value || null,
+    accessibilityFeatures: [
+      els.accWheel.checked ? "Wheelchair Accessible" : null,
+      els.accSmart.checked ? "Smart Home" : null,
+      els.accHoist.checked ? "Hoist Ready" : null
+    ].filter(Boolean),
+    description: els.description.value.trim()
   };
 }
 
-document.getElementById("loadPosts").addEventListener("click", loadMyPosts);
-
-async function loadMyPosts(){
-  const email = document.getElementById("posterEmail").value.trim();
-  if (!email) return showStatus("Enter your email then click Load My Posts", false);
-  const res = await fetch(`${base}/mine?email=${encodeURIComponent(email)}`);
-  const j = await res.json();
-  if (!j.success) return showStatus("Failed to load posts", false);
-  const list = j.data;
-  const container = document.getElementById("postsList");
-  container.innerHTML = "";
-  if (!list.length) container.innerHTML = "<div class='small muted'>No posts yet.</div>";
-  for (const p of list) {
-    const el = document.createElement("div");
-    el.className = "post";
-    el.innerHTML = `
-      <div style="display:flex;justify-content:space-between">
-        <div>
-          <strong style="color:#fff">${escapeHtml(p.title||"(no title)")}</strong>
-          <div class="muted">${escapeHtml(p.location||"")}</div>
-        </div>
-        <div class="small muted">${new Date(p.createdAt).toLocaleString()}</div>
-      </div>
-      <div class="small" style="margin-top:8px">Status: <strong>${p.status}</strong></div>
-      ${p.status === "rejected" ? `<div class="note">Rejected: ${escapeHtml(p.rejectionNote||"")}</div>` : ""}
-      <div style="margin-top:8px">${escapeHtml(p.description||"")}</div>
-      ${p.photos && p.photos.length ? `<div class="thumbs">${p.photos.map(u=>`<img src="${u}" />`).join("")}</div>` : ""}
-      <div class="actions">
-        <button data-edit="${p._id}" class="btn">Edit</button>
-        <button data-upload="${p._id}" class="btn">Add Photo</button>
-        <button data-delete="${p._id}" class="danger">Delete</button>
-        ${p.status === "approved" ? `<button data-view="${p._id}" class="btn">View Public</button>` : ""}
-      </div>
-    `;
-    container.appendChild(el);
-  }
-
-  // action delegation
-  container.querySelectorAll("[data-edit]").forEach(b => b.addEventListener("click", async e => {
-    const id = e.target.dataset.edit;
-    const post = list.find(x => x._id === id);
-    if (!post) return;
-    editingId = id;
-    document.getElementById("updateBtn").style.display = "inline-block";
-    // fill form
-    document.getElementById("title").value = post.title || "";
-    document.getElementById("location").value = post.location || "";
-    document.getElementById("fundingEligibility").value = post.fundingEligibility || "NDIS Funded";
-    document.getElementById("designCategory").value = post.designCategory || "Improved Liveability";
-    document.getElementById("respiteAvailability").value = post.respiteAvailability || "No";
-    document.getElementById("silAvailability").value = post.silAvailability || "No";
-    document.getElementById("stayLength").value = post.stayLength || "";
-    document.getElementById("accessibilityFeatures").value = (post.accessibilityFeatures || []).join(", ");
-    document.getElementById("description").value = post.description || "";
-    showStatus("Loaded post into form for editing. Make changes then click Save Edit.");
-  }));
-
-  container.querySelectorAll("[data-upload]").forEach(b => b.addEventListener("click", async e => {
-    const id = e.target.dataset.upload;
-    editingId = id;
-    showStatus("Select files on the left and press Upload Photos (after create).");
-  }));
-
-  container.querySelectorAll("[data-delete]").forEach(b => b.addEventListener("click", async e => {
-    const id = e.target.dataset.delete;
-    if (!confirm("Delete this post?")) return;
-    const email = document.getElementById("posterEmail").value.trim();
-    const resDel = await fetch(`${base}/${id}`, {
-      method: "DELETE",
-      headers: {"Content-Type":"application/json"},
-      body: JSON.stringify({ posterEmail: email })
-    });
-    const rj = await resDel.json();
-    if (rj.success) {
-      showStatus("Deleted");
-      loadMyPosts();
-    } else showStatus("Delete failed", false);
-  }));
-
-  container.querySelectorAll("[data-view]").forEach(b => b.addEventListener("click", e => {
-    const id = e.target.dataset.view;
-    window.open(`/accommodation.html?id=${id}`, "_blank");
-  }));
+function fillForm(post){
+  els.title.value = post.title || "";
+  els.location.value = post.location || "";
+  els.fundingEligibility.value = post.fundingEligibility || "NDIS Funded";
+  els.designCategory.value = post.designCategory || "Improved Liveability";
+  els.silAvailability.value = post.silAvailability || "No";
+  els.respiteAvailability.value = post.respiteAvailability || "No";
+  els.stayLength.value = post.stayLength || "";
+  els.accWheel.checked = (post.accessibilityFeatures || []).includes("Wheelchair Accessible");
+  els.accSmart.checked = (post.accessibilityFeatures || []).includes("Smart Home");
+  els.accHoist.checked = (post.accessibilityFeatures || []).includes("Hoist Ready");
+  els.description.value = post.description || "";
+  renderPhotoPreview(post.photos || []);
 }
 
-document.getElementById("updateBtn").addEventListener("click", async () => {
-  if (!editingId) return showStatus("No post selected for edit", false);
-  const payload = collectForm();
-  payload.posterEmail = document.getElementById("posterEmail").value.trim();
-  const res = await fetch(`${base}/${editingId}`, {
-    method: "PATCH",
-    headers: {"Content-Type":"application/json"},
-    body: JSON.stringify(payload)
-  });
-  const j = await res.json();
-  if (j.success) {
-    showStatus("Saved. If it was rejected earlier it's returned to pending.");
-    await uploadPhotosIfAny(editingId);
-    loadMyPosts();
-  } else showStatus(j.message || "Update failed", false);
+function resetForm(){
+  editingId = null;
+  selectedFiles = [];
+  els.title.value = "";
+  els.location.value = "";
+  els.fundingEligibility.value = "NDIS Funded";
+  els.designCategory.value = "Improved Liveability";
+  els.silAvailability.value = "No";
+  els.respiteAvailability.value = "No";
+  els.stayLength.value = "";
+  els.accWheel.checked = false;
+  els.accSmart.checked = false;
+  els.accHoist.checked = false;
+  els.description.value = "";
+  els.photoFiles.value = "";
+  els.photoPreview.innerHTML = "";
+  els.createBtn.style.display = "inline-block";
+  els.updateBtn.style.display = "none";
+  els.formTitle.textContent = "Create Accommodation Post";
+  showFormAlert("Form reset", "info");
+}
+
+// ---------- PHOTO HANDLING ----------
+function renderPhotoPreview(existingPhotos = []){
+  els.photoPreview.innerHTML = "";
+  
+  // Show existing photos (from server)
+  for (const url of existingPhotos){
+    const wrap = document.createElement("div");
+    wrap.className = "thumb-wrap";
+    wrap.innerHTML = `
+      <img src="${url}" />
+      <button class="remove-photo" data-url="${url}" title="Remove">×</button>
+    `;
+    els.photoPreview.appendChild(wrap);
+  }
+
+  // Show newly selected files
+  for (let i = 0; i < selectedFiles.length; i++){
+    const file = selectedFiles[i];
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const wrap = document.createElement("div");
+      wrap.className = "thumb-wrap";
+      wrap.innerHTML = `
+        <img src="${e.target.result}" />
+        <button class="remove-photo" data-index="${i}" title="Remove">×</button>
+      `;
+      els.photoPreview.appendChild(wrap);
+    };
+    reader.readAsDataURL(file);
+  }
+}
+
+els.photoFiles.addEventListener("change", (e) => {
+  const files = Array.from(e.target.files);
+  selectedFiles = [...selectedFiles, ...files];
+  if (selectedFiles.length > 6) {
+    showFormAlert("Maximum 6 photos allowed", "error");
+    selectedFiles = selectedFiles.slice(0, 6);
+  }
+  renderPhotoPreview(editingId ? [] : []);
 });
 
-function escapeHtml(s){ if(!s) return ""; return s.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;"); }
+// Delegate remove photo
+els.photoPreview.addEventListener("click", async (e) => {
+  if (e.target.classList.contains("remove-photo")){
+    const url = e.target.dataset.url;
+    const index = e.target.dataset.index;
+    
+    if (url && editingId){
+      // Remove from server
+      if (!confirm("Delete this photo from server?")) return;
+      try {
+        const res = await fetch(`${API_BASE}/${editingId}/photo`, {
+          method: "DELETE",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({ photoUrl: url, posterEmail: userEmail })
+        });
+        const data = await res.json();
+        if (data.success){
+          showFormAlert("Photo deleted", "success");
+          // Reload post to update
+          const postRes = await fetch(`${API_BASE}/${editingId}`);
+          const postData = await postRes.json();
+          if (postData.success) fillForm(postData.data);
+        } else {
+          showFormAlert(data.message || "Failed to delete photo", "error");
+        }
+      } catch (err) {
+        showFormAlert("Error deleting photo", "error");
+      }
+    } else if (index !== undefined){
+      // Remove from selectedFiles
+      selectedFiles.splice(parseInt(index), 1);
+      renderPhotoPreview();
+    }
+  }
+});
+
+// ---------- CREATE POST ----------
+els.createBtn.addEventListener("click", async () => {
+  const data = collectForm();
+  if (!data.title || !data.location || !data.description){
+    showFormAlert("Title, location, and description are required", "error");
+    return;
+  }
+
+  els.createBtn.disabled = true;
+  els.createBtn.textContent = "Creating...";
+
+  try {
+    // Create post
+    const res = await fetch(`${API_BASE}/post`, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(data)
+    });
+    const result = await res.json();
+    
+    if (!result.success){
+      showFormAlert(result.message || "Failed to create post", "error");
+      return;
+    }
+
+    const postId = result.post._id;
+
+    // Upload photos if any
+    if (selectedFiles.length > 0){
+      const formData = new FormData();
+      for (const file of selectedFiles){
+        formData.append("photos", file);
+      }
+      
+      const photoRes = await fetch(`${API_BASE}/${postId}/photo`, {
+        method: "POST",
+        body: formData
+      });
+      const photoResult = await photoRes.json();
+      if (!photoResult.success){
+        showFormAlert("Post created but photo upload failed", "error");
+      }
+    }
+
+    showFormAlert("Post created successfully! Awaiting admin approval.", "success");
+    resetForm();
+    await loadMyPosts();
+  } catch (err) {
+    console.error(err);
+    showFormAlert("Error creating post", "error");
+  } finally {
+    els.createBtn.disabled = false;
+    els.createBtn.textContent = "Create Post";
+  }
+});
+
+// ---------- UPDATE POST ----------
+els.updateBtn.addEventListener("click", async () => {
+  if (!editingId) return;
+  
+  const data = collectForm();
+  if (!data.title || !data.location || !data.description){
+    showFormAlert("Title, location, and description are required", "error");
+    return;
+  }
+
+  els.updateBtn.disabled = true;
+  els.updateBtn.textContent = "Saving...";
+
+  try {
+    // Update post data
+    const res = await fetch(`${API_BASE}/${editingId}`, {
+      method: "PATCH",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(data)
+    });
+    const result = await res.json();
+    
+    if (!result.success){
+      showFormAlert(result.message || "Failed to update post", "error");
+      return;
+    }
+
+    // Upload new photos if any
+    if (selectedFiles.length > 0){
+      const formData = new FormData();
+      for (const file of selectedFiles){
+        formData.append("photos", file);
+      }
+      
+      const photoRes = await fetch(`${API_BASE}/${editingId}/photo`, {
+        method: "POST",
+        body: formData
+      });
+      const photoResult = await photoRes.json();
+      if (!photoResult.success){
+        showFormAlert("Post updated but photo upload failed", "error");
+      }
+    }
+
+    showFormAlert("Post updated successfully!", "success");
+    resetForm();
+    await loadMyPosts();
+  } catch (err) {
+    console.error(err);
+    showFormAlert("Error updating post", "error");
+  } finally {
+    els.updateBtn.disabled = false;
+    els.updateBtn.textContent = "Save Changes";
+  }
+});
+
+els.resetBtn.addEventListener("click", resetForm);
+
+// ---------- LOAD MY POSTS ----------
+async function loadMyPosts(){
+  try {
+    const res = await fetch(`${API_BASE}/mine?email=${encodeURIComponent(userEmail)}`);
+    const data = await res.json();
+    
+    if (!data.success){
+      els.postsList.innerHTML = `<div class="alert alert-error">Failed to load posts</div>`;
+      return;
+    }
+
+    renderPosts(data.data || []);
+  } catch (err) {
+    console.error(err);
+    els.postsList.innerHTML = `<div class="alert alert-error">Error loading posts</div>`;
+  }
+}
+
+function renderPosts(posts){
+  // Filter by current filter
+  let filtered = posts;
+  if (currentFilter !== "all"){
+    filtered = posts.filter(p => p.status === currentFilter);
+  }
+
+  if (filtered.length === 0){
+    els.postsList.innerHTML = `<div class="small muted" style="text-align:center;padding:20px">No posts found</div>`;
+    return;
+  }
+
+  els.postsList.innerHTML = "";
+  
+  for (const post of filtered){
+    const el = document.createElement("div");
+    el.className = "post";
+    
+    const statusClass = `status-${post.status}`;
+    const statusText = post.status.charAt(0).toUpperCase() + post.status.slice(1);
+    
+    el.innerHTML = `
+      <div class="status-badge ${statusClass}">${statusText}</div>
+      <strong style="color:#fff;font-size:1.05rem">${escapeHtml(post.title || "(no title)")}</strong>
+      <div class="muted" style="margin-top:4px">${escapeHtml(post.location||"")}</div>
+      <div class="meta">
+        <div class="badge">${escapeHtml(post.designCategory || "")}</div>
+        <div class="badge">${escapeHtml(post.fundingEligibility || "")}</div>
+        <div class="badge">SIL: ${escapeHtml(post.silAvailability || "No")}</div>
+      </div>
+      ${post.accessibilityFeatures && post.accessibilityFeatures.length ? `<div style="margin-top:8px">${post.accessibilityFeatures.map(a=>`<span class="tag">${escapeHtml(a)}</span>`).join(" ")}</div>` : ""}
+      <div style="margin-top:8px;font-size:.9rem">${escapeHtml((post.description || "").slice(0,150))}${(post.description||"").length>150?"...":""}</div>
+      ${post.photos && post.photos.length ? `<div class="thumbs" style="margin-top:8px">${post.photos.map(u=>`<img src="${u}" />`).join("")}</div>` : ""}
+      ${post.status === "rejected" && post.rejectionNote ? `<div class="note">Rejection reason: ${escapeHtml(post.rejectionNote)}</div>` : ""}
+      <div class="actions">
+        <button class="btn ghost" data-edit="${post._id}">Edit</button>
+        <button class="btn warn" data-delete="${post._id}">Delete</button>
+        ${post.status === "approved" ? `<button class="btn" data-view="${post._id}">View Public</button>` : ""}
+        ${post.interested && post.interested.length > 0 ? `<button class="btn ok" data-interested="${post._id}">View Interested (${post.interested.length})</button>` : ""}
+      </div>
+      <div style="margin-top:8px;font-size:.8rem;color:#9fd7ff">
+        Created: ${new Date(post.createdAt).toLocaleString()} | Updated: ${new Date(post.updatedAt).toLocaleString()}
+      </div>
+    `;
+    
+    els.postsList.appendChild(el);
+  }
+
+  // Attach event handlers
+  els.postsList.querySelectorAll("[data-edit]").forEach(btn => {
+    btn.addEventListener("click", async (e) => {
+      const id = e.currentTarget.dataset.edit;
+      await loadPostForEdit(id);
+    });
+  });
+
+  els.postsList.querySelectorAll("[data-delete]").forEach(btn => {
+    btn.addEventListener("click", async (e) => {
+      const id = e.currentTarget.dataset.delete;
+      await deletePost(id);
+    });
+  });
+
+  els.postsList.querySelectorAll("[data-view]").forEach(btn => {
+    btn.addEventListener("click", (e) => {
+      const id = e.currentTarget.dataset.view;
+      window.open(`/accommodation.html?id=${id}`, "_blank");
+    });
+  });
+
+  els.postsList.querySelectorAll("[data-interested]").forEach(btn => {
+    btn.addEventListener("click", async (e) => {
+      const id = e.currentTarget.dataset.interested;
+      await viewInterestedUsers(id);
+    });
+  });
+}
+
+// ---------- EDIT POST ----------
+async function loadPostForEdit(id){
+  try {
+    const res = await fetch(`${API_BASE}/${id}`);
+    const data = await res.json();
+    
+    if (!data.success){
+      showFormAlert("Failed to load post", "error");
+      return;
+    }
+
+    editingId = id;
+    selectedFiles = [];
+    fillForm(data.data);
+    els.createBtn.style.display = "none";
+    els.updateBtn.style.display = "inline-block";
+    els.formTitle.textContent = "Edit Accommodation Post";
+    
+    // Scroll to form
+    document.getElementById("formCard").scrollIntoView({behavior: "smooth"});
+    showFormAlert("Post loaded for editing", "info");
+  } catch (err) {
+    console.error(err);
+    showFormAlert("Error loading post", "error");
+  }
+}
+
+// ---------- DELETE POST ----------
+async function deletePost(id){
+  if (!confirm("Are you sure you want to delete this post? This cannot be undone.")){
+    return;
+  }
+
+  try {
+    const res = await fetch(`${API_BASE}/${id}`, {
+      method: "DELETE",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({ posterEmail: userEmail })
+    });
+    const data = await res.json();
+    
+    if (data.success){
+      showStatus("Post deleted successfully", "success");
+      await loadMyPosts();
+    } else {
+      showStatus(data.message || "Failed to delete post", "error");
+    }
+  } catch (err) {
+    console.error(err);
+    showStatus("Error deleting post", "error");
+  }
+}
+
+// ---------- VIEW INTERESTED USERS ----------
+async function viewInterestedUsers(id){
+  try {
+    const res = await fetch(`${API_BASE}/${id}/interested?posterEmail=${encodeURIComponent(userEmail)}`);
+    const data = await res.json();
+    
+    if (!data.success){
+      alert("Failed to load interested users");
+      return;
+    }
+
+    const users = data.data || [];
+    if (users.length === 0){
+      alert("No interested users yet");
+      return;
+    }
+
+    let msg = "Interested Users:\n\n";
+    users.forEach((u, i) => {
+      msg += `${i+1}. ${u.name}\n`;
+      msg += `   Email: ${u.email || "N/A"}\n`;
+      msg += `   Phone: ${u.phone || "N/A"}\n`;
+      msg += `   Message: ${u.message || "N/A"}\n`;
+      msg += `   Date: ${new Date(u.createdAt).toLocaleString()}\n\n`;
+    });
+
+    alert(msg);
+  } catch (err) {
+    console.error(err);
+    alert("Error loading interested users");
+  }
+}
+
+// ---------- FILTER BUTTONS ----------
+document.querySelectorAll(".filter-btn").forEach(btn => {
+  btn.addEventListener("click", (e) => {
+    document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+    e.currentTarget.classList.add("active");
+    currentFilter = e.currentTarget.dataset.filter;
+    loadMyPosts();
+  });
+});
+
+// ---------- REFRESH ----------
+document.getElementById("refreshBtn").addEventListener("click", loadMyPosts);
+
+// ---------- INIT ----------
+init();
 </script>
+
+<style>
+.filter-btn{
+  background:transparent;
+  border:1px solid rgba(255,255,255,.04);
+  color:var(--muted);
+  padding:6px 12px;
+  border-radius:6px;
+  cursor:pointer;
+  font-size:.9rem;
+}
+.filter-btn.active{
+  background:linear-gradient(45deg,var(--primary),var(--accent));
+  color:#012;
+  border:none;
+  font-weight:600;
+}
+</style>
 </body>
 </html>

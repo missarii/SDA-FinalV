@@ -250,15 +250,18 @@ router.patch("/:id", async (req, res) => {
   }
 });
 
-// delete a post (poster)
+// delete a post (poster or admin)
 router.delete("/:id", async (req, res) => {
   try {
     const { id } = req.params;
-    const { posterEmail } = req.body;
-    if (!posterEmail) return res.status(400).json({ success: false, message: "posterEmail required" });
+    const { posterEmail, isAdmin } = req.body;
     const doc = await Accommodation.findById(id);
     if (!doc) return res.status(404).json({ success: false, message: "Not found" });
-    if (doc.posterEmail !== posterEmail) return res.status(401).json({ success: false, message: "unauthorized" });
+    
+    // Allow deletion if poster or admin
+    if (!isAdmin && (!posterEmail || doc.posterEmail !== posterEmail)) {
+      return res.status(401).json({ success: false, message: "unauthorized" });
+    }
 
     // remove photo files
     for (const p of doc.photos || []) {
@@ -266,11 +269,100 @@ router.delete("/:id", async (req, res) => {
       const full = path.join(UPLOAD_DIR, filename);
       try { await fs.unlink(full); } catch (_) {}
     }
-    await doc.remove();
+    await Accommodation.findByIdAndDelete(id);
     res.json({ success: true, message: "Deleted" });
   } catch (err) {
     console.error(err);
-    res.status(500).json({ success: false });
+    res.status(500).json({ success: false, message: "Server error" });
+  }
+});
+
+// delete a specific photo from a post
+router.delete("/:id/photo", async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { photoUrl, posterEmail, isAdmin } = req.body;
+    if (!photoUrl) return res.status(400).json({ success: false, message: "photoUrl required" });
+    
+    const doc = await Accommodation.findById(id);
+    if (!doc) return res.status(404).json({ success: false, message: "Post not found" });
+    
+    // Allow deletion if poster or admin
+    if (!isAdmin && (!posterEmail || doc.posterEmail !== posterEmail)) {
+      return res.status(401).json({ success: false, message: "unauthorized" });
+    }
+
+    // Remove from array
+    doc.photos = doc.photos.filter(p => p !== photoUrl);
+    doc.updatedAt = new Date();
+    await doc.save();
+
+    // Delete physical file
+    const filename = path.basename(photoUrl);
+    const full = path.join(UPLOAD_DIR, filename);
+    try { await fs.unlink(full); } catch (e) { console.warn("File delete failed:", e.message); }
+
+    res.json({ success: true, message: "Photo deleted", photos: doc.photos });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false, message: "Server error" });
+  }
+});
+
+// admin edit post (full edit capability)
+router.patch("/:id/admin-edit", async (req, res) => {
+  try {
+    const { id } = req.params;
+    const body = req.body;
+    const doc = await Accommodation.findById(id);
+    if (!doc) return res.status(404).json({ success: false, message: "Not found" });
+
+    // Admin can edit any field
+    const allowed = [
+      "title","location","fundingEligibility","designCategory",
+      "silAvailability","respiteAvailability","stayLength","accessibilityFeatures",
+      "description","status","rejectionNote"
+    ];
+    for (const key of allowed) {
+      if (body[key] !== undefined) doc[key] = body[key];
+    }
+    doc.updatedAt = new Date();
+    await doc.save();
+    res.json({ success: true, message: "Updated by admin", post: doc });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false, message: "Server error" });
+  }
+});
+
+// get interested users for a post (poster or admin)
+router.get("/:id/interested", async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { posterEmail, isAdmin } = req.query;
+    const doc = await Accommodation.findById(id);
+    if (!doc) return res.status(404).json({ success: false, message: "Not found" });
+    
+    // Only poster or admin can view interested users
+    if (!isAdmin && (!posterEmail || doc.posterEmail !== posterEmail)) {
+      return res.status(401).json({ success: false, message: "unauthorized" });
+    }
+
+    res.json({ success: true, data: doc.interested || [] });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false, message: "Server error" });
+  }
+});
+
+// get all posts (admin only - for management)
+router.get("/admin/all", async (req, res) => {
+  try {
+    const list = await Accommodation.find({}).sort({ createdAt: -1 });
+    res.json({ success: true, data: list });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false, message: "Server error" });
   }
 });
 

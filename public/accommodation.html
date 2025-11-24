@@ -1,4 +1,3 @@
-<!-- public/accommodation.html -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,33 +5,69 @@
   <title>Accommodation Listings</title>
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <style>
-    body{font-family:Segoe UI,Arial,sans-serif;background:#061323;color:#e6f7ff;padding:18px}
+    body{font-family:Segoe UI,Arial,sans-serif;background:#061323;color:#e6f7ff;padding:18px;margin:0}
     .wrap{max-width:1100px;margin:0 auto}
-    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
-    .card{background:rgba(255,255,255,.03);padding:12px;border-radius:8px}
-    img{width:100%;height:180px;object-fit:cover;border-radius:6px}
-    .btn{background:linear-gradient(45deg,#00c2ff,#7d2ae8);border:none;padding:8px 12px;color:#012;border-radius:8px;cursor:pointer}
-    .modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center}
-    .modal .box{background:#04202c;padding:16px;border-radius:8px;width:480px}
-    input,textarea{width:100%;padding:8px;border-radius:8px;border:none;margin-top:8px}
+    .header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:12px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:20px}
+    .card{background:rgba(255,255,255,.03);padding:16px;border-radius:10px;border:1px solid rgba(255,255,255,.04);transition:transform .2s}
+    .card:hover{transform:translateY(-2px);border-color:rgba(0,194,255,.2)}
+    img{width:100%;height:200px;object-fit:cover;border-radius:8px;margin-bottom:12px}
+    .btn{background:linear-gradient(45deg,#00c2ff,#7d2ae8);border:none;padding:10px 16px;color:#012;border-radius:8px;cursor:pointer;font-weight:600;text-decoration:none;display:inline-block}
+    .btn:hover{opacity:.9}
+    .btn-secondary{background:#6ad09d;color:#012}
+    .btn-ghost{background:transparent;border:1px solid rgba(255,255,255,.1);color:#9fd7ff}
+    
+    .modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:1000;backdrop-filter:blur(4px)}
+    .modal.show{display:flex}
+    .modal .box{background:#04202c;padding:24px;border-radius:12px;width:90%;max-width:500px;border:1px solid rgba(255,255,255,.08);box-shadow:0 10px 40px rgba(0,0,0,.5)}
+    .modal h3{margin:0 0 8px 0;color:#fff}
+    .modal .subtitle{color:#9fd7ff;font-size:.9rem;margin-bottom:16px}
+    
+    input,textarea{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,.1);margin-top:8px;background:rgba(255,255,255,.02);color:#eaf6ff;font-family:inherit}
+    input:focus,textarea:focus{outline:none;border-color:#00c2ff}
+    textarea{min-height:80px;resize:vertical}
+    
+    .form-group{margin-bottom:12px}
+    .form-group label{display:block;color:#cfefff;font-size:.9rem;margin-bottom:4px}
+    
+    .alert{padding:10px;border-radius:6px;margin-top:12px;font-size:.9rem}
+    .alert-success{background:rgba(106,208,157,.1);color:#6ad09d;border:1px solid #6ad09d}
+    .alert-error{background:rgba(255,107,107,.1);color:#ff6b6b;border:1px solid #ff6b6b}
+    .alert-info{background:rgba(0,194,255,.1);color:#00c2ff;border:1px solid #00c2ff}
+    
+    .badge{display:inline-block;background:rgba(255,255,255,.04);padding:4px 10px;border-radius:999px;font-size:.85rem;margin:4px 4px 4px 0;color:#cfefff}
+    .tag{display:inline-block;background:rgba(0,0,0,.3);padding:4px 8px;border-radius:6px;font-size:.85rem;margin:4px 4px 4px 0;color:#9fd7ff}
+    
+    .actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+    
+    .loading{text-align:center;padding:40px;color:#9fd7ff}
+    .spinner{border:3px solid rgba(255,255,255,.1);border-top:3px solid #00c2ff;border-radius:50%;width:40px;height:40px;animation:spin 1s linear infinite;margin:0 auto 12px}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    
+    .empty-state{text-align:center;padding:60px 20px;color:#9fd7ff}
+    .empty-state h2{color:#fff;margin-bottom:12px}
+    
+    @media (max-width:768px){
+      .header{flex-direction:column;align-items:stretch}
+      .grid{grid-template-columns:1fr}
+    }
 
-    /* ---------- USER BADGE ---------- */
+    /* User Badge */
     .user-badge {
       position: fixed;
       bottom: 18px;
-      left: 5px;
-      z-index: 1000;
+      left: 18px;
+      z-index: 999;
       display: flex;
       align-items: center;
       gap: 12px;
       background: rgba(0, 0, 0, 0.85);
-      backdrop-filter: blur(12px) saturate(180%);
-      -webkit-backdrop-filter: blur(12px) saturate(180%);
+      backdrop-filter: blur(12px);
       color: #ffffff;
       border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 12px;
       padding: 8px 12px;
-      box-shadow: 0 6px 18px rgba(0,0,0,0.18);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.3);
       cursor: pointer;
       transition: all 0.22s ease;
       min-width: 160px;
@@ -43,164 +78,305 @@
       color:#00c2ff; font-weight:700; font-size:15px;
     }
     .user-badge .meta {
-      display:flex;flex-direction:column;align-items:flex-start;gap:2px;
-      overflow:hidden;
+      display:flex;flex-direction:column;gap:2px;overflow:hidden;
     }
     .user-badge .meta .name { font-size:14px; color:#ffffff; white-space:nowrap; text-overflow:ellipsis; overflow:hidden; max-width:210px;}
     .user-badge .meta .email { font-size:12px; color:#b8c2cc; white-space:nowrap; text-overflow:ellipsis; overflow:hidden; max-width:210px; }
-
-    .user-actions {
-      position: fixed;
-      top: 62px;
-      right: 22px;
-      z-index: 1001;
-      background: #0b1220;
-      color: #ffffff;
-      border-radius: 10px;
-      border: 1px solid rgba(255,255,255,0.06);
-      box-shadow: 0 10px 30px rgba(0,0,0,0.25);
-      overflow: hidden;
-      display: none;
-      min-width:180px;
-    }
-    .user-actions.show { display:block; }
-    .user-actions button {
-      display:flex;gap:8px;align-items:center;padding:10px 12px;width:100%;border:none;background:transparent;color:#ffffff;cursor:pointer;
-      font-size:14px;text-align:left;
-    }
-    .user-actions button:hover { background: rgba(255,255,255,0.03); color:#00c2ff; }
-
-    .login-btn {
-      background: transparent;
-      color: rgba(0, 0, 0, 0.85);
-      border: 1px solid rgba(255,255,255,0.06);
-      padding: 8px 12px;
-      border-radius: 10px;
-      cursor: pointer;
-      font-size: 14px;
-    }
-    .login-btn:hover { background: rgba(255,255,255,0.03); color:#00c2ff; }
-
-    /* small helper */
-    .hidden { display:none; }
   </style>
 </head>
 <body>
 
-  <!-- User Badge -->
-  <div id="userBadge" class="user-badge" aria-haspopup="true" aria-expanded="false" title="Open profile">
+  <!-- User Badge (optional - shows logged in user) -->
+  <div id="userBadge" class="user-badge" style="display:none">
     <div class="avatar" id="avatarInitial">U</div>
     <div class="meta">
-      <div class="name" id="userNameText">Not logged</div>
+      <div class="name" id="userNameText">Guest</div>
       <div class="email" id="userEmailText"></div>
     </div>
-    <div style="margin-left:auto">
-      <i class="fa-solid fa-caret-down" style="opacity:.9;color:#b8c2cc"></i>
-    </div>
-  </div>
-
-  <!-- User actions dropdown -->
-  <div id="userActions" class="user-actions" role="menu" aria-hidden="true">
-    <button id="profileBtn"><i class="fa-solid fa-user"></i> Profile</button>
-    <button id="logoutBtn"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
   </div>
 
   <div class="wrap">
+    <div class="header">
+      <div>
+        <h1 style="margin:0 0 8px 0;color:#fff">Accommodation Listings</h1>
+        <p style="margin:0;color:#9fd7ff;font-size:.95rem">Browse approved SDA, SIL & accessible homes</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <a href="/postpage/accommodationpost.html" class="btn">+ Post Accommodation</a>
+        <button id="refreshBtn" class="btn btn-ghost">Refresh</button>
+      </div>
+    </div>
 
-    <div style="display:flex;justify-content:flex-end;margin-bottom:14px">
-  <a href="/postpage/accommodationpost.html" class="btn" 
-     style="text-decoration:none;color:#012;background:linear-gradient(45deg,#7d2ae8,#00c2ff)">
-     + Post Accommodation
-  </a>
-</div>
+    <div id="loadingState" class="loading">
+      <div class="spinner"></div>
+      <div>Loading accommodation listings...</div>
+    </div>
 
+    <div id="emptyState" class="empty-state" style="display:none">
+      <h2>No Listings Available</h2>
+      <p>There are currently no approved accommodation listings.</p>
+      <p style="margin-top:20px">
+        <a href="/postpage/accommodationpost.html" class="btn">Be the first to post</a>
+      </p>
+    </div>
 
-    <h1>Approved Accommodation</h1>
-    <div id="grid" class="grid"></div>
+    <div id="grid" class="grid" style="display:none"></div>
   </div>
 
-  <div id="modal" class="modal" style="display:none">
+  <!-- Interest Modal -->
+  <div id="modal" class="modal">
     <div class="box">
-      <h3>I'm interested</h3>
-      <div id="modalTitle" style="color:#cfefff"></div>
-      <input id="i_name" placeholder="Your name" />
-      <input id="i_email" placeholder="Your email" />
-      <input id="i_phone" placeholder="Phone number" />
-      <textarea id="i_message" placeholder="Message (optional)"></textarea>
-      <div style="display:flex;gap:8px;margin-top:8px">
-        <button id="sendInterest" class="btn">Send</button>
-        <button id="closeModal" class="btn" style="background:#ff6b6b;color:#fff">Close</button>
+      <h3>Express Your Interest</h3>
+      <div class="subtitle" id="modalTitle">Loading...</div>
+      
+      <div class="form-group">
+        <label for="i_name">Your Name *</label>
+        <input id="i_name" placeholder="Full name" required/>
       </div>
-      <div id="modalStatus" style="margin-top:8px"></div>
+      
+      <div class="form-group">
+        <label for="i_email">Email Address</label>
+        <input id="i_email" type="email" placeholder="your@email.com"/>
+      </div>
+      
+      <div class="form-group">
+        <label for="i_phone">Phone Number</label>
+        <input id="i_phone" type="tel" placeholder="+61 4XX XXX XXX"/>
+      </div>
+      
+      <div class="form-group">
+        <label for="i_message">Message (Optional)</label>
+        <textarea id="i_message" placeholder="Tell the poster about your requirements..."></textarea>
+      </div>
+
+      <div id="modalStatus"></div>
+
+      <div style="display:flex;gap:8px;margin-top:16px">
+        <button id="sendInterest" class="btn">Send Interest</button>
+        <button id="closeModal" class="btn btn-ghost">Cancel</button>
+      </div>
     </div>
   </div>
 
 <script>
-const base = "/accommodation";
-let currentId = null;
+const API_BASE = "/accommodation";
+let currentPostId = null;
+let userEmail = null;
 
-async function loadPublic(){
-  const res = await fetch(base + "/public");
-  const j = await res.json();
-  const grid = document.getElementById("grid");
-  grid.innerHTML = "";
-  const list = j.data || [];
-  if (!list.length) grid.innerHTML = "<div>No listings right now.</div>";
-  for (const p of list) {
-    const card = document.createElement("div");
-    card.className = "card";
-    card.innerHTML = `
-      ${p.photos && p.photos[0] ? `<img src="${p.photos[0]}" />` : `<div style="height:180px;background:linear-gradient(90deg,#0f2b3b,#071e26);border-radius:6px"></div>`}
-      <h3>${escapeHtml(p.title||"Unnamed")}</h3>
-      <div style="color:#cfefff">${escapeHtml(p.location||"")}</div>
-      <div style="margin-top:8px">${escapeHtml((p.description||"").slice(0,160))}${(p.description||"").length>160?"...":""}</div>
-      <div style="display:flex;gap:8px;margin-top:10px">
-        <button class="btn" data-id="${p._id}" data-action="interest">Interested</button>
-        <a class="btn" href="/accommodationpost.html?email=${encodeURIComponent(p.posterEmail)}" target="_blank" style="background:#6ad09d">Contact Poster</a>
-      </div>
-    `;
-    grid.appendChild(card);
+// Check if user is logged in
+function checkUser(){
+  userEmail = localStorage.getItem("userEmail");
+  if (userEmail){
+    const badge = document.getElementById("userBadge");
+    badge.style.display = "flex";
+    document.getElementById("userEmailText").textContent = userEmail;
+    document.getElementById("avatarInitial").textContent = userEmail.charAt(0).toUpperCase();
+    document.getElementById("userNameText").textContent = userEmail.split("@")[0];
   }
-
-  // attach interest handlers
-  document.querySelectorAll("[data-action='interest']").forEach(b => b.addEventListener("click", e => {
-    currentId = e.target.dataset.id;
-    const title = list.find(x=>x._id===currentId)?.title || "listing";
-    document.getElementById("modalTitle").textContent = title;
-    document.getElementById("modal").style.display = "flex";
-  }));
 }
 
+// Load public approved posts
+async function loadPublicPosts(){
+  const loadingState = document.getElementById("loadingState");
+  const emptyState = document.getElementById("emptyState");
+  const grid = document.getElementById("grid");
+  
+  loadingState.style.display = "block";
+  emptyState.style.display = "none";
+  grid.style.display = "none";
+
+  try {
+    const res = await fetch(`${API_BASE}/public`);
+    const data = await res.json();
+    
+    if (!data.success){
+      throw new Error(data.message || "Failed to load posts");
+    }
+
+    const posts = data.data || [];
+    
+    loadingState.style.display = "none";
+    
+    if (posts.length === 0){
+      emptyState.style.display = "block";
+      return;
+    }
+
+    grid.style.display = "grid";
+    grid.innerHTML = "";
+
+    for (const post of posts){
+      const card = document.createElement("div");
+      card.className = "card";
+      
+      const photoHtml = post.photos && post.photos[0] 
+        ? `<img src="${post.photos[0]}" alt="${escapeHtml(post.title)}" />`
+        : `<div style="height:200px;background:linear-gradient(135deg,#0f2b3b,#071e26);border-radius:8px;display:grid;place-items:center;color:#9fd7ff;margin-bottom:12px">No Image</div>`;
+      
+      card.innerHTML = `
+        ${photoHtml}
+        <h3 style="margin:0 0 8px 0;color:#fff;font-size:1.1rem">${escapeHtml(post.title || "Untitled")}</h3>
+        <div style="color:#9fd7ff;font-size:.9rem;margin-bottom:8px">📍 ${escapeHtml(post.location || "Location not specified")}</div>
+        
+        <div style="margin:8px 0">
+          <span class="badge">${escapeHtml(post.designCategory || "")}</span>
+          <span class="badge">${escapeHtml(post.fundingEligibility || "")}</span>
+          ${post.silAvailability === "Yes" ? '<span class="badge">SIL Available</span>' : ''}
+        </div>
+        
+        ${post.accessibilityFeatures && post.accessibilityFeatures.length ? 
+          `<div style="margin:8px 0">${post.accessibilityFeatures.map(f => `<span class="tag">${escapeHtml(f)}</span>`).join("")}</div>` 
+          : ''}
+        
+        <div style="color:#cfefff;font-size:.9rem;margin:12px 0;line-height:1.5">
+          ${escapeHtml((post.description || "").slice(0, 150))}${(post.description || "").length > 150 ? "..." : ""}
+        </div>
+        
+        <div class="actions">
+          <button class="btn" data-interest="${post._id}">I'm Interested</button>
+          <button class="btn btn-secondary" data-details="${post._id}">View Details</button>
+        </div>
+      `;
+      
+      grid.appendChild(card);
+    }
+
+    // Attach event handlers
+    grid.querySelectorAll("[data-interest]").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        const id = e.currentTarget.dataset.interest;
+        openInterestModal(id, posts);
+      });
+    });
+
+    grid.querySelectorAll("[data-details]").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        const id = e.currentTarget.dataset.details;
+        showPostDetails(id, posts);
+      });
+    });
+
+  } catch (err) {
+    console.error(err);
+    loadingState.style.display = "none";
+    emptyState.style.display = "block";
+    emptyState.innerHTML = `
+      <h2>Error Loading Listings</h2>
+      <p style="color:#ff6b6b">${err.message}</p>
+      <p style="margin-top:20px">
+        <button class="btn" onclick="loadPublicPosts()">Try Again</button>
+      </p>
+    `;
+  }
+}
+
+// Open interest modal
+function openInterestModal(postId, posts){
+  const post = posts.find(p => p._id === postId);
+  if (!post) return;
+  
+  currentPostId = postId;
+  document.getElementById("modalTitle").textContent = `Property: ${post.title || "Untitled"}`;
+  document.getElementById("modal").classList.add("show");
+  
+  // Clear previous inputs
+  document.getElementById("i_name").value = "";
+  document.getElementById("i_email").value = "";
+  document.getElementById("i_phone").value = "";
+  document.getElementById("i_message").value = "";
+  document.getElementById("modalStatus").innerHTML = "";
+}
+
+// Show post details in alert (you can make this a better modal later)
+function showPostDetails(postId, posts){
+  const post = posts.find(p => p._id === postId);
+  if (!post) return;
+  
+  let details = `${post.title || "Untitled"}\n\n`;
+  details += `Location: ${post.location || "N/A"}\n`;
+  details += `Design Category: ${post.designCategory || "N/A"}\n`;
+  details += `Funding: ${post.fundingEligibility || "N/A"}\n`;
+  details += `SIL Available: ${post.silAvailability || "No"}\n`;
+  details += `Respite Available: ${post.respiteAvailability || "No"}\n`;
+  if (post.stayLength) details += `Available From: ${post.stayLength}\n`;
+  if (post.accessibilityFeatures && post.accessibilityFeatures.length){
+    details += `\nAccessibility Features:\n${post.accessibilityFeatures.map(f => `• ${f}`).join("\n")}\n`;
+  }
+  details += `\nDescription:\n${post.description || "No description provided"}`;
+  
+  alert(details);
+}
+
+// Close modal
 document.getElementById("closeModal").addEventListener("click", () => {
-  document.getElementById("modal").style.display = "none";
+  document.getElementById("modal").classList.remove("show");
 });
 
+// Send interest
 document.getElementById("sendInterest").addEventListener("click", async () => {
   const name = document.getElementById("i_name").value.trim();
   const email = document.getElementById("i_email").value.trim();
   const phone = document.getElementById("i_phone").value.trim();
   const message = document.getElementById("i_message").value.trim();
-  if (!name || (!email && !phone)) return setModalStatus("Provide name and email or phone", false);
-  const res = await fetch(`${base}/${currentId}/interest`, {
-    method: "POST",
-    headers: {"Content-Type":"application/json"},
-    body: JSON.stringify({ name, email, phone, message })
-  });
-  const j = await res.json();
-  if (j.success) {
-    setModalStatus("Interest sent — poster will be notified.", true);
-    setTimeout(()=>{ document.getElementById("modal").style.display = "none"; }, 1200);
-  } else setModalStatus(j.message || "Error", false);
+  
+  const statusEl = document.getElementById("modalStatus");
+  
+  // Validation
+  if (!name){
+    statusEl.innerHTML = '<div class="alert alert-error">Please provide your name</div>';
+    return;
+  }
+  
+  if (!email && !phone){
+    statusEl.innerHTML = '<div class="alert alert-error">Please provide either email or phone number</div>';
+    return;
+  }
+  
+  // Disable button
+  const btn = document.getElementById("sendInterest");
+  btn.disabled = true;
+  btn.textContent = "Sending...";
+  
+  try {
+    const res = await fetch(`${API_BASE}/${currentPostId}/interest`, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({ name, email, phone, message })
+    });
+    
+    const data = await res.json();
+    
+    if (data.success){
+      statusEl.innerHTML = '<div class="alert alert-success">✓ Interest sent successfully! The poster will contact you soon.</div>';
+      setTimeout(() => {
+        document.getElementById("modal").classList.remove("show");
+      }, 2000);
+    } else {
+      statusEl.innerHTML = `<div class="alert alert-error">${data.message || "Failed to send interest"}</div>`;
+    }
+  } catch (err) {
+    console.error(err);
+    statusEl.innerHTML = '<div class="alert alert-error">Error sending interest. Please try again.</div>';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Send Interest";
+  }
 });
 
-function setModalStatus(msg, ok=true){
-  const el = document.getElementById("modalStatus");
-  el.textContent = msg; el.style.color = ok ? "#a6ffd8" : "#ffd1d1";
+// Refresh button
+document.getElementById("refreshBtn").addEventListener("click", loadPublicPosts);
+
+// Escape HTML
+function escapeHtml(s){
+  if (!s) return "";
+  const div = document.createElement('div');
+  div.textContent = s;
+  return div.innerHTML;
 }
 
-function escapeHtml(s){ if(!s) return ""; return s.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;"); }
-
-loadPublic();
+// Init
+checkUser();
+loadPublicPosts();
 </script>
 </body>
 </html>
