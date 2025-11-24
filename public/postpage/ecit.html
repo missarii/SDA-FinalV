@@ -1,58 +1,791 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8" />
-<title>Early Childhood Intervention (ECI)</title>
-<meta name="viewport" content="width=device-width,initial-scale=1" />
-<style>
-  body{font-family:Inter,Arial,sans-serif;margin:18px;background:#fff;color:#102}
-  .wrap{max-width:900px;margin:0 auto}
-  .card{background:#fff;padding:12px;border-radius:8px;margin:8px 0;box-shadow:0 1px 4px rgba(0,0,0,.04)}
-</style>
+  <meta charset="utf-8" />
+  <title>Post ECI Service • Early Childhood Intervention</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    :root{
+      --primary: #00c2ff;
+      --accent: #7d2ae8;
+      --bg: #071021;
+      --card: rgba(255,255,255,0.04);
+      --muted: #9fd7ff;
+      --ok: #6ad09d;
+      --danger: #ff6b6b;
+      --warning: #ffa500;
+      --glass: rgba(255,255,255,0.03);
+      --badge-bg: rgba(255,255,255,0.04);
+    }
+    *{box-sizing:border-box}
+    body{
+      font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+      background: linear-gradient(135deg,#061323 0%, #071021 100%);
+      color: #eaf6ff;
+      margin: 0;
+      min-height: 100vh;
+      padding: 18px;
+      -webkit-font-smoothing:antialiased;
+    }
+
+    header{
+      display:flex;
+      gap:18px;
+      align-items:center;
+      justify-content:space-between;
+      margin-bottom:18px;
+      flex-wrap:wrap;
+    }
+    .brand{
+      display:flex; gap:12px; align-items:center;
+    }
+    .logo{
+      width:46px; height:46px; border-radius:10px;
+      background:linear-gradient(135deg,var(--primary),var(--accent));
+      display:grid; place-items:center; color:#012; font-weight:700;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.6);
+    }
+    .user-info{
+      background:var(--card);padding:8px 14px;border-radius:8px;
+      font-size:.9rem;color:var(--muted);
+    }
+
+    /* layout */
+    .wrap{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:1fr 480px;gap:20px}
+    .card{background:var(--card);padding:18px;border-radius:12px;border:1px solid rgba(255,255,255,.04)}
+    h1{color:#fff;margin:0 0 8px 0}
+    .muted{color:var(--muted);font-size:.95rem}
+    label{display:block;margin-top:10px;color:#cfefff;font-size:.95rem}
+    input[type="text"], input[type="email"], input[type="tel"], select, textarea{
+      width:100%; padding:10px;border-radius:8px;border:none;background:rgba(255,255,255,.02);color:#eaf6ff;margin-top:6px;
+    }
+    textarea{min-height:96px; resize:vertical}
+    .row{display:flex;gap:8px}
+    .row > *{flex:1}
+
+    .btn{background:linear-gradient(45deg,var(--primary),var(--accent));border:none;padding:10px 14px;border-radius:12px;color:#012;cursor:pointer;margin-top:12px;font-weight:600}
+    .btn:disabled{opacity:0.5;cursor:not-allowed}
+    .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,.04);color:var(--muted)}
+    .btn.warn{background:var(--danger);color:#fff}
+    .btn.ok{background:var(--ok);color:#012}
+
+    .small{font-size:.9rem;color:#a6dfff}
+    .posts{max-height:72vh;overflow:auto;padding:6px}
+    .post{padding:12px;border-radius:10px;background:rgba(0,0,0,.18);margin-bottom:12px;border:1px solid rgba(255,255,255,.02);position:relative}
+    .thumbs{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+    .thumbs .thumb-wrap{position:relative;display:inline-block}
+    .thumbs img{height:64px;width:64px;border-radius:8px;object-fit:cover}
+    .thumbs .remove-photo{
+      position:absolute;top:-6px;right:-6px;background:var(--danger);color:#fff;
+      border:none;border-radius:50%;width:20px;height:20px;cursor:pointer;
+      font-size:12px;display:grid;place-items:center;
+    }
+
+    .meta{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}
+    .badge{background:var(--badge-bg);color:#cfefff;padding:6px 8px;border-radius:999px;font-size:.85rem}
+    .tag{background:rgba(0,0,0,.28);padding:6px 8px;border-radius:6px;color:#cfefff;font-size:.85rem}
+
+    .actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+    .note{background:rgba(255,80,80,.06);padding:8px;border-radius:8px;margin-top:8px;color:#ffdad6}
+
+    .status-badge{
+      position:absolute;top:12px;right:12px;padding:6px 12px;border-radius:6px;
+      font-size:.85rem;font-weight:600;
+    }
+    .status-pending{background:var(--warning);color:#012}
+    .status-approved{background:var(--ok);color:#012}
+    .status-rejected{background:var(--danger);color:#fff}
+
+    .alert{padding:12px;border-radius:8px;margin-bottom:12px}
+    .alert-success{background:rgba(106,208,157,.1);color:var(--ok);border:1px solid var(--ok)}
+    .alert-error{background:rgba(255,107,107,.1);color:var(--danger);border:1px solid var(--danger)}
+    .alert-info{background:rgba(0,194,255,.1);color:var(--primary);border:1px solid var(--primary)}
+
+    footer{margin-top:18px;color:#9fd7ff;font-size:.85rem;text-align:center}
+    @media (max-width:1000px){
+      .wrap{grid-template-columns:1fr}
+      header{flex-direction:column;align-items:flex-start;gap:12px}
+    }
+
+    .loading{text-align:center;padding:20px;color:var(--muted)}
+    .spinner{
+      border:3px solid rgba(255,255,255,.1);
+      border-top:3px solid var(--primary);
+      border-radius:50%;width:40px;height:40px;
+      animation:spin 1s linear infinite;margin:0 auto;
+    }
+    @keyframes spin{to{transform:rotate(360deg)}}
+  </style>
 </head>
 <body>
-<div class="wrap">
-  <h1>Early Childhood Intervention (ECI)</h1>
-  <div>
-    <button onclick="showFind()">Find ECI Services</button>
-    <button onclick="showRegister()">Register as a Provider</button>
-  </div>
+  <header>
+    <div class="brand">
+      <div class="logo">ECI</div>
+      <div>
+        <div style="font-size:18px;font-weight:700">ECI Hub</div>
+        <div style="font-size:12px;color:#9fd7ff">Post & Manage Your Early Childhood Intervention Services</div>
+      </div>
+    </div>
+    <div class="user-info" id="userInfo">
+      <span id="userEmail">Loading...</span>
+    </div>
+  </header>
 
-  <div id="findSection">
-    <label>Provider type: <input id="eciType" /></label>
-    <label>Location: <input id="eciLoc" /></label>
-    <div id="eciList">
-      <div class="card" data-type="Therapy" data-location="Perth">
-        <strong>Little Steps Therapy</strong>
-        <div>Type: Therapy • Address: 123 Child St, Perth</div>
-        <div>Hours: Mon-Fri 9:00-15:00 • Contact: <a href="mailto:child@little.com">child@little.com</a></div>
+  <div class="wrap">
+    <!-- LEFT: FORM -->
+    <div class="card" id="formCard">
+      <h1 id="formTitle">Create ECI Service Post</h1>
+      <div class="small">All posts require admin approval before going live.</div>
+
+      <div id="formAlert"></div>
+
+      <label>Name *</label>
+      <input id="name" placeholder="Service provider name" type="text" required/>
+
+      <div class="row">
+        <div>
+          <label>Type *</label>
+          <select id="type">
+            <option>Therapy</option>
+            <option>Education</option>
+            <option>Support</option>
+            <option>Assessment</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div>
+          <label>Contact Email *</label>
+          <input id="contactEmail" type="email" placeholder="your@email.com" required/>
+        </div>
+      </div>
+
+      <label>Address *</label>
+      <input id="address" placeholder="Full address" type="text" required/>
+
+      <label>Service Area *</label>
+      <input id="serviceArea" placeholder="Areas you serve" type="text" required/>
+
+      <label>Available Hours</label>
+      <input id="availableHours" placeholder="e.g., Mon-Fri 9:00-15:00" type="text" />
+
+      <label>Contact Number</label>
+      <input id="contactNumber" type="tel" placeholder="+61 4XX XXX XXX" />
+
+      <label>Description of Services *</label>
+      <textarea id="description" placeholder="Describe your ECI services, experience, and what you offer..." required></textarea>
+
+      <label style="margin-top:8px">Profile Photo</label>
+      <input id="profileFile" type="file" accept="image/*" />
+      <div id="profilePreview" class="thumbs" style="margin-top:8px"></div>
+
+      <label style="margin-top:8px">Additional Photos (Max 6)</label>
+      <input id="photoFiles" type="file" multiple accept="image/*" />
+      <div id="photoPreview" class="thumbs" style="margin-top:8px"></div>
+
+      <div style="display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap">
+        <button id="createBtn" class="btn">Create Post</button>
+        <button id="updateBtn" class="btn ok" style="display:none">Save Changes</button>
+        <button id="resetBtn" class="btn ghost">Reset Form</button>
+      </div>
+
+      <div id="status" style="margin-top:10px"></div>
+    </div>
+
+    <!-- RIGHT: MY POSTS -->
+    <div class="card">
+      <div style="display:flex;gap:8px;align-items:center;justify-content:space-between">
+        <h2 style="margin:0;font-size:1.2rem">My Posts</h2>
+        <button id="refreshBtn" class="btn ghost" style="margin:0">Refresh</button>
+      </div>
+
+      <div style="margin-top:10px;display:flex;gap:8px">
+        <button class="filter-btn active" data-filter="all">All</button>
+        <button class="filter-btn" data-filter="pending">Pending</button>
+        <button class="filter-btn" data-filter="approved">Approved</button>
+        <button class="filter-btn" data-filter="rejected">Rejected</button>
+      </div>
+
+      <div class="posts" id="postsList">
+        <div class="loading">
+          <div class="spinner"></div>
+          <div style="margin-top:10px">Loading your posts...</div>
+        </div>
       </div>
     </div>
   </div>
 
-  <div id="registerSection" style="display:none">
-    <h3>Register as ECI Provider</h3>
-    <form onsubmit="registerECI(event)">
-      <label>Name<input id="eciName" required /></label>
-      <label>Type<input id="eciRegType" required /></label>
-      <label>Address<input id="eciAddress" /></label>
-      <label>Service area<input id="eciServiceArea" /></label>
-      <label>Available hours<input id="eciHours" /></label>
-      <label>Contact email<input id="eciContact" type="email" /></label>
-      <div style="margin-top:8px"><button>Submit</button></div>
-    </form>
-  </div>
-</div>
+  <footer>
+    Your posts will be reviewed by admin before appearing publicly. You can edit or delete your posts anytime.
+  </footer>
 
 <script>
-  function showFind(){ document.getElementById('findSection').style.display='block'; document.getElementById('registerSection').style.display='none' }
-  function showRegister(){ document.getElementById('findSection').style.display='none'; document.getElementById('registerSection').style.display='block' }
-  function registerECI(e){
-    e.preventDefault();
-    const admin = 'eci-admin@example.com';
-    const body = `Provider: ${document.getElementById('eciName').value}\nType: ${document.getElementById('eciRegType').value}\nAddress: ${document.getElementById('eciAddress').value}\nService area: ${document.getElementById('eciServiceArea').value}\nHours: ${document.getElementById('eciHours').value}\nContact: ${document.getElementById('eciContact').value}`;
-    window.location.href = `mailto:${admin}?subject=${encodeURIComponent('ECI Provider Registration')}&body=${encodeURIComponent(body)}`;
+const API_BASE = "/early-childhood";
+let userEmail = null;
+let editingId = null;
+let selectedFiles = [];
+let profileFile = null;
+let currentFilter = "all";
+
+// ---------- INIT ----------
+async function init(){
+  userEmail = localStorage.getItem("userEmail");
+  if (!userEmail) {
+    userEmail = prompt("Enter your email to continue:");
+    if (!userEmail) {
+      alert("Email is required to post ECI services");
+      window.location.href = "/index.html";
+      return;
+    }
+    localStorage.setItem("userEmail", userEmail);
   }
+  document.getElementById("userEmail").textContent = userEmail;
+  await loadMyPosts();
+}
+
+// ---------- DOM REFS ----------
+const els = {
+  name: document.getElementById("name"),
+  type: document.getElementById("type"),
+  contactEmail: document.getElementById("contactEmail"),
+  address: document.getElementById("address"),
+  serviceArea: document.getElementById("serviceArea"),
+  availableHours: document.getElementById("availableHours"),
+  contactNumber: document.getElementById("contactNumber"),
+  description: document.getElementById("description"),
+  profileFile: document.getElementById("profileFile"),
+  profilePreview: document.getElementById("profilePreview"),
+  photoFiles: document.getElementById("photoFiles"),
+  photoPreview: document.getElementById("photoPreview"),
+  createBtn: document.getElementById("createBtn"),
+  updateBtn: document.getElementById("updateBtn"),
+  resetBtn: document.getElementById("resetBtn"),
+  status: document.getElementById("status"),
+  postsList: document.getElementById("postsList"),
+  formAlert: document.getElementById("formAlert"),
+  formTitle: document.getElementById("formTitle")
+};
+
+// ---------- HELPERS ----------
+function showStatus(msg, type="info"){
+  els.status.innerHTML = `<div class="alert alert-${type}">${msg}</div>`;
+  setTimeout(() => els.status.innerHTML = "", 5000);
+}
+
+function showFormAlert(msg, type="info"){
+  els.formAlert.innerHTML = `<div class="alert alert-${type}">${msg}</div>`;
+  setTimeout(() => els.formAlert.innerHTML = "", 5000);
+}
+
+function escapeHtml(s){
+  if(!s) return "";
+  return s.replaceAll("&","&amp;").replaceAll("<","<").replaceAll(">",">");
+}
+
+// ---------- FORM HANDLING ----------
+function collectForm(){
+  return {
+    posterEmail: userEmail,
+    name: els.name.value.trim(),
+    type: els.type.value,
+    contactEmail: els.contactEmail.value.trim(),
+    address: els.address.value.trim(),
+    serviceArea: els.serviceArea.value.trim(),
+    availableHours: els.availableHours.value.trim(),
+    contactNumber: els.contactNumber.value.trim(),
+    description: els.description.value.trim()
+  };
+}
+
+function fillForm(post){
+  els.name.value = post.name || "";
+  els.type.value = post.type || "Therapy";
+  els.contactEmail.value = post.contactEmail || "";
+  els.address.value = post.address || "";
+  els.serviceArea.value = post.serviceArea || "";
+  els.availableHours.value = post.availableHours || "";
+  els.contactNumber.value = post.contactNumber || "";
+  els.description.value = post.description || "";
+  renderProfilePreview(post.profilePicture);
+  renderPhotoPreview(post.photos || []);
+}
+
+function resetForm(){
+  editingId = null;
+  selectedFiles = [];
+  profileFile = null;
+  els.name.value = "";
+  els.type.value = "Therapy";
+  els.contactEmail.value = "";
+  els.address.value = "";
+  els.serviceArea.value = "";
+  els.availableHours.value = "";
+  els.contactNumber.value = "";
+  els.description.value = "";
+  els.profileFile.value = "";
+  els.photoFiles.value = "";
+  els.profilePreview.innerHTML = "";
+  els.photoPreview.innerHTML = "";
+  els.createBtn.style.display = "inline-block";
+  els.updateBtn.style.display = "none";
+  els.formTitle.textContent = "Create ECI Service Post";
+  showFormAlert("Form reset", "info");
+}
+
+// ---------- PROFILE PICTURE HANDLING ----------
+function renderProfilePreview(profileUrl){
+  els.profilePreview.innerHTML = "";
+  if (profileUrl) {
+    const wrap = document.createElement("div");
+    wrap.className = "thumb-wrap";
+    wrap.innerHTML = `
+      <img src="${profileUrl}" />
+      <button class="remove-photo" data-profile="true" title="Remove">×</button>
+    `;
+    els.profilePreview.appendChild(wrap);
+  }
+}
+
+els.profileFile.addEventListener("change", (e) => {
+  const file = e.target.files[0];
+  if (file) {
+    profileFile = file;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const wrap = document.createElement("div");
+      wrap.className = "thumb-wrap";
+      wrap.innerHTML = `
+        <img src="${e.target.result}" />
+        <button class="remove-photo" data-new-profile="true" title="Remove">×</button>
+      `;
+      els.profilePreview.innerHTML = "";
+      els.profilePreview.appendChild(wrap);
+    };
+    reader.readAsDataURL(file);
+  }
+});
+
+// ---------- PHOTO HANDLING ----------
+function renderPhotoPreview(existingPhotos = []){
+  els.photoPreview.innerHTML = "";
+  
+  for (const url of existingPhotos){
+    const wrap = document.createElement("div");
+    wrap.className = "thumb-wrap";
+    wrap.innerHTML = `
+      <img src="${url}" />
+      <button class="remove-photo" data-url="${url}" title="Remove">×</button>
+    `;
+    els.photoPreview.appendChild(wrap);
+  }
+
+  for (let i = 0; i < selectedFiles.length; i++){
+    const file = selectedFiles[i];
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const wrap = document.createElement("div");
+      wrap.className = "thumb-wrap";
+      wrap.innerHTML = `
+        <img src="${e.target.result}" />
+        <button class="remove-photo" data-index="${i}" title="Remove">×</button>
+      `;
+      els.photoPreview.appendChild(wrap);
+    };
+    reader.readAsDataURL(file);
+  }
+}
+
+els.photoFiles.addEventListener("change", (e) => {
+  const files = Array.from(e.target.files);
+  selectedFiles = [...selectedFiles, ...files];
+  if (selectedFiles.length > 6) {
+    showFormAlert("Maximum 6 photos allowed", "error");
+    selectedFiles = selectedFiles.slice(0, 6);
+  }
+  renderPhotoPreview(editingId ? [] : []);
+});
+
+// Delegate remove photo
+document.addEventListener("click", async (e) => {
+  if (e.target.classList.contains("remove-photo")){
+    const url = e.target.dataset.url;
+    const index = e.target.dataset.index;
+    const isProfile = e.target.dataset.profile;
+    const isNewProfile = e.target.dataset.newProfile;
+    
+    if (isProfile && editingId){
+      // Remove profile from server
+      if (!confirm("Delete profile picture from server?")) return;
+      // Note: Need to implement profile deletion endpoint if required
+      showFormAlert("Profile picture deletion not implemented yet", "error");
+    } else if (isNewProfile){
+      profileFile = null;
+      els.profilePreview.innerHTML = "";
+    } else if (url && editingId){
+      // Remove photo from server
+      if (!confirm("Delete this photo from server?")) return;
+      try {
+        const res = await fetch(`${API_BASE}/${editingId}/photo`, {
+          method: "DELETE",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({ photoUrl: url, posterEmail: userEmail })
+        });
+        const data = await res.json();
+        if (data.success){
+          showFormAlert("Photo deleted", "success");
+          const postRes = await fetch(`${API_BASE}/${editingId}`);
+          const postData = await postRes.json();
+          if (postData.success) fillForm(postData.data);
+        } else {
+          showFormAlert(data.message || "Failed to delete photo", "error");
+        }
+      } catch (err) {
+        showFormAlert("Error deleting photo", "error");
+      }
+    } else if (index !== undefined){
+      selectedFiles.splice(parseInt(index), 1);
+      renderPhotoPreview();
+    }
+  }
+});
+
+// ---------- CREATE POST ----------
+els.createBtn.addEventListener("click", async () => {
+  const data = collectForm();
+  if (!data.name || !data.type || !data.contactEmail || !data.address || !data.serviceArea || !data.description){
+    showFormAlert("Name, Type, Contact Email, Address, Service Area, and Description are required", "error");
+    return;
+  }
+
+  els.createBtn.disabled = true;
+  els.createBtn.textContent = "Creating...";
+
+  try {
+    const res = await fetch(`${API_BASE}/post`, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(data)
+    });
+    const result = await res.json();
+    
+    if (!result.success){
+      showFormAlert(result.message || "Failed to create post", "error");
+      return;
+    }
+
+    const postId = result.post._id;
+
+    // Upload profile if any
+    if (profileFile){
+      const formData = new FormData();
+      formData.append("profile", profileFile);
+      await fetch(`${API_BASE}/${postId}/profile`, {
+        method: "POST",
+        body: formData
+      });
+    }
+
+    // Upload photos if any
+    if (selectedFiles.length > 0){
+      const formData = new FormData();
+      for (const file of selectedFiles){
+        formData.append("photos", file);
+      }
+      
+      await fetch(`${API_BASE}/${postId}/photo`, {
+        method: "POST",
+        body: formData
+      });
+    }
+
+    showFormAlert("Post created successfully! Awaiting admin approval.", "success");
+    resetForm();
+    await loadMyPosts();
+  } catch (err) {
+    console.error(err);
+    showFormAlert("Error creating post", "error");
+  } finally {
+    els.createBtn.disabled = false;
+    els.createBtn.textContent = "Create Post";
+  }
+});
+
+// ---------- UPDATE POST ----------
+els.updateBtn.addEventListener("click", async () => {
+  if (!editingId) return;
+  
+  const data = collectForm();
+  if (!data.name || !data.type || !data.contactEmail || !data.address || !data.serviceArea || !data.description){
+    showFormAlert("Name, Type, Contact Email, Address, Service Area, and Description are required", "error");
+    return;
+  }
+
+  els.updateBtn.disabled = true;
+  els.updateBtn.textContent = "Saving...";
+
+  try {
+    const res = await fetch(`${API_BASE}/${editingId}`, {
+      method: "PATCH",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(data)
+    });
+    const result = await res.json();
+    
+    if (!result.success){
+      showFormAlert(result.message || "Failed to update post", "error");
+      return;
+    }
+
+    // Upload new profile if any
+    if (profileFile){
+      const formData = new FormData();
+      formData.append("profile", profileFile);
+      await fetch(`${API_BASE}/${editingId}/profile`, {
+        method: "POST",
+        body: formData
+      });
+    }
+
+    // Upload new photos if any
+    if (selectedFiles.length > 0){
+      const formData = new FormData();
+      for (const file of selectedFiles){
+        formData.append("photos", file);
+      }
+      
+      await fetch(`${API_BASE}/${editingId}/photo`, {
+        method: "POST",
+        body: formData
+      });
+    }
+
+    showFormAlert("Post updated successfully!", "success");
+    resetForm();
+    await loadMyPosts();
+  } catch (err) {
+    console.error(err);
+    showFormAlert("Error updating post", "error");
+  } finally {
+    els.updateBtn.disabled = false;
+    els.updateBtn.textContent = "Save Changes";
+  }
+});
+
+els.resetBtn.addEventListener("click", resetForm);
+
+// ---------- LOAD MY POSTS ----------
+async function loadMyPosts(){
+  try {
+    const res = await fetch(`${API_BASE}/mine?email=${encodeURIComponent(userEmail)}`);
+    const data = await res.json();
+    
+    if (!data.success){
+      els.postsList.innerHTML = `<div class="alert alert-error">Failed to load posts</div>`;
+      return;
+    }
+
+    renderPosts(data.data || []);
+  } catch (err) {
+    console.error(err);
+    els.postsList.innerHTML = `<div class="alert alert-error">Error loading posts</div>`;
+  }
+}
+
+function renderPosts(posts){
+  let filtered = posts;
+  if (currentFilter !== "all"){
+    filtered = posts.filter(p => p.status === currentFilter);
+  }
+
+  if (filtered.length === 0){
+    els.postsList.innerHTML = `<div class="small muted" style="text-align:center;padding:20px">No posts found</div>`;
+    return;
+  }
+
+  els.postsList.innerHTML = "";
+  
+  for (const post of filtered){
+    const el = document.createElement("div");
+    el.className = "post";
+    
+    const statusClass = `status-${post.status}`;
+    const statusText = post.status.charAt(0).toUpperCase() + post.status.slice(1);
+    
+    el.innerHTML = `
+      <div class="status-badge ${statusClass}">${statusText}</div>
+      <strong style="color:#fff;font-size:1.05rem">${escapeHtml(post.name || "(no name)")}</strong>
+      <div class="muted" style="margin-top:4px">${escapeHtml(post.address||"")}</div>
+      <div class="meta">
+        <div class="badge">${escapeHtml(post.type || "")}</div>
+        <div class="badge">Area: ${escapeHtml(post.serviceArea || "")}</div>
+      </div>
+      ${post.availableHours ? `<div style="margin-top:8px">Hours: ${escapeHtml(post.availableHours)}</div>` : ""}
+      <div style="margin-top:8px;font-size:.9rem">${escapeHtml((post.description || "").slice(0,150))}${(post.description||"").length>150?"...":""}</div>
+      ${post.profilePicture ? `<div class="thumbs" style="margin-top:8px"><img src="${post.profilePicture}" /></div>` : ""}
+      ${post.photos && post.photos.length ? `<div class="thumbs" style="margin-top:8px">${post.photos.map(u=>`<img src="${u}" />`).join("")}</div>` : ""}
+      ${post.status === "rejected" && post.rejectionNote ? `<div class="note">Rejection reason: ${escapeHtml(post.rejectionNote)}</div>` : ""}
+      <div class="actions">
+        <button class="btn ghost" data-edit="${post._id}">Edit</button>
+        <button class="btn warn" data-delete="${post._id}">Delete</button>
+        ${post.status === "approved" ? `<button class="btn" data-view="${post._id}">View Public</button>` : ""}
+        ${post.interested && post.interested.length > 0 ? `<button class="btn ok" data-interested="${post._id}">View Interested (${post.interested.length})</button>` : ""}
+      </div>
+      <div style="margin-top:8px;font-size:.8rem;color:#9fd7ff">
+        Created: ${new Date(post.createdAt).toLocaleString()} | Updated: ${new Date(post.updatedAt).toLocaleString()}
+      </div>
+    `;
+    
+    els.postsList.appendChild(el);
+  }
+
+  // Attach event handlers
+  els.postsList.querySelectorAll("[data-edit]").forEach(btn => {
+    btn.addEventListener("click", async (e) => {
+      const id = e.currentTarget.dataset.edit;
+      await loadPostForEdit(id);
+    });
+  });
+
+  els.postsList.querySelectorAll("[data-delete]").forEach(btn => {
+    btn.addEventListener("click", async (e) => {
+      const id = e.currentTarget.dataset.delete;
+      await deletePost(id);
+    });
+  });
+
+  els.postsList.querySelectorAll("[data-view]").forEach(btn => {
+    btn.addEventListener("click", (e) => {
+      const id = e.currentTarget.dataset.view;
+      window.open(`/early-childhood.html?id=${id}`, "_blank");
+    });
+  });
+
+  els.postsList.querySelectorAll("[data-interested]").forEach(btn => {
+    btn.addEventListener("click", async (e) => {
+      const id = e.currentTarget.dataset.interested;
+      await viewInterestedUsers(id);
+    });
+  });
+}
+
+// ---------- EDIT POST ----------
+async function loadPostForEdit(id){
+  try {
+    const res = await fetch(`${API_BASE}/${id}`);
+    const data = await res.json();
+    
+    if (!data.success){
+      showFormAlert("Failed to load post", "error");
+      return;
+    }
+
+    editingId = id;
+    selectedFiles = [];
+    profileFile = null;
+    fillForm(data.data);
+    els.createBtn.style.display = "none";
+    els.updateBtn.style.display = "inline-block";
+    els.formTitle.textContent = "Edit ECI Service Post";
+    
+    document.getElementById("formCard").scrollIntoView({behavior: "smooth"});
+    showFormAlert("Post loaded for editing", "info");
+  } catch (err) {
+    console.error(err);
+    showFormAlert("Error loading post", "error");
+  }
+}
+
+// ---------- DELETE POST ----------
+async function deletePost(id){
+  if (!confirm("Are you sure you want to delete this post? This cannot be undone.")){
+    return;
+  }
+
+  try {
+    const res = await fetch(`${API_BASE}/${id}`, {
+      method: "DELETE",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({ posterEmail: userEmail })
+    });
+    const data = await res.json();
+    
+    if (data.success){
+      showStatus("Post deleted successfully", "success");
+      await loadMyPosts();
+    } else {
+      showStatus(data.message || "Failed to delete post", "error");
+    }
+  } catch (err) {
+    console.error(err);
+    showStatus("Error deleting post", "error");
+  }
+}
+
+// ---------- VIEW INTERESTED USERS ----------
+async function viewInterestedUsers(id){
+  try {
+    const res = await fetch(`${API_BASE}/${id}/interested?posterEmail=${encodeURIComponent(userEmail)}`);
+    const data = await res.json();
+    
+    if (!data.success){
+      alert("Failed to load interested users");
+      return;
+    }
+
+    const users = data.data || [];
+    if (users.length === 0){
+      alert("No interested users yet");
+      return;
+    }
+
+    let msg = "Interested Users:\n\n";
+    users.forEach((u, i) => {
+      msg += `${i+1}. ${u.name}\n`;
+      msg += `   Email: ${u.email || "N/A"}\n`;
+      msg += `   Phone: ${u.phone || "N/A"}\n`;
+      msg += `   Message: ${u.message || "N/A"}\n`;
+      msg += `   Date: ${new Date(u.createdAt).toLocaleString()}\n\n`;
+    });
+
+    alert(msg);
+  } catch (err) {
+    console.error(err);
+    alert("Error loading interested users");
+  }
+}
+
+// ---------- FILTER BUTTONS ----------
+document.querySelectorAll(".filter-btn").forEach(btn => {
+  btn.addEventListener("click", (e) => {
+    document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+    e.currentTarget.classList.add("active");
+    currentFilter = e.currentTarget.dataset.filter;
+    loadMyPosts();
+  });
+});
+
+// ---------- REFRESH ----------
+document.getElementById("refreshBtn").addEventListener("click", loadMyPosts);
+
+// ---------- INIT ----------
+init();
 </script>
+
+<style>
+.filter-btn{
+  background:transparent;
+  border:1px solid rgba(255,255,255,.04);
+  color:var(--muted);
+  padding:6px 12px;
+  border-radius:6px;
+  cursor:pointer;
+  font-size:.9rem;
+}
+.filter-btn.active{
+  background:linear-gradient(45deg,var(--primary),var(--accent));
+  color:#012;
+  border:none;
+  font-weight:600;
+}
+</style>
 </body>
 </html>

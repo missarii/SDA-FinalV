@@ -12,6 +12,8 @@ import path from "path";
 import accommodationRoutes from "./subservers/accommodation.js";
 import supportRoutes from "./subservers/support.js"; // keep as you had
 import therapyRoutes from "./subservers/therapy.js";
+import employmentRoutes from "./subservers/employment.js";
+import socialRoutes from "./subservers/social.js";
 
 const app = express();
 app.use(cors());
@@ -91,6 +93,9 @@ app.post("/login", async (req, res) => {
 // ----------------- SUBSERVERS -----------------
 app.use("/accommodation", accommodationRoutes);
 app.use("/support", supportRoutes);
+app.use("/therapy", therapyRoutes);
+app.use("/employment", employmentRoutes);
+app.use("/social", socialRoutes);
 
 // ----------------- START -----------------
 const PORT = process.env.PORT || 3000;

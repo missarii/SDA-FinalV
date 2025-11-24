@@ -16,7 +16,7 @@ const router = express.Router();
 // --------------------------
 
 // create transporter (you may replace with env vars)
-const transporter = nodemailer.createTransporter({
+const transporter = nodemailer.createTransport({
   service: "gmail",
   auth: {
     user: "orangecoreteam@gmail.com",
@@ -53,6 +53,7 @@ const TherapySchema = new mongoose.Schema({
   contactEmail: String,
   contactNumber: String,
   languagesSpoken: [String],
+  ndis: { type: String, enum: ["yes", "no"], default: "no" },
   status: { type: String, enum: ["pending", "approved", "rejected"], default: "pending" },
   rejectionNote: String,
   interested: [
@@ -91,6 +92,7 @@ router.post("/post", async (req, res) => {
       contactEmail: data.contactEmail || "",
       contactNumber: data.contactNumber || "",
       languagesSpoken: data.languagesSpoken || [],
+      ndis: data.ndis || "no",
       photos: []
     });
 
@@ -98,6 +100,26 @@ router.post("/post", async (req, res) => {
   } catch (err) {
     console.error(err);
     res.status(500).json({ success: false, message: "Server error" });
+  }
+});
+
+// upload profile picture for a post
+router.post("/:id/profile", upload.single("profile"), async (req, res) => {
+  try {
+    const { id } = req.params;
+    const doc = await Therapy.findById(id);
+    if (!doc) return res.status(404).json({ success: false, message: "Post not found" });
+
+    if (req.file) {
+      doc.profilePicture = `/uploads/${req.file.filename}`;
+      doc.updatedAt = new Date();
+      await doc.save();
+    }
+
+    res.json({ success: true, message: "Profile picture uploaded", profilePicture: doc.profilePicture });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false, message: "Upload error" });
   }
 });
 
@@ -318,7 +340,7 @@ router.patch("/:id/admin-edit", async (req, res) => {
     // Admin can edit any field
     const allowed = [
       "fullName","profilePicture","qualifications","servicesOffered",
-      "locationServed","contactEmail","contactNumber","languagesSpoken",
+      "locationServed","contactEmail","contactNumber","languagesSpoken","ndis","description",
       "status","rejectionNote"
     ];
     for (const key of allowed) {
