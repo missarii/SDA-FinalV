@@ -1,0 +1,42 @@
+<!-- postpage/socialpost.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>Post Social</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<style>
+ body{font-family:Segoe UI,Arial,sans-serif;background:#0d1720;color:#e6f7ff;padding:18px}
+ .card{max-width:760px;margin:22px auto;background:#071827;padding:18px;border-radius:10px}
+ input,textarea{width:100%;padding:10px;border-radius:8px;border:none;margin:8px 0;background:#0f2530;color:#e6f7ff}
+ .btn{background:linear-gradient(45deg,#7d2ae8,#00c2ff);border:none;padding:10px 14px;color:#012;border-radius:8px;cursor:pointer}
+</style>
+</head>
+<body>
+ <div class="card">
+   <h2>Post Social / Community</h2>
+   <form id="form">
+     <label>Title</label><input name="title" required/>
+     <label>Details</label><textarea name="description" rows="6"></textarea>
+     <label>Contact</label><input name="contact"/>
+     <div style="margin-top:10px"><button class="btn" type="submit">Submit</button><a href="/postpage/accommodationpost.html" class="btn" style="margin-left:8px;text-decoration:none">Next →</a></div>
+   </form>
+   <div id="status"></div>
+ </div>
+
+<script>
+document.getElementById('form').addEventListener('submit', async (e)=>{
+ e.preventDefault();
+ const fd = new FormData(e.target);
+ const status = document.getElementById('status'); status.textContent = 'Posting...';
+ try{
+   const res = await fetch('/social',{method:'POST',body:fd});
+   const j = await res.json();
+   status.textContent = j.success ? 'Posted.' : (j.message || 'Error');
+   status.style.color = j.success ? '#a6ffd8' : '#ffd1d1';
+   if(j.success) e.target.reset();
+ }catch(err){ status.textContent='Network error'; status.style.color='#ffd1d1'; }
+});
+</script>
+</body>
+</html>
