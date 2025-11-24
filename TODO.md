@@ -1,19 +1,19 @@
-# Support Feature Implementation TODO
+# Therapy Feature Implementation TODO
 
-## Backend Development
-- [ ] Update subservers/support.js: Add Support mongoose schema and full routes (post, approve, reject, edit, delete, interest, photo upload, etc.)
+## Backend
+- [x] Create subservers/therapy.js with Therapy Mongoose model and all routes (post, approve, reject, edit, delete, photo upload, interest, etc.)
+- [x] Update server.js to mount /therapy routes
 
-## Frontend Updates
-- [ ] Update public/support.html: Fetch and display approved support posts as advertisements, add "Interested" button with modal for user submission
-- [ ] Update public/postpage/supportpost.html: Change from localStorage to backend submission for approval
-- [ ] Create/Update public/adminpanel/sup.html: Admin panel for approving, rejecting, editing support posts
+## Frontend Public
+- [ ] Update public/therapy.html to fetch and display approved therapies with filters and interest modal
 
-## Integration
-- [ ] Verify server.js mounts support router
+## Posting Page
+- [x] Update public/postpage/therapypost.html with form for posting therapy services
+
+## Admin Panel
+- [x] Create public/adminpanel/the.html for admin approval/rejection/editing of posts
 
 ## Testing
-- [ ] Test posting support posts
-- [ ] Test admin approval/rejection
-- [ ] Test display on support.html
-- [ ] Test interest submission
-- [ ] Verify email notifications
+- [x] Test backend API endpoints
+- [ ] Test frontend interactions (posting, approval, interest)
+- [ ] Verify photo uploads, email notifications, filters, modal

@@ -3,32 +3,165 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<title>Therapy</title>
+<title>Therapy & Allied Health Services</title>
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <style>
   body{font-family:Segoe UI,Arial,sans-serif;background:#061323;color:#e6f7ff;padding:18px}
   .wrap{max-width:1100px;margin:0 auto}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
-  .card{background:rgba(255,255,255,.03);padding:12px;border-radius:8px}
-  .btn{background:linear-gradient(45deg,#00c2ff,#7d2ae8);border:none;padding:8px 12px;color:#012;border-radius:8px;cursor:pointer}
+  .filters{margin-bottom:20px;display:flex;flex-wrap:wrap;gap:10px}
+  .filter-btn{background:#333;color:#e6f7ff;border:1px solid #e6f7ff;padding:5px 10px;border-radius:5px;cursor:pointer}
+  .filter-btn.active{background:#00c2ff;color:#012}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(350px,1fr));gap:15px}
+  .card{background:rgba(255,255,255,.03);padding:15px;border-radius:8px;border:1px solid rgba(255,255,255,.1)}
+  .card img{max-width:100%;height:150px;object-fit:cover;border-radius:5px;margin-bottom:10px}
+  .card h3{margin:0 0 5px 0;color:#00c2ff}
+  .card p{margin:5px 0}
+  .btn{background:linear-gradient(45deg,#00c2ff,#7d2ae8);border:none;padding:8px 12px;color:#012;border-radius:8px;cursor:pointer;margin:5px 0}
   .nav-next{position:fixed;right:20px;bottom:20px;z-index:999}
   a.post{color:#012;text-decoration:none;background:linear-gradient(45deg,#7d2ae8,#00c2ff);padding:8px 12px;border-radius:8px}
+  .modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.8);z-index:1000;justify-content:center;align-items:center}
+  .modal.show{display:flex}
+  .modal-content{background:#061323;padding:20px;border-radius:8px;max-width:400px;width:90%;color:#e6f7ff}
+  .modal-content input,.modal-content textarea{width:100%;margin:10px 0;padding:8px;border:1px solid #e6f7ff;background:#333;color:#e6f7ff;border-radius:5px}
+  .modal-content button{margin-top:10px}
+  .close{float:right;cursor:pointer;font-size:20px}
 </style>
 </head>
 <body>
   <div class="wrap">
     <div style="display:flex;justify-content:flex-end;margin-bottom:14px">
-      <a href="/postpage/therapypost.html" class="post">+ Post Therapy</a>
+      <a href="/postpage/therapypost.html" class="post">+ Post Therapy Service</a>
     </div>
 
-    <h1>Therapy</h1>
+    <h1>Therapy & Allied Health Services</h1>
+
+    <div class="filters">
+      <button class="filter-btn active" data-filter="all">All</button>
+      <button class="filter-btn" data-filter="Occupational Therapy">Occupational Therapy</button>
+      <button class="filter-btn" data-filter="Speech Therapy">Speech Therapy</button>
+      <button class="filter-btn" data-filter="Physiotherapy">Physiotherapy</button>
+      <button class="filter-btn" data-filter="Psychology">Psychology</button>
+      <button class="filter-btn" data-filter="Counselling">Counselling</button>
+      <button class="filter-btn" data-filter="Behavioural Support">Behavioural Support</button>
+    </div>
+
     <div id="grid" class="grid">
-      <div>No therapy listings yet.</div>
+      <div>Loading therapy listings...</div>
     </div>
   </div>
 
   <div class="nav-next">
     <a class="btn" href="/social.html">Next →</a>
   </div>
+
+  <!-- Interest Modal -->
+  <div id="interestModal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeModal()">&times;</span>
+      <h2>Express Interest</h2>
+      <form id="interestForm">
+        <input type="text" id="interestName" placeholder="Your Name" required>
+        <input type="email" id="interestEmail" placeholder="Your Email">
+        <input type="tel" id="interestPhone" placeholder="Your Phone">
+        <textarea id="interestMessage" placeholder="Your Message/Note" rows="4"></textarea>
+        <button type="submit" class="btn">Submit Inquiry</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    let therapies = [];
+    let currentFilter = 'all';
+    let currentPostId = null;
+
+    async function loadTherapies() {
+      try {
+        const res = await fetch('/therapy/public');
+        const data = await res.json();
+        if (data.success) {
+          therapies = data.data;
+          displayTherapies();
+        } else {
+          document.getElementById('grid').innerHTML = '<div>No therapy listings available.</div>';
+        }
+      } catch (err) {
+        console.error(err);
+        document.getElementById('grid').innerHTML = '<div>Error loading listings.</div>';
+      }
+    }
+
+    function displayTherapies() {
+      const grid = document.getElementById('grid');
+      let filtered = therapies;
+      if (currentFilter !== 'all') {
+        filtered = therapies.filter(t => t.servicesOffered.includes(currentFilter));
+      }
+      if (filtered.length === 0) {
+        grid.innerHTML = '<div>No listings match the selected filter.</div>';
+        return;
+      }
+      grid.innerHTML = filtered.map(t => `
+        <div class="card">
+          ${t.photos && t.photos.length > 0 ? `<img src="${t.photos[0]}" alt="Profile">` : ''}
+          <h3>${t.fullName || 'Unnamed'}</h3>
+          <p><strong>Qualifications:</strong> ${t.qualifications || 'N/A'}</p>
+          <p><strong>Services:</strong> ${t.servicesOffered.join(', ') || 'N/A'}</p>
+          <p><strong>Location:</strong> ${t.locationServed || 'N/A'}</p>
+          <p><strong>Contact:</strong> ${t.contactEmail || ''} ${t.contactNumber ? `| ${t.contactNumber}` : ''}</p>
+          <p><strong>Languages:</strong> ${t.languagesSpoken.join(', ') || 'N/A'}</p>
+          <button class="btn" onclick="openInterestModal('${t._id}')">Interested</button>
+          <button class="btn" onclick="alert('NDIS-approved homes near this provider - feature coming soon')">NDIS-approved homes near this provider</button>
+        </div>
+      `).join('');
+    }
+
+    function openInterestModal(id) {
+      currentPostId = id;
+      document.getElementById('interestModal').classList.add('show');
+    }
+
+    function closeModal() {
+      document.getElementById('interestModal').classList.remove('show');
+      document.getElementById('interestForm').reset();
+      currentPostId = null;
+    }
+
+    document.getElementById('interestForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('interestName').value;
+      const email = document.getElementById('interestEmail').value;
+      const phone = document.getElementById('interestPhone').value;
+      const message = document.getElementById('interestMessage').value;
+
+      try {
+        const res = await fetch(`/therapy/${currentPostId}/interest`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email, phone, message })
+        });
+        const data = await res.json();
+        if (data.success) {
+          alert('Inquiry sent successfully!');
+          closeModal();
+        } else {
+          alert('Error: ' + data.message);
+        }
+      } catch (err) {
+        console.error(err);
+        alert('Error sending inquiry.');
+      }
+    });
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentFilter = btn.dataset.filter;
+        displayTherapies();
+      });
+    });
+
+    loadTherapies();
+  </script>
 </body>
 </html>

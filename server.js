@@ -11,6 +11,7 @@ import path from "path";
 
 import accommodationRoutes from "./subservers/accommodation.js";
 import supportRoutes from "./subservers/support.js"; // keep as you had
+import therapyRoutes from "./subservers/therapy.js";
 
 const app = express();
 app.use(cors());
