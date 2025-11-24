@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Assistive Technology & Equipment</title>
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<style>
+  body{font-family:Inter,Arial,sans-serif;margin:18px;background:#f4f7ff;color:#112}
+  .wrap{max-width:1100px;margin:0 auto}
+  .filters{display:flex;gap:8px;align-items:center}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:12px}
+  .card{background:#fff;padding:12px;border-radius:8px}
+  .specs{font-size:13px;color:#445}
+  .btn{padding:8px 10px;background:#2563eb;color:#fff;border:0;border-radius:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Assistive Technology & Equipment</h1>
+  <div class="filters">
+    <label>Category:
+      <select id="cat">
+        <option value="">All</option>
+        <option>Mobility Aids</option>
+        <option>Communication Devices</option>
+        <option>Daily Living Aids</option>
+        <option>Environmental Aids</option>
+      </select>
+    </label>
+    <label>Brand: <input id="brand" /></label>
+  </div>
+
+  <div class="grid" id="items">
+    <div class="card" data-cat="Mobility Aids" data-brand="Drive">
+      <strong>Manual Wheelchair</strong>
+      <div class="specs">Size: 18" • Weight: 14kg • Colour: Black</div>
+      <div>Price: $499</div>
+      <div>Contact: <a href="tel:+61400111222">+61 400 111 222</a> • <a href="mailto:sales@mobility.com">sales@mobility.com</a></div>
+      <div style="margin-top:8px"><button class="btn" onclick="inquire(this)">Inquire</button></div>
+    </div>
+  </div>
+
+  <h2>Home Modification Services</h2>
+  <div class="card">
+    <strong>Grab Rails Installation</strong>
+    <div>Images: (upload/slider) • Inquiry form below</div>
+    <button onclick="window.location.href='mailto:homemods@example.com?subject=Home%20Modification%20Inquiry'">Inquire</button>
+  </div>
+</div>
+
+<script>
+  document.getElementById('cat').addEventListener('change', applyFilters);
+  document.getElementById('brand').addEventListener('input', applyFilters);
+  function applyFilters(){
+    const cat = document.getElementById('cat').value.toLowerCase();
+    const brand = document.getElementById('brand').value.toLowerCase();
+    [...document.querySelectorAll('#items .card')].forEach(c=>{
+      const ccat = c.dataset.cat.toLowerCase();
+      const cbrand = c.dataset.brand.toLowerCase();
+      const ok = (cat===''||ccat.includes(cat)) && (brand===''||cbrand.includes(brand));
+      c.style.display = ok ? 'block' : 'none';
+    });
+  }
+  function inquire(btn){
+    const card = btn.closest('.card');
+    const contact = card.querySelector('a[href^="mailto:"]')?.getAttribute('href')?.replace('mailto:','') || 'sales@example.com';
+    window.location.href = `mailto:${contact}?subject=Equipment%20Inquiry&body=I%20would%20like%20to%20know%20more%20about%20this%20product.`;
+  }
+</script>
+</body>
+</html>

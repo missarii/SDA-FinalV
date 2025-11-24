@@ -1,0 +1,206 @@
+<!-- public/accommodation.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Accommodation Listings</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    body{font-family:Segoe UI,Arial,sans-serif;background:#061323;color:#e6f7ff;padding:18px}
+    .wrap{max-width:1100px;margin:0 auto}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+    .card{background:rgba(255,255,255,.03);padding:12px;border-radius:8px}
+    img{width:100%;height:180px;object-fit:cover;border-radius:6px}
+    .btn{background:linear-gradient(45deg,#00c2ff,#7d2ae8);border:none;padding:8px 12px;color:#012;border-radius:8px;cursor:pointer}
+    .modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center}
+    .modal .box{background:#04202c;padding:16px;border-radius:8px;width:480px}
+    input,textarea{width:100%;padding:8px;border-radius:8px;border:none;margin-top:8px}
+
+    /* ---------- USER BADGE ---------- */
+    .user-badge {
+      position: fixed;
+      bottom: 18px;
+      left: 5px;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(12px) saturate(180%);
+      -webkit-backdrop-filter: blur(12px) saturate(180%);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 8px 12px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.18);
+      cursor: pointer;
+      transition: all 0.22s ease;
+      min-width: 160px;
+    }
+    .user-badge .avatar {
+      background: linear-gradient(135deg,#ffffff20,#ffffff10);
+      width:38px;height:38px;border-radius:10px;display:grid;place-items:center;
+      color:#00c2ff; font-weight:700; font-size:15px;
+    }
+    .user-badge .meta {
+      display:flex;flex-direction:column;align-items:flex-start;gap:2px;
+      overflow:hidden;
+    }
+    .user-badge .meta .name { font-size:14px; color:#ffffff; white-space:nowrap; text-overflow:ellipsis; overflow:hidden; max-width:210px;}
+    .user-badge .meta .email { font-size:12px; color:#b8c2cc; white-space:nowrap; text-overflow:ellipsis; overflow:hidden; max-width:210px; }
+
+    .user-actions {
+      position: fixed;
+      top: 62px;
+      right: 22px;
+      z-index: 1001;
+      background: #0b1220;
+      color: #ffffff;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.06);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+      overflow: hidden;
+      display: none;
+      min-width:180px;
+    }
+    .user-actions.show { display:block; }
+    .user-actions button {
+      display:flex;gap:8px;align-items:center;padding:10px 12px;width:100%;border:none;background:transparent;color:#ffffff;cursor:pointer;
+      font-size:14px;text-align:left;
+    }
+    .user-actions button:hover { background: rgba(255,255,255,0.03); color:#00c2ff; }
+
+    .login-btn {
+      background: transparent;
+      color: rgba(0, 0, 0, 0.85);
+      border: 1px solid rgba(255,255,255,0.06);
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .login-btn:hover { background: rgba(255,255,255,0.03); color:#00c2ff; }
+
+    /* small helper */
+    .hidden { display:none; }
+  </style>
+</head>
+<body>
+
+  <!-- User Badge -->
+  <div id="userBadge" class="user-badge" aria-haspopup="true" aria-expanded="false" title="Open profile">
+    <div class="avatar" id="avatarInitial">U</div>
+    <div class="meta">
+      <div class="name" id="userNameText">Not logged</div>
+      <div class="email" id="userEmailText"></div>
+    </div>
+    <div style="margin-left:auto">
+      <i class="fa-solid fa-caret-down" style="opacity:.9;color:#b8c2cc"></i>
+    </div>
+  </div>
+
+  <!-- User actions dropdown -->
+  <div id="userActions" class="user-actions" role="menu" aria-hidden="true">
+    <button id="profileBtn"><i class="fa-solid fa-user"></i> Profile</button>
+    <button id="logoutBtn"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+  </div>
+
+  <div class="wrap">
+
+    <div style="display:flex;justify-content:flex-end;margin-bottom:14px">
+  <a href="/postpage/accommodationpost.html" class="btn" 
+     style="text-decoration:none;color:#012;background:linear-gradient(45deg,#7d2ae8,#00c2ff)">
+     + Post Accommodation
+  </a>
+</div>
+
+
+    <h1>Approved Accommodation</h1>
+    <div id="grid" class="grid"></div>
+  </div>
+
+  <div id="modal" class="modal" style="display:none">
+    <div class="box">
+      <h3>I'm interested</h3>
+      <div id="modalTitle" style="color:#cfefff"></div>
+      <input id="i_name" placeholder="Your name" />
+      <input id="i_email" placeholder="Your email" />
+      <input id="i_phone" placeholder="Phone number" />
+      <textarea id="i_message" placeholder="Message (optional)"></textarea>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button id="sendInterest" class="btn">Send</button>
+        <button id="closeModal" class="btn" style="background:#ff6b6b;color:#fff">Close</button>
+      </div>
+      <div id="modalStatus" style="margin-top:8px"></div>
+    </div>
+  </div>
+
+<script>
+const base = "/accommodation";
+let currentId = null;
+
+async function loadPublic(){
+  const res = await fetch(base + "/public");
+  const j = await res.json();
+  const grid = document.getElementById("grid");
+  grid.innerHTML = "";
+  const list = j.data || [];
+  if (!list.length) grid.innerHTML = "<div>No listings right now.</div>";
+  for (const p of list) {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = `
+      ${p.photos && p.photos[0] ? `<img src="${p.photos[0]}" />` : `<div style="height:180px;background:linear-gradient(90deg,#0f2b3b,#071e26);border-radius:6px"></div>`}
+      <h3>${escapeHtml(p.title||"Unnamed")}</h3>
+      <div style="color:#cfefff">${escapeHtml(p.location||"")}</div>
+      <div style="margin-top:8px">${escapeHtml((p.description||"").slice(0,160))}${(p.description||"").length>160?"...":""}</div>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button class="btn" data-id="${p._id}" data-action="interest">Interested</button>
+        <a class="btn" href="/accommodationpost.html?email=${encodeURIComponent(p.posterEmail)}" target="_blank" style="background:#6ad09d">Contact Poster</a>
+      </div>
+    `;
+    grid.appendChild(card);
+  }
+
+  // attach interest handlers
+  document.querySelectorAll("[data-action='interest']").forEach(b => b.addEventListener("click", e => {
+    currentId = e.target.dataset.id;
+    const title = list.find(x=>x._id===currentId)?.title || "listing";
+    document.getElementById("modalTitle").textContent = title;
+    document.getElementById("modal").style.display = "flex";
+  }));
+}
+
+document.getElementById("closeModal").addEventListener("click", () => {
+  document.getElementById("modal").style.display = "none";
+});
+
+document.getElementById("sendInterest").addEventListener("click", async () => {
+  const name = document.getElementById("i_name").value.trim();
+  const email = document.getElementById("i_email").value.trim();
+  const phone = document.getElementById("i_phone").value.trim();
+  const message = document.getElementById("i_message").value.trim();
+  if (!name || (!email && !phone)) return setModalStatus("Provide name and email or phone", false);
+  const res = await fetch(`${base}/${currentId}/interest`, {
+    method: "POST",
+    headers: {"Content-Type":"application/json"},
+    body: JSON.stringify({ name, email, phone, message })
+  });
+  const j = await res.json();
+  if (j.success) {
+    setModalStatus("Interest sent — poster will be notified.", true);
+    setTimeout(()=>{ document.getElementById("modal").style.display = "none"; }, 1200);
+  } else setModalStatus(j.message || "Error", false);
+});
+
+function setModalStatus(msg, ok=true){
+  const el = document.getElementById("modalStatus");
+  el.textContent = msg; el.style.color = ok ? "#a6ffd8" : "#ffd1d1";
+}
+
+function escapeHtml(s){ if(!s) return ""; return s.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;"); }
+
+loadPublic();
+</script>
+</body>
+</html>

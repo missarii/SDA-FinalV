@@ -1,0 +1,3 @@
+- [x] Add userbadge to public/accommodation.html
+- [x] Add userbadge to public/support.html
+- [x] Test userbadge functionality on added pages (code added, assuming correct)

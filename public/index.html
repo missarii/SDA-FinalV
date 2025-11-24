@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Glass Auth | 2025</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Arial,Helvetica,sans-serif;}
+body{
+  min-height:100vh;
+  display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,#667eea,#764ba2);
+}
+.glass{
+  width:380px;background:rgba(255,255,255,.15);
+  backdrop-filter:blur(18px);border-radius:20px;padding:35px 30px;
+  border:1px solid rgba(255,255,255,.2);box-shadow:0 15px 35px rgba(0,0,0,.2);
+}
+h2{text-align:center;color:#fff;margin-bottom:25px;}
+input{
+  width:100%;padding:14px;margin:12px 0;border:none;border-radius:12px;
+  background:rgba(255,255,255,.25);color:#fff;font-size:16px;
+}
+input::placeholder{color:rgba(255,255,255,.7);}
+button{
+  width:100%;padding:14px;margin-top:10px;border:none;border-radius:12px;
+  background:#fff;color:#764ba2;font-weight:600;cursor:pointer;
+}
+.toggle{text-align:center;margin-top:20px;color:#fff;cursor:pointer;}
+.hidden{display:none;}
+.feedback{text-align:center;height:20px;color:#fffa75;margin-bottom:10px;}
+</style>
+</head>
+<body>
+
+<div class="glass">
+  <h2 id="formTitle">Login</h2>
+
+  <!-- LOGIN -->
+  <div id="loginBox">
+    <input id="lEmail" placeholder="Email" type="email" autocomplete="email">
+    <input id="lPass" placeholder="Password" type="password">
+    <div id="lFeedback" class="feedback"></div>
+    <button onclick="login()">Login</button>
+  </div>
+
+  <!-- SIGNUP -->
+  <div id="signupBox" class="hidden">
+    <input id="sEmail" placeholder="Email" type="email" autocomplete="email">
+    <button id="otpBtn" onclick="sendOTP()">Send OTP</button>
+    <input id="sOTP" placeholder="Enter OTP">
+    <input id="sPass" placeholder="Create password" type="password">
+    <div id="sFeedback" class="feedback"></div>
+    <button onclick="signup()">Create account</button>
+  </div>
+
+  <p class="toggle" onclick="toggleView()">Don't have an account? <b>Sign up</b></p>
+</div>
+
+<script>
+function toggleView(){
+  const s=document.getElementById("signupBox");
+  const l=document.getElementById("loginBox");
+  const t=document.getElementById("formTitle");
+  const tog=document.querySelector(".toggle");
+
+  if(l.classList.contains("hidden")){
+    s.classList.add("hidden"); l.classList.remove("hidden");
+    t.textContent="Login"; tog.innerHTML="Don't have an account? <b>Sign up</b>";
+  }else{
+    l.classList.add("hidden"); s.classList.remove("hidden");
+    t.textContent="Sign up"; tog.innerHTML="Already have an account? <b>Login</b>";
+  }
+}
+
+function feedback(id,msg,ok=false){
+  const el=document.getElementById(id);
+  el.textContent=msg; el.style.color=ok?"#a0ffa0":"#fffa75";
+  if(msg) setTimeout(()=>el.textContent="",4000);
+}
+
+async function sendOTP(){
+  const btn=document.getElementById("otpBtn");
+  const email=document.getElementById("sEmail").value.trim();
+  if(!email){ feedback("sFeedback","Enter valid email"); return; }
+
+  btn.disabled=true; btn.textContent="Sending…";
+
+  try{
+    const res=await fetch("/send-otp",{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({email})
+    });
+    const data=await res.json();
+    feedback("sFeedback",data.message,data.success);
+    if(data.success) btn.textContent="OTP sent ✔";
+  }catch{
+    feedback("sFeedback","Network error");
+    btn.disabled=false; btn.textContent="Send OTP";
+  }
+}
+
+async function signup(){
+  const payload={
+    email:document.getElementById("sEmail").value.trim(),
+    otp:document.getElementById("sOTP").value.trim(),
+    password:document.getElementById("sPass").value
+  };
+  if(!payload.email||!payload.otp||!payload.password){
+    feedback("sFeedback","All fields required"); return;
+  }
+
+  const res=await fetch("/signup",{
+    method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify(payload)
+  });
+  const data=await res.json();
+  feedback("sFeedback",data.message,data.success);
+  if(data.success){
+    try{
+      const email = payload.email;
+      const localPart = (email.split("@")[0] || email).trim();
+      sessionStorage.setItem("userEmail", email);
+      sessionStorage.setItem("userName", localPart);
+    }catch(e){}
+    setTimeout(()=>toggleView(),800);
+  }
+}
+
+async function login(){
+  const payload={
+    email:document.getElementById("lEmail").value.trim(),
+    password:document.getElementById("lPass").value
+  };
+  if(!payload.email||!payload.password){
+    feedback("lFeedback","Enter email & password"); return;
+  }
+
+  const res=await fetch("/login",{
+    method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify(payload)
+  });
+  const data=await res.json();
+  feedback("lFeedback",data.message,data.success);
+
+  if(data.success){
+    try{
+      const email = payload.email;
+      const localPart = (email.split("@")[0] || email).trim();
+      sessionStorage.setItem("userEmail", email);
+      sessionStorage.setItem("userName", localPart);
+    }catch(e){}
+    setTimeout(()=>window.location.href="main.html",600);
+  }
+}
+</script>
+
+</body>
+</html>

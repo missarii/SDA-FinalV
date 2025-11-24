@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Plan Management & NDIS Support</title>
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<style>
+  body{font-family:Inter,Arial,sans-serif;margin:18px;background:#fffaf6;color:#102}
+  .wrap{max-width:1100px;margin:0 auto}
+  .card{background:#fff;padding:12px;border-radius:8px;margin:8px 0}
+  label{display:block;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Find a Plan Manager</h1>
+  <label>Filter by Location: <input id="pmLoc" /></label>
+  <div id="managers">
+    <div class="card" data-location="Sydney">
+      <strong>ClearPlans Pty Ltd</strong> • Areas served: NSW • NDIS reg #: PM-12345
+      <div>Contact: <a href="mailto:info@clearplans.com">info@clearplans.com</a></div>
+    </div>
+  </div>
+
+  <h2>Provider Portal - Register as a Provider</h2>
+  <form onsubmit="registerProvider(event)">
+    <label>Business Name<input id="provName" required /></label>
+    <label>Service area<input id="provArea" required /></label>
+    <label>Registration number<input id="provReg" /></label>
+    <label>Service description<textarea id="provDesc" rows="4"></textarea></label>
+    <label>Contact email<input id="provEmail" type="email" required /></label>
+    <div style="margin-top:8px"><button>Register</button></div>
+    <p style="font-size:13px;color:#666">Note: This posts to admin for review (implement server endpoint).</p>
+  </form>
+</div>
+
+<script>
+  function registerProvider(e){
+    e.preventDefault();
+    const body = `Business: ${document.getElementById('provName').value}\nArea: ${document.getElementById('provArea').value}\nReg#: ${document.getElementById('provReg').value}\nEmail: ${document.getElementById('provEmail').value}\nDesc: ${document.getElementById('provDesc').value}`;
+    window.location.href = `mailto:providers@example.com?subject=${encodeURIComponent('New Provider Registration')}&body=${encodeURIComponent(body)}`;
+  }
+</script>
+</body>
+</html>

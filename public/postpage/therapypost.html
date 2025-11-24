@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Therapy & Allied Health Directory</title>
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<style>
+  body{font-family:Inter,Arial,sans-serif;margin:18px;background:#fff8f6;color:#112}
+  .wrap{max-width:1100px;margin:0 auto}
+  header{display:flex;justify-content:space-between;align-items:center}
+  .filters{display:flex;gap:8px;flex-wrap:wrap}
+  .card{display:flex;gap:12px;align-items:flex-start;background:#fff;padding:12px;border-radius:8px;margin:10px 0;box-shadow:0 1px 6px rgba(0,0,0,.05)}
+  .avatar{width:86px;height:86px;border-radius:8px;background:#f0f4f9;display:flex;align-items:center;justify-content:center}
+  .meta{flex:1}
+  .btn{padding:8px 10px;border-radius:6px;border:0;background:#0ea5a0;color:#fff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Therapy Directory</h1>
+    <div class="filters">
+      <label>
+        Service:
+        <select id="serviceFilter">
+          <option value="">All</option>
+          <option>Occupational Therapy</option>
+          <option>Speech Therapy</option>
+          <option>Physiotherapy</option>
+          <option>Psychology</option>
+          <option>Counselling</option>
+          <option>Behavioural Support</option>
+        </select>
+      </label>
+      <input id="loc" placeholder="Location" />
+    </div>
+  </header>
+
+  <main id="therapists">
+    <div class="card" data-services="Occupational Therapy,Physiotherapy" data-location="Brisbane">
+      <div class="avatar">AR</div>
+      <div class="meta">
+        <strong>Alex Rivera (OT)</strong>
+        <div>Qualifications: B.OT, Cert. Paediatrics</div>
+        <div>Services: Occupational Therapy, Home visits</div>
+        <div>Location served: Brisbane</div>
+        <div>Languages: English, Spanish</div>
+        <div>Contact: <a href="mailto:alex@therapy.com">alex@therapy.com</a> • +61 412 123 456</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <a class="btn" href="mailto:alex@therapy.com?subject=Inquiry">Send inquiry to provider</a>
+        <button class="btn" onclick="mailtoAdmin('alex@therapy.com')">Send inquiry to admin</button>
+        <button class="btn" onclick="viewSDA('Brisbane')">NDIS-approved homes near this provider</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+  document.getElementById('serviceFilter').addEventListener('change', apply);
+  document.getElementById('loc').addEventListener('input', apply);
+  function apply(){
+    const serv = document.getElementById('serviceFilter').value.toLowerCase();
+    const loc = document.getElementById('loc').value.toLowerCase();
+    [...document.querySelectorAll('#therapists .card')].forEach(c=>{
+      const services = c.dataset.services.toLowerCase();
+      const location = c.dataset.location.toLowerCase();
+      const ok = (serv==='' || services.includes(serv)) && (loc===''||location.includes(loc));
+      c.style.display = ok ? 'flex' : 'none';
+    });
+  }
+  function mailtoAdmin(providerEmail){
+    const admin='admin@example.com';
+    window.location.href = `mailto:${admin}?subject=${encodeURIComponent('Therapist Inquiry: '+providerEmail)}&body=${encodeURIComponent('Please contact '+providerEmail)}`;
+  }
+  function viewSDA(location){
+    alert('Cross-listings: show NDIS-approved homes near ' + location + '. (Wire this to your cross-listing API.)');
+  }
+</script>
+</body>
+</html>

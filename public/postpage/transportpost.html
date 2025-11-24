@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Transport Services</title>
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<style>
+  body{font-family:Inter,Arial,sans-serif;margin:18px;background:#f8fff9;color:#062}
+  .wrap{max-width:1000px;margin:0 auto}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+  .card{background:#fff;padding:12px;border-radius:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Transport Services</h1>
+  <div>
+    <label>Type:
+      <select id="tType"><option value="">All</option><option>Accessible Transport</option><option>Community Transport</option><option>Vehicle Modifications</option></select>
+    </label>
+    <label>Location: <input id="tLoc" /></label>
+  </div>
+
+  <div class="grid" id="providers">
+    <div class="card" data-type="Accessible Transport" data-location="Adelaide">
+      <strong>EasyRide</strong>
+      <div>Type: Accessible Transport • Service area: Adelaide • Vehicle features: Wheelchair ramp, secure restraints</div>
+      <div>Contact: <a href="tel:+61840000000">+61 8 4000 0000</a></div>
+    </div>
+  </div>
+
+  <h2>Verified Modification Providers</h2>
+  <div id="mods">
+    <div class="card">
+      <strong>AutoConvert Pty Ltd</strong>
+      <div>Services offered: Hand controls, wheelchair hoists • Service area: VIC • Contact: +61 400 222 333</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.getElementById('tType').addEventListener('change', apply);
+  document.getElementById('tLoc').addEventListener('input', apply);
+  function apply(){
+    const type = document.getElementById('tType').value.toLowerCase();
+    const loc = document.getElementById('tLoc').value.toLowerCase();
+    [...document.querySelectorAll('#providers .card')].forEach(c=>{
+      const t = c.dataset.type.toLowerCase();
+      const l = c.dataset.location.toLowerCase();
+      c.style.display = (type===''||t.includes(type)) && (loc===''||l.includes(loc)) ? 'block' : 'none';
+    });
+  }
+</script>
+</body>
+</html>

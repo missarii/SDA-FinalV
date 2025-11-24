@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Employment & Training</title>
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<style>
+  body{font-family:Inter,Arial,sans-serif;margin:18px;background:#f7fff9;color:#082}
+  .wrap{max-width:1100px;margin:0 auto}
+  header{display:flex;justify-content:space-between;align-items:center}
+  .filters{display:flex;gap:8px;align-items:center}
+  .jobs .card{background:#fff;padding:12px;border-radius:8px;margin:10px 0;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+  .btn{padding:8px 10px;border-radius:6px;border:0;background:#0b74de;color:#fff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Job Listings</h1>
+    <div class="filters">
+      <input id="jobLocation" placeholder="Location" />
+      <select id="industry"><option value="">Any industry</option><option>Healthcare</option><option>IT</option></select>
+      <select id="type"><option value="">Any</option><option>Full time</option><option>Part time</option></select>
+      <button onclick="showCreateJob()">Post Job</button>
+    </div>
+  </header>
+
+  <section class="jobs" id="jobs">
+    <div class="card" data-location="Melbourne" data-industry="Healthcare" data-type="Full time">
+      <strong>Support Worker</strong> • Health Care • <em>Acme Care</em>
+      <div>Mode: Physical • Location: Melbourne • Part-time/Full-time: Full time</div>
+      <div>Short description: Support worker role assisting with daily living activities.</div>
+      <div style="margin-top:8px">
+        <button class="btn" onclick="viewEmployer('Acme Care')">View Employer profile</button>
+        <button class="btn" onclick="applyJob('Support Worker')">Apply (mailto)</button>
+        <button class="btn" onclick="bookmark(this)">Bookmark</button>
+      </div>
+    </div>
+  </section>
+
+  <h2>Programs</h2>
+  <div id="programs">
+    <div class="card">
+      <strong>Work Skills Bootcamp</strong> • Provider: SkillUp
+      <div>Start: 2026-01-05 • Contact: <a href="mailto:info@skillup.com">info@skillup.com</a></div>
+      <div style="margin-top:8px">
+        <button class="btn" onclick="window.location.href='mailto:info@skillup.com?subject=Apply'">Apply Now</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function viewEmployer(name){
+    alert('Open employer profile: '+name+' (replace with a link to employer profile page).');
+  }
+  function applyJob(title){
+    const admin='jobs@example.com';
+    window.location.href = `mailto:${admin}?subject=${encodeURIComponent('Application: '+title)}&body=${encodeURIComponent('Please find my resume attached (if your mail client supports attachments).')}`;
+  }
+  function bookmark(btn){
+    btn.textContent = btn.textContent === 'Bookmark' ? 'Bookmarked' : 'Bookmark';
+    btn.style.background = btn.textContent === 'Bookmarked' ? '#0a8f6e' : '#0b74de';
+  }
+  function showCreateJob(){
+    alert('Show job creation form or redirect to employer portal (implement server-side).');
+  }
+</script>
+</body>
+</html>

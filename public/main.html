@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Main Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <!-- Font Awesome for icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <style>
+    /* ---------- CSS VARIABLES ---------- */
+    :root {
+      --bg: #f2f5f9;
+      --sideWidth: 260px;
+      --sideBg: rgba(0, 0, 0, 0.85);
+      --sideBgBlur: rgba(0, 0, 0, 0.65);
+      --accent: #00c2ff;
+      --text: #ffffff;
+      --textDim: #b8c2cc;
+      --hoverBg: rgba(255, 255, 255, 0.08);
+      --radius: 14px;
+      --transition: all 0.22s ease;
+    }
+
+    /* ---------- RESET ---------- */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: #222;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* ---------- SIDE NAV ---------- */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 100vh;
+      width: var(--sideWidth);
+      background: var(--sideBg);
+      backdrop-filter: blur(12px) saturate(180%);
+      -webkit-backdrop-filter: blur(12px) saturate(180%);
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      padding: 30px 20px;
+      overflow-y: auto;
+      transition: var(--transition);
+    }
+    nav a {
+      color: var(--text);
+      text-decoration: none;
+      font-size: 17px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 18px;
+      margin: 6px 0;
+      border-radius: var(--radius);
+      transition: var(--transition);
+    }
+    nav a:hover { background: var(--hoverBg); color: var(--accent); transform: translateX(6px); }
+    nav a i { width: 22px; text-align: center; }
+
+    /* ---------- MAIN CONTENT ---------- */
+    main {
+      margin-left: var(--sideWidth);
+      padding: 60px 8vw;
+      width: 100%;
+    }
+    h1 { font-size: 2.4rem; margin-bottom: 0.4rem; }
+    p { font-size: 1.1rem; color: #555; }
+
+    /* ---------- MOBILE ---------- */
+    #menuToggle {
+      display: none;
+      position: fixed;
+      top: 22px;
+      left: 22px;
+      z-index: 999;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 20px;
+      cursor: pointer;
+    }
+    @media (max-width: 768px) {
+      nav { transform: translateX(-100%); width: 240px; }
+      nav.open { transform: translateX(0); }
+      main { margin-left: 0; padding: 80px 5vw; }
+      #menuToggle { display: block; }
+    }
+
+    /* ---------- USER BADGE ---------- */
+    .user-badge {
+      position: fixed;
+      bottom: 18px;
+      left: 5px;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--sideBgBlur);
+      backdrop-filter: blur(12px) saturate(180%);
+      -webkit-backdrop-filter: blur(12px) saturate(180%);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 8px 12px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.18);
+      cursor: pointer;
+      transition: var(--transition);
+      min-width: 160px;
+    }
+    .user-badge .avatar {
+      background: linear-gradient(135deg,#ffffff20,#ffffff10);
+      width:38px;height:38px;border-radius:10px;display:grid;place-items:center;
+      color:var(--accent); font-weight:700; font-size:15px;
+    }
+    .user-badge .meta {
+      display:flex;flex-direction:column;align-items:flex-start;gap:2px;
+      overflow:hidden;
+    }
+    .user-badge .meta .name { font-size:14px; color:var(--text); white-space:nowrap; text-overflow:ellipsis; overflow:hidden; max-width:210px;}
+    .user-badge .meta .email { font-size:12px; color:var(--textDim); white-space:nowrap; text-overflow:ellipsis; overflow:hidden; max-width:210px; }
+
+    .user-actions {
+      position: fixed;
+      top: 62px;
+      right: 22px;
+      z-index: 1001;
+      background: #0b1220;
+      color: var(--text);
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.06);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+      overflow: hidden;
+      display: none;
+      min-width:180px;
+    }
+    .user-actions.show { display:block; }
+    .user-actions button {
+      display:flex;gap:8px;align-items:center;padding:10px 12px;width:100%;border:none;background:transparent;color:var(--text);cursor:pointer;
+      font-size:14px;text-align:left;
+    }
+    .user-actions button:hover { background: rgba(255,255,255,0.03); color:var(--accent); }
+
+    .login-btn {
+      background: transparent;
+      color: var(--sideBgBlur);
+      border: 1px solid rgba(255,255,255,0.06);
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .login-btn:hover { background: rgba(255,255,255,0.03); color:var(--accent); }
+
+    /* small helper */
+    .hidden { display:none; }
+  </style>
+</head>
+<body>
+
+  <!-- Mobile Hamburger -->
+  <button id="menuToggle" aria-label="Open menu"><i class="fa-solid fa-bars"></i></button>
+
+  <!-- User Badge (top-right) -->
+  <div id="userBadge" class="user-badge" aria-haspopup="true" aria-expanded="false" title="Open profile">
+    <div class="avatar" id="avatarInitial">U</div>
+    <div class="meta">
+      <div class="name" id="userNameText">Not logged</div>
+      <div class="email" id="userEmailText"></div>
+    </div>
+    <div style="margin-left:auto">
+      <i class="fa-solid fa-caret-down" style="opacity:.9;color:var(--textDim)"></i>
+    </div>
+  </div>
+
+  <!-- User actions dropdown -->
+  <div id="userActions" class="user-actions" role="menu" aria-hidden="true">
+    <button id="profileBtn"><i class="fa-solid fa-user"></i> Profile</button>
+    <button id="logoutBtn"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+  </div>
+
+  <!-- VERTICAL NAVIGATION -->
+  <nav id="sideNav" aria-label="Main navigation">
+    <a href="accommodation.html"><i class="fa-solid fa-bed"></i> Accommodation</a>
+    <a href="support.html"><i class="fa-solid fa-hands-holding"></i> Support</a>
+    <a href="therapy.html"><i class="fa-solid fa-brain"></i> Therapy</a>
+    <a href="employment.html"><i class="fa-solid fa-briefcase"></i> Employment</a>
+    <a href="social.html"><i class="fa-solid fa-users"></i> Social</a>
+    <a href="assistive.html"><i class="fa-solid fa-wheelchair"></i> Assistive</a>
+    <a href="plan-manage.html"><i class="fa-solid fa-list-check"></i> Plan Manage</a>
+    <a href="early-childhood.html"><i class="fa-solid fa-baby"></i> Early Childhood</a>
+    <a href="transport.html"><i class="fa-solid fa-van-shuttle"></i> Transport</a>
+    <a href="gardening.html"><i class="fa-solid fa-seedling"></i> Gardening</a>
+    <a href="cleaning.html"><i class="fa-solid fa-broom"></i> Cleaning</a>
+    <a href="adminpanel.html"><i class="fa-solid fa-broom"></i> Admin Panel</a>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <main>
+    <h1>Welcome to your Dashboard</h1>
+    <p>Choose any service from the side menu to get started.</p>
+  </main>
+
+  <!-- SIMPLE JS FOR MOBILE TOGGLE + USER BADGE -->
+  <script>
+    (function () {
+      const toggle = document.getElementById('menuToggle');
+      const nav = document.getElementById('sideNav');
+
+      if (toggle && nav) {
+        toggle.addEventListener('click', () => nav.classList.toggle('open'));
+      }
+
+      // Elements
+      const badge = document.getElementById('userBadge');
+      const nameEl = document.getElementById('userNameText');
+      const emailEl = document.getElementById('userEmailText');
+      const avatarEl = document.getElementById('avatarInitial');
+      const actions = document.getElementById('userActions');
+      const profileBtn = document.getElementById('profileBtn');
+      const logoutBtn = document.getElementById('logoutBtn');
+
+      // Read sessionStorage (login/signup pages set these keys)
+      const userName = sessionStorage.getItem('userName');   // e.g. local part of email
+      const userEmail = sessionStorage.getItem('userEmail'); // full email
+
+      function showLoggedIn(name, email) {
+        nameEl.textContent = name || email || 'User';
+        emailEl.textContent = email || '';
+        avatarEl.textContent = (name && name[0]?.toUpperCase()) || (email && email[0]?.toUpperCase()) || 'U';
+        badge.style.display = 'flex';
+      }
+
+      function showLoggedOut() {
+        // if not logged show small login button instead of the badge
+        nameEl.textContent = 'Not logged';
+        emailEl.textContent = '';
+        avatarEl.textContent = 'G';
+        badge.title = 'Sign in';
+        // when clicked redirect to login
+        badge.addEventListener('click', () => window.location.href = 'index.html');
+      }
+
+      if (userName || userEmail) {
+        // prefer userName for display, fallback to email local part
+        let displayName = userName;
+        if (!displayName && userEmail) displayName = (userEmail.split('@')[0] || userEmail);
+        showLoggedIn(displayName, userEmail);
+      } else {
+        showLoggedOut();
+      }
+
+      // Toggle dropdown actions only when there's a logged-in user
+      let actionsOpen = false;
+      badge.addEventListener('click', (e) => {
+        // if not logged in, handler above already redirected; this toggles menu when logged
+        if (!(userName || userEmail)) return;
+        actionsOpen = !actionsOpen;
+        actions.classList.toggle('show', actionsOpen);
+        badge.setAttribute('aria-expanded', actionsOpen ? 'true' : 'false');
+        actions.setAttribute('aria-hidden', actionsOpen ? 'false' : 'true');
+      });
+
+      // Click outside to close
+      document.addEventListener('click', (e) => {
+        if (!actionsOpen) return;
+        if (!actions.contains(e.target) && !badge.contains(e.target)) {
+          actionsOpen = false;
+          actions.classList.remove('show');
+          badge.setAttribute('aria-expanded', 'false');
+          actions.setAttribute('aria-hidden', 'true');
+        }
+      });
+
+      // Profile (you can change to a real profile page)
+      profileBtn.addEventListener('click', () => {
+        // Example: go to profile.html (adjust if needed)
+        window.location.href = 'profile.html';
+      });
+
+      // Logout
+      logoutBtn.addEventListener('click', () => {
+        try {
+          sessionStorage.removeItem('userEmail');
+          sessionStorage.removeItem('userName');
+        } catch (e) { /* ignore */ }
+        window.location.href = 'index.html';
+      });
+
+      // Accessibility: hide userActions when ESC pressed
+      document.addEventListener('keydown', (evt) => {
+        if (evt.key === 'Escape' && actionsOpen) {
+          actionsOpen = false;
+          actions.classList.remove('show');
+          badge.setAttribute('aria-expanded', 'false');
+          actions.setAttribute('aria-hidden', 'true');
+        }
+      });
+    })();
+  </script>
+
+</body>
+</html>

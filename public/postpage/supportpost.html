@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Support Coordinator Directory</title>
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<style>
+  body{font-family:Inter,Arial,sans-serif;margin:18px;background:#f6f8fb;color:#102030}
+  .wrap{max-width:1100px;margin:0 auto}
+  header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+  .filters{display:flex;gap:10px;align-items:center}
+  .card{background:#fff;border-radius:8px;padding:12px;margin:10px 0;display:flex;gap:12px;align-items:center;box-shadow:0 1px 4px rgba(16,32,48,.06)}
+  .avatar{width:72px;height:72px;border-radius:8px;background:#e9eef6;display:flex;align-items:center;justify-content:center;color:#7b8aa3;font-weight:600}
+  .meta{flex:1}
+  .tags{margin-top:6px;font-size:13px;color:#475a6b}
+  button{padding:8px 10px;border-radius:6px;border:0;background:#2563eb;color:#fff;cursor:pointer}
+  .secondary{background:#e6eefb;color:#123}
+  .modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(2,6,23,.45)}
+  .modal .panel{background:#fff;padding:18px;border-radius:8px;max-width:560px;width:100%}
+  label{display:block;margin-top:8px;font-size:13px}
+  input,select,textarea{width:100%;padding:8px;border-radius:6px;border:1px solid #d7e0ee;margin-top:4px}
+  .row{display:flex;gap:10px}
+  .row > *{flex:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Support Coordinator Directory</h1>
+    <div class="filters">
+      <label>
+        Location:
+        <select id="filterLocation"><option value="">All</option><option>Melbourne</option><option>Sydney</option><option>Brisbane</option></select>
+      </label>
+      <input id="searchName" placeholder="Search name or speciality" />
+    </div>
+  </header>
+
+  <main id="list">
+    <!-- Example card (templates below will render more) -->
+    <div class="card" data-location="Melbourne" data-specialities="NDIS planning,Support Coordination">
+      <div class="avatar">JS</div>
+      <div class="meta">
+        <strong>Jesse Smith</strong>
+        <div class="tags">Specialities: NDIS planning, Support Coordination</div>
+        <div class="tags">Languages: English, Mandarin • Location: Melbourne • NDIS Provider: Yes</div>
+        <div class="tags">Contact: <a href="mailto:jesse@example.com">jesse@example.com</a> • +61 400 000 000</div>
+        <div class="tags">Availability: 2025-12-01 → 2026-02-28</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <button onclick="openMessageModal('Jesse Smith','jesse@example.com')">Send Message</button>
+        <button class="secondary" onclick="openInquireModal('Jesse Smith')">Inquire about this coordinator</button>
+      </div>
+    </div>
+
+    <!-- Add more sample cards or render dynamically from server -->
+  </main>
+</div>
+
+<!-- Message Modal -->
+<div id="msgModal" class="modal">
+  <div class="panel">
+    <h3>Send Message to <span id="msgToName"></span></h3>
+    <form id="msgForm" onsubmit="sendMessage(event)">
+      <input type="hidden" id="msgToEmail" />
+      <label>From (your email)<input id="msgFrom" type="email" required /></label>
+      <label>Subject<input id="msgSubject" required /></label>
+      <label>Message<textarea id="msgBody" rows="5" required></textarea></label>
+      <div style="margin-top:12px;display:flex;gap:8px;justify-content:flex-end">
+        <button type="button" onclick="closeModal('msgModal')">Close</button>
+        <button type="submit">Send</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Inquire Modal (emails Admin) -->
+<div id="inqModal" class="modal">
+  <div class="panel">
+    <h3>Inquire about <span id="inqName"></span></h3>
+    <form id="inqForm" onsubmit="inquireAdmin(event)">
+      <label>Your name<input id="inqFrom" required /></label>
+      <label>Your email<input id="inqFromEmail" type="email" required /></label>
+      <label>Message<textarea id="inqMsg" rows="4" required></textarea></label>
+      <div style="margin-top:12px;display:flex;gap:8px;justify-content:flex-end">
+        <button type="button" onclick="closeModal('inqModal')">Close</button>
+        <button type="submit">Send inquiry</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  // Simple filtering
+  const list = document.getElementById('list');
+  document.getElementById('filterLocation').addEventListener('change', applyFilters);
+  document.getElementById('searchName').addEventListener('input', applyFilters);
+  function applyFilters(){
+    const loc = document.getElementById('filterLocation').value.toLowerCase();
+    const q = document.getElementById('searchName').value.toLowerCase();
+    [...list.children].forEach(card=>{
+      const cardLoc = card.dataset.location?.toLowerCase() || '';
+      const cardText = (card.textContent || '').toLowerCase();
+      const show = (loc === '' || cardLoc.includes(loc)) && (q === '' || cardText.includes(q));
+      card.style.display = show ? 'flex' : 'none';
+    });
+  }
+
+  // Modals
+  function openMessageModal(name,email){
+    document.getElementById('msgToName').textContent = name;
+    document.getElementById('msgToEmail').value = email;
+    document.getElementById('msgModal').style.display = 'flex';
+  }
+  function openInquireModal(name){
+    document.getElementById('inqName').textContent = name;
+    document.getElementById('inqModal').style.display = 'flex';
+  }
+  function closeModal(id){document.getElementById(id).style.display='none'}
+
+  // "Send" message using mailto (client-side fallback)
+  function sendMessage(e){
+    e.preventDefault();
+    const to = document.getElementById('msgToEmail').value;
+    const from = encodeURIComponent(document.getElementById('msgFrom').value);
+    const subject = encodeURIComponent(document.getElementById('msgSubject').value);
+    const body = encodeURIComponent("From: "+from+"\n\n"+document.getElementById('msgBody').value);
+    window.location.href = `mailto:${to}?subject=${subject}&body=${body}`;
+    closeModal('msgModal');
+  }
+
+  // Inquire to admin (mailto admin@example.com)
+  function inquireAdmin(e){
+    e.preventDefault();
+    const admin = 'admin@example.com'; // change to real admin email
+    const name = encodeURIComponent(document.getElementById('inqFrom').value);
+    const fromEmail = encodeURIComponent(document.getElementById('inqFromEmail').value);
+    const body = encodeURIComponent("Inquiry about: "+document.getElementById('inqName').textContent+"\nFrom: "+name+" <"+fromEmail+">\n\n"+document.getElementById('inqMsg').value);
+    window.location.href = `mailto:${admin}?subject=${encodeURIComponent('Coordinator Inquiry')}&body=${body}`;
+    closeModal('inqModal');
+  }
+</script>
+</body>
+</html>

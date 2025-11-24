@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Early Childhood Intervention (ECI)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<style>
+  body{font-family:Inter,Arial,sans-serif;margin:18px;background:#fff;color:#102}
+  .wrap{max-width:900px;margin:0 auto}
+  .card{background:#fff;padding:12px;border-radius:8px;margin:8px 0;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Early Childhood Intervention (ECI)</h1>
+  <div>
+    <button onclick="showFind()">Find ECI Services</button>
+    <button onclick="showRegister()">Register as a Provider</button>
+  </div>
+
+  <div id="findSection">
+    <label>Provider type: <input id="eciType" /></label>
+    <label>Location: <input id="eciLoc" /></label>
+    <div id="eciList">
+      <div class="card" data-type="Therapy" data-location="Perth">
+        <strong>Little Steps Therapy</strong>
+        <div>Type: Therapy • Address: 123 Child St, Perth</div>
+        <div>Hours: Mon-Fri 9:00-15:00 • Contact: <a href="mailto:child@little.com">child@little.com</a></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="registerSection" style="display:none">
+    <h3>Register as ECI Provider</h3>
+    <form onsubmit="registerECI(event)">
+      <label>Name<input id="eciName" required /></label>
+      <label>Type<input id="eciRegType" required /></label>
+      <label>Address<input id="eciAddress" /></label>
+      <label>Service area<input id="eciServiceArea" /></label>
+      <label>Available hours<input id="eciHours" /></label>
+      <label>Contact email<input id="eciContact" type="email" /></label>
+      <div style="margin-top:8px"><button>Submit</button></div>
+    </form>
+  </div>
+</div>
+
+<script>
+  function showFind(){ document.getElementById('findSection').style.display='block'; document.getElementById('registerSection').style.display='none' }
+  function showRegister(){ document.getElementById('findSection').style.display='none'; document.getElementById('registerSection').style.display='block' }
+  function registerECI(e){
+    e.preventDefault();
+    const admin = 'eci-admin@example.com';
+    const body = `Provider: ${document.getElementById('eciName').value}\nType: ${document.getElementById('eciRegType').value}\nAddress: ${document.getElementById('eciAddress').value}\nService area: ${document.getElementById('eciServiceArea').value}\nHours: ${document.getElementById('eciHours').value}\nContact: ${document.getElementById('eciContact').value}`;
+    window.location.href = `mailto:${admin}?subject=${encodeURIComponent('ECI Provider Registration')}&body=${encodeURIComponent(body)}`;
+  }
+</script>
+</body>
+</html>

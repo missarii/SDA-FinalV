@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel – NDIS Service Hub</title>
+
+    <!-- Font Awesome (icons) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #0052cc;
+            --primary-dark: #003d99;
+            --secondary: #f4f6fc;
+            --text: #222;
+            --muted: #666;
+            --white: #ffffff;
+            --radius: 10px;
+            --shadow: 0 4px 12px rgba(0,0,0,.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--secondary);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        /* ---------- SIDEBAR ---------- */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 260px;
+            height: 100vh;
+            background: var(--white);
+            box-shadow: var(--shadow);
+            overflow-y: auto;
+            padding: 2rem 1.25rem;
+        }
+
+        .sidebar h2 {
+            font-size: 1.25rem;
+            margin-bottom: 1.5rem;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+        }
+
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            gap: .75rem;
+            padding: .75rem 1rem;
+            margin-bottom: .5rem;
+            border-radius: var(--radius);
+            text-decoration: none;
+            color: var(--text);
+            font-weight: 500;
+            transition: background .25s;
+        }
+
+        .sidebar a:hover {
+            background: var(--secondary);
+        }
+
+        .sidebar a.active {
+            background: var(--primary);
+            color: var(--white);
+        }
+
+        /* ---------- MAIN ---------- */
+        main {
+            margin-left: 260px;
+            padding: 2rem 3rem;
+            min-height: 100vh;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        header h1 {
+            font-size: 1.75rem;
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: var(--white);
+            border: none;
+            padding: .6rem 1.2rem;
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-size: .95rem;
+            transition: background .25s;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        /* ---------- SERVICE CARDS ---------- */
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .service-card {
+            background: var(--white);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 1.5rem 1.25rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform .25s, box-shadow .25s;
+        }
+
+        .service-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 6px 18px rgba(0,0,0,.1);
+        }
+
+        .service-card .icon {
+            font-size: 2rem;
+            color: var(--primary);
+            margin-bottom: .75rem;
+        }
+
+        .service-card h3 {
+            font-size: 1.1rem;
+            margin-bottom: .5rem;
+        }
+
+        .service-card p {
+            font-size: .9rem;
+            color: var(--muted);
+            margin-bottom: 1rem;
+            flex-grow: 1;
+        }
+
+        .service-card .actions {
+            display: flex;
+            gap: .5rem;
+        }
+
+        .service-card .actions button {
+            flex: 1;
+            border: 1px solid var(--primary);
+            background: transparent;
+            color: var(--primary);
+            padding: .5rem .75rem;
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-size: .85rem;
+            transition: background .25s, color .25s;
+        }
+
+        .service-card .actions button:hover {
+            background: var(--primary);
+            color: var(--white);
+        }
+
+        /* ---------- RESPONSIVE ---------- */
+        @media (max-width: 900px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            main {
+                margin-left: 0;
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ---------- SIDEBAR ---------- -->
+<aside class="sidebar">
+    <h2><i class="fa-solid fa-screwdriver-wrench"></i> Admin Panel</h2>
+
+    <a href="/adminpanel/acc.html" class="active"><i class="fa-solid fa-bed"></i> Accommodation</a>
+    <a href="/adminpanel/sup.html"><i class="fa-solid fa-hands-holding"></i> Support</a>
+    <a href="/adminpanel/the.html"><i class="fa-solid fa-brain"></i> Therapy</a>
+    <a href="/adminpanel/emp.html"><i class="fa-solid fa-briefcase"></i> Employment</a>
+    <a href="/adminpanel/soc.html"><i class="fa-solid fa-users"></i> Social</a>
+    <a href="/adminpanel/ass.html"><i class="fa-solid fa-wheelchair"></i> Assistive</a>
+    <a href="/adminpanel/pla.html"><i class="fa-solid fa-list-check"></i> Plan Manage</a>
+    <a href="/adminpanel/ear.html"><i class="fa-solid fa-baby"></i> Early Childhood</a>
+    <a href="/adminpanel/tra.html"><i class="fa-solid fa-van-shuttle"></i> Transport</a>
+    <a href="/adminpanel/gar.html"><i class="fa-solid fa-seedling"></i> Gardening</a>
+    <a href="/adminpanel/cle.html"><i class="fa-solid fa-broom"></i> Cleaning</a>
+</aside>
+
+<!-- ---------- MAIN ---------- -->
+<main>
+    <header>
+        <h1>NDIS Service Dashboard</h1>
+        <button class="btn-primary"><i class="fa-solid fa-plus"></i> Add New Service</button>
+    </header>
+
+    <section class="services-grid">
+        <!-- Accommodation -->
+        <div class="service-card">
+            <div>
+                <div class="icon"><i class="fa-solid fa-bed"></i></div>
+                <h3>Accommodation</h3>
+                <p>Allocate & manage short-, medium- and long-term housing supports.</p>
+            </div>
+            <div class="actions">
+                <button onclick="location.href='accommodation.html'">View Requests</button>
+                <button>Allocate</button>
+            </div>
+        </div>
+
+        <!-- Support -->
+        <div class="service-card">
+            <div>
+                <div class="icon"><i class="fa-solid fa-hands-holding"></i></div>
+                <h3>Support</h3>
+                <p>Daily living, personal care and community-access assistance.</p>
+            </div>
+            <div class="actions">
+                <button onclick="location.href='support.html'">View Requests</button>
+                <button>Allocate</button>
+            </div>
+        </div>
+
+        <!-- Therapy -->
+        <div class="service-card">
+            <div>
+                <div class="icon"><i class="fa-solid fa-brain"></i></div>
+                <h3>Therapy</h3>
+                <p>Psychology, physio, OT, speech & behavioural supports.</p>
+            </div>
+            <div class="actions">
+                <button onclick="location.href='therapy.html'">View Requests</button>
+                <button>Allocate</button>
+            </div>
+        </div>
+
+        <!-- Employment -->
+        <div class="service-card">
+            <div>
+                <div class="icon"><i class="fa-solid fa-briefcase"></i></div>
+                <h3>Employment</h3>
+                <p>Job readiness, placement and on-the-job coaching.</p>
+            </div>
+            <div class="actions">
+                <button onclick="location.href='employment.html'">View Requests</button>
+                <button>Allocate</button>
+            </div>
+        </div>
+
+        <!-- Social -->
+        <div class="service-card">
+            <div>
+                <div class="icon"><i class="fa-solid fa-users"></i></div>
+                <h3>Social</h3>
+                <p>Group activities, peer support and community inclusion.</p>
+            </div>
+            <div class="actions">
+                <button onclick="location.href='social.html'">View Requests</button>
+                <button>Allocate</button>
+            </div>
+        </div>
+
+        <!-- Assistive -->
+        <div class="service-card">
+            <div>
+                <div class="icon"><i class="fa-solid fa-wheelchair"></i></div>
+                <h3>Assistive</h3>
+                <p>Equipment, aids and home-modification approvals.</p>
+            </div>
+            <div class="actions">
+                <button onclick="location.href='assistive.html'">View Requests</button>
+                <button>Allocate</button>
+            </div>
+        </div>
+
+        <!-- Plan Manage -->
+        <div class="service-card">
+            <div>
+                <div class="icon"><i class="fa-solid fa-list-check"></i></div>
+                <h3>Plan Manage</h3>
+                <p>Budget tracking, claims and financial reporting.</p>
+            </div>
+            <div class="actions">
+                <button onclick="location.href='plan-manage.html'">View Requests</button>
+                <button>Allocate</button>
+            </div>
+        </div>
+
+        <!-- Early Childhood -->
+        <div class="service-card">
+            <div>
+                <div class="icon"><i class="fa-solid fa-baby"></i></div>
+                <h3>Early Childhood</h3>
+                <p>Early-intervention supports for 0-6 age group.</p>
+            </div>
+            <div class="actions">
+                <button onclick="location.href='early-childhood.html'">View Requests</button>
+                <button>Allocate</button>
+            </div>
+        </div>
+
+        <!-- Transport -->
+        <div class="service-card">
+            <div>
+                <div class="icon"><i class="fa-solid fa-van-shuttle"></i></div>
+                <h3>Transport</h3>
+                <p>Community transport and mobility-assistance bookings.</p>
+            </div>
+            <div class="actions">
+                <button onclick="location.href='transport.html'">View Requests</button>
+                <button>Allocate</button>
+            </div>
+        </div>
+
+        <!-- Gardening -->
+        <div class="service-card">
+            <div>
+                <div class="icon"><i class="fa-solid fa-seedling"></i></div>
+                <h3>Gardening</h3>
+                <p>Yard maintenance and home-exterior upkeep.</p>
+            </div>
+            <div class="actions">
+                <button onclick="location.href='gardening.html'">View Requests</button>
+                <button>Allocate</button>
+            </div>
+        </div>
+
+        <!-- Cleaning -->
+        <div class="service-card">
+            <div>
+                <div class="icon"><i class="fa-solid fa-broom"></i></div>
+                <h3>Cleaning</h3>
+                <p>Domestic cleaning and home-hygiene assistance.</p>
+            </div>
+            <div class="actions">
+                <button onclick="location.href='cleaning.html'">View Requests</button>
+                <button>Allocate</button>
+            </div>
+        </div>
+    </section>
+</main>
+
+</body>
+</html>
