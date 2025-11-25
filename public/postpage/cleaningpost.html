@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<title>Cleaning Services • Job/Advert Board</title>
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<style>
+/* === UNIFIED THEME (same as accommodationpost.html) === */
+:root {
+  --primary: #4f46e5; --accent: #ec4899; --gradient: linear-gradient(135deg, var(--primary), var(--accent));
+  --bg-body: #f8fafc; --bg-card: rgba(255,255,255,0.95); --bg-glass: rgba(255,255,255,0.9);
+  --text-main: #0f172a; --text-muted: #64748b; --border: 1px solid rgba(0,0,0,0.1);
+  --radius: 20px; --shadow: 0 10px 40px -10px rgba(0,0,0,0.08);
+  --font: 'Outfit', sans-serif;
+  --ok: #10b981; --danger: #ef4444; --warning: #f59e0b; --info: #3b82f6;
+  --badge-bg: rgba(79,70,229,0.05);
+}
+* { box-sizing: border-box; margin:0; padding:0; }
+body { font-family: var(--font); background: var(--bg-body); color: var(--text-main); line-height:1.6; min-height:100vh; padding:30px 5vw; }
+.container { max-width:1200px; margin:0 auto; }
+header { display:flex; gap:20px; align-items:center; justify-content:space-between; margin-bottom:30px; padding-bottom:20px; border-bottom:var(--border); flex-wrap:wrap; }
+.brand { display:flex; gap:12px; align-items:center; }
+.logo { width:46px; height:46px; border-radius:10px; background:var(--gradient); display:grid; place-items:center; color:white; font-weight:700; box-shadow:0 4px 18px rgba(236,72,153,0.3); font-size:1.2rem; }
+.page-title h1 { font-size:1.8rem; background:var(--gradient); -webkit-background-clip:text; color:transparent; font-weight:700; }
+.page-title p { color:var(--text-muted); font-size:0.95rem; }
+.card { background:var(--bg-card); backdrop-filter:blur(12px); padding:24px; border-radius:var(--radius); border:var(--border); box-shadow:var(--shadow); margin-bottom:25px; }
+h1,h2 { margin:0 0 8px 0; color:var(--text-main); }
+h2 { font-size:1.25rem; font-weight:600; }
+
+/* Form */
+label { display:block; margin-top:15px; color:var(--text-main); font-weight:500; font-size:.95rem; }
+input, select, textarea { width:100%; padding:12px; margin-top:8px; border-radius:12px; border:1px solid rgba(0,0,0,.1); background:white; color:var(--text-main); transition:border-color .3s; }
+input:focus, select:focus, textarea:focus { border-color:var(--primary); outline:none; }
+textarea { min-height:120px; resize:vertical; }
+.row { display:flex; gap:15px; margin-top:15px; }
+.row > * { flex:1; }
+
+/* Buttons */
+.btn-base { border:none; padding:12px 24px; border-radius:12px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:8px; transition:.3s; font-size:.95rem; }
+.btn-primary { background:var(--gradient); color:white; box-shadow:0 4px 15px rgba(236,72,153,.3); }
+.btn-primary:hover { transform:translateY(-1px); box-shadow:0 6px 20px rgba(236,72,153,.4); }
+.btn-ghost { background:transparent; border:1px solid var(--text-muted); color:var(--text-muted); }
+.btn-ghost:hover { border-color:var(--primary); color:var(--primary); background:rgba(79,70,229,.05); }
+
+/* Listings */
+.posts { max-height:calc(100vh - 350px); overflow-y:auto; padding:6px; margin-top:15px; }
+.post { background:white; padding:15px; border-radius:12px; margin-bottom:15px; border:var(--border); position:relative; transition:transform .2s; box-shadow:0 2px 10px rgba(0,0,0,.05); }
+.post:hover { transform:translateY(-2px); box-shadow:0 5px 15px rgba(0,0,0,.1); }
+.thumbs { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+.thumbs img { height:60px; width:60px; border-radius:8px; object-fit:cover; border:1px solid rgba(0,0,0,.1); }
+.thumbs .remove-photo { position:absolute; top:-6px; right:-6px; background:var(--danger); color:#fff; border:none; border-radius:50%; width:20px; height:20px; cursor:pointer; font-size:12px; display:grid; place-items:center; }
+.meta { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+.badge { background:var(--badge-bg); color:var(--primary); padding:6px 12px; border-radius:50px; font-size:.8rem; font-weight:500; }
+.actions { display:flex; gap:10px; margin-top:15px; flex-wrap:wrap; }
+.alert { padding:12px; border-radius:8px; margin:12px 0; font-size:.9rem; }
+.alert-success { background:rgba(16,185,129,.1); color:var(--ok); border:1px solid var(--ok); }
+.alert-error { background:rgba(239,68,68,.1); color:var(--danger); border:1px solid var(--danger); }
+
+@media (max-width:1000px) { .row { flex-direction:column; } }
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+  <div class="brand">
+    <div class="logo"><i class="fa-solid fa-broom"></i></div>
+    <div class="page-title">
+      <h1>Cleaning Services Board</h1>
+      <p>Post cleaning requirements • Hire cleaners • NDIS • End of lease • Commercial</p>
+    </div>
+  </div>
+</header>
+
+<div class="card">
+  <h2>Post Cleaning Service Requirement</h2>
+  <div id="formAlert"></div>
+
+  <label for="jobTitle">Job Title *</label>
+  <input id="jobTitle" placeholder="e.g., Weekly NDIS Apartment Cleaning" type="text" required/>
+
+  <div class="row">
+    <div>
+      <label for="jobType">Service Type *</label>
+      <select id="jobType">
+        <option>Residential Cleaning</option>
+        <option>SDA Cleaning</option>
+        <option>NDIS-Funded Cleaning</option>
+        <option>End of Lease Cleaning</option>
+        <option>Commercial Cleaning</option>
+        <option>Specialised Cleaning</option>
+      </select>
+    </div>
+    <div>
+      <label for="jobLocation">Location *</label>
+      <input id="jobLocation" placeholder="Suburb, State" type="text" required/>
+    </div>
+  </div>
+
+  <div class="row">
+    <div>
+      <label for="jobDate">Preferred Date (optional)</label>
+      <input id="jobDate" type="date"/>
+    </div>
+    <div>
+      <label for="jobTime">Preferred Time (optional)</label>
+      <input id="jobTime" type="time"/>
+    </div>
+  </div>
+
+  <label for="jobAddress">Service Address (optional)</label>
+  <input id="jobAddress" placeholder="Full address"/>
+
+  <label for="contactEmail">Contact Email *</label>
+  <input id="contactEmail" type="email" required/>
+
+  <label for="contactPhone">Contact Phone (optional)</label>
+  <input id="contactPhone" type="tel"/>
+
+  <label for="jobDesc">Description *</label>
+  <textarea id="jobDesc" placeholder="Detail rooms, frequency, special requirements, chemicals, etc." required></textarea>
+
+  <label for="photoFiles">Photos (optional, max 6)</label>
+  <input id="photoFiles" type="file" multiple accept="image/*"/>
+  <div id="photoPreview" class="thumbs" style="margin-top:8px"></div>
+
+  <div style="display:flex; gap:10px; margin-top:20px;">
+    <button id="postBtn" class="btn-base btn-primary"><i class="fa-solid fa-plus"></i> Post Advert</button>
+    <button id="resetBtn" class="btn-base btn-ghost"><i class="fa-solid fa-rotate-left"></i> Reset</button>
+  </div>
+</div>
+
+<div class="card">
+  <div style="display:flex; justify-content:space-between; align-items:center;">
+    <h2><i class="fa-solid fa-list-check" style="margin-right:5px; color:var(--primary);"></i> Current Adverts</h2>
+    <button id="refreshBtn" class="btn-base btn-ghost"><i class="fa-solid fa-rotate-right"></i> Refresh</button>
+  </div>
+  <div class="posts" id="postsList">
+    <div style="text-align:center; padding:40px; color:var(--text-muted);">No adverts yet.</div>
+  </div>
+</div>
+
+</div>
+
+<script>
+let selectedFiles = [];
+
+// Photo preview & remove
+document.getElementById("photoFiles").addEventListener("change", e => {
+  const newFiles = Array.from(e.target.files);
+  selectedFiles = [...selectedFiles, ...newFiles].slice(0,6);
+  if (selectedFiles.length > 6) selectedFiles = selectedFiles.slice(0,6);
+  renderPhotoPreview();
+});
+
+function renderPhotoPreview() {
+  const preview = document.getElementById("photoPreview");
+  preview.innerHTML = "";
+  selectedFiles.forEach((file, i) => {
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const wrap = document.createElement("div");
+      wrap.style.position = "relative"; wrap.style.display = "inline-block";
+      wrap.innerHTML = `<img src="${ev.target.result}">
+                        <button class="remove-photo" data-index="${i}">×</button>`;
+      preview.appendChild(wrap);
+    };
+    reader.readAsDataURL(file);
+  });
+}
+document.getElementById("photoPreview").addEventListener("click", e => {
+  if (e.target.classList.contains("remove-photo")) {
+    const idx = parseInt(e.target.dataset.index);
+    selectedFiles.splice(idx, 1);
+    renderPhotoPreview();
+  }
+});
+
+// Reset form
+document.getElementById("resetBtn").addEventListener("click", () => {
+  document.querySelectorAll("#jobTitle,#jobLocation,#jobAddress,#contactEmail,#contactPhone,#jobDesc,#jobDate,#jobTime").forEach(el=>el.value="");
+  document.getElementById("jobType").value = "Residential Cleaning";
+  selectedFiles = [];
+  document.getElementById("photoFiles").value = "";
+  renderPhotoPreview();
+  document.getElementById("formAlert").innerHTML = "";
+});
+
+// Dummy storage (replace with your backend later)
+let adverts = JSON.parse(localStorage.getItem("cleaningAdverts") || "[]");
+
+// Render adverts
+function renderAdverts() {
+  const list = document.getElementById("postsList");
+  if (adverts.length === 0) {
+    list.innerHTML = `<div style="text-align:center;padding:40px;color:var(--text-muted);">No cleaning adverts yet.</div>`;
+    return;
+  }
+  list.innerHTML = "";
+  adverts.forEach(ad => {
+    const el = document.createElement("div");
+    el.className = "post";
+    const meta = [ad.location, ad.type, ad.date || "", ad.time || ""].filter(Boolean).join(" • ");
+    const gallery = ad.photos ? ad.photos.map((u,i) => `<img src="${u}"/>`).join("") : "";
+    el.innerHTML = `
+      <strong style="font-size:1.05rem">${escape(ad.title)}</strong>
+      <div class="muted" style="margin-top:4px"><i class="fa-solid fa-location-dot"></i> ${escape(ad.location)}</div>
+      <div class="meta"><div class="badge">${escape(ad.type)}</div></div>
+      <div style="margin-top:8px;font-size:.9rem;color:var(--text-muted);">${escape(ad.desc.slice(0,150))}${ad.desc.length>150?"...":""}</div>
+      ${gallery ? `<div class="thumbs">${gallery}</div>` : ""}
+      <div style="margin-top:10px;font-size:.9rem;color:var(--text-muted);">
+        Contact: <a href="mailto:${escape(ad.email)}">${escape(ad.email)}</a>
+        ${ad.phone ? ` • <a href="tel:${escape(ad.phone)}">${escape(ad.phone)}</a>` : ""}
+      </div>
+      <div class="actions">
+        <a href="mailto:${escape(ad.email)}?subject=Application: ${encodeURIComponent(ad.title)}" class="btn-base btn-primary">Apply</a>
+        <button class="btn-base btn-ghost" onclick="removeAdvert('${ad.id}')"><i class="fa-solid fa-trash-can"></i> Remove</button>
+      </div>
+    `;
+    list.appendChild(el);
+  });
+}
+window.removeAdvert = id => {
+  if (confirm("Delete this advert?")) {
+    adverts = adverts.filter(a => a.id !== id);
+    localStorage.setItem("cleaningAdverts", JSON.stringify(adverts));
+    renderAdverts();
+  }
+};
+
+// Post advert
+document.getElementById("postBtn").addEventListener("click", async () => {
+  const title = document.getElementById("jobTitle").value.trim();
+  const type = document.getElementById("jobType").value;
+  const location = document.getElementById("jobLocation").value.trim();
+  const email = document.getElementById("contactEmail").value.trim();
+  const desc = document.getElementById("jobDesc").value.trim();
+  if (!title || !location || !email || !desc) {
+    document.getElementById("formAlert").innerHTML = `<div class="alert alert-error">Please fill all required fields.</div>`;
+    return;
+  }
+
+  // Convert photos to data URLs (for demo; replace with real upload later)
+  const photoPromises = selectedFiles.map(file => new Promise(res => {
+    const reader = new FileReader();
+    reader.onload = () => res(reader.result);
+    reader.readAsDataURL(file);
+  }));
+  const photos = selectedFiles.length ? await Promise.all(photoPromises) : [];
+
+  const advert = {
+    id: Date.now().toString(),
+    title, type, location, email,
+    phone: document.getElementById("contactPhone").value.trim(),
+    address: document.getElementById("jobAddress").value.trim(),
+    date: document.getElementById("jobDate").value,
+    time: document.getElementById("jobTime").value,
+    desc,
+    photos,
+    createdAt: new Date().toISOString()
+  };
+  adverts.unshift(advert);
+  localStorage.setItem("cleaningAdverts", JSON.stringify(adverts));
+  renderAdverts();
+  document.getElementById("formAlert").innerHTML = `<div class="alert alert-success">Advert posted successfully!</div>`;
+  document.getElementById("resetBtn").click();
+});
+
+// Init
+renderAdverts();
+</script>
+</body>
+</html>

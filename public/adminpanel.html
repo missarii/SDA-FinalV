@@ -3,24 +3,30 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Panel – NDIS Service Hub</title>
+    <title>Admin Panel – Unified Support Hub</title>
 
-    <!-- Font Awesome (icons) -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
-    <!-- Google Font -->
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
     <style>
+        /* ---------- UNIFIED THEME VARIABLES (Admin Light Mode) ---------- */
         :root {
-            --primary: #0052cc;
-            --primary-dark: #003d99;
-            --secondary: #f4f6fc;
-            --text: #222;
-            --muted: #666;
+            --primary: #4f46e5; /* Indigo */
+            --accent: #ec4899; /* Pink */
+            --gradient: linear-gradient(45deg, var(--primary), var(--accent));
+            
+            --bg-body: #f1f5f9; /* Slate 100 - Main Background */
+            --bg-sidebar: #ffffff; /* White - Sidebar/Card Background */
+            --bg-hover: #e2e8f0; /* Slate 200 - Hover state */
+
+            --text-main: #0f172a; /* Dark Slate */
+            --text-muted: #64748b; /* Medium Gray */
             --white: #ffffff;
-            --radius: 10px;
-            --shadow: 0 4px 12px rgba(0,0,0,.08);
+            
+            --radius: 12px;
+            --shadow: 0 8px 20px rgba(0,0,0,.08);
+            --font: 'Outfit', sans-serif;
         }
 
         * {
@@ -30,10 +36,11 @@
         }
 
         body {
-            font-family: 'Poppins', sans-serif;
-            background: var(--secondary);
-            color: var(--text);
+            font-family: var(--font);
+            background: var(--bg-body);
+            color: var(--text-main);
             line-height: 1.6;
+            min-height: 100vh;
         }
 
         /* ---------- SIDEBAR ---------- */
@@ -41,49 +48,65 @@
             position: fixed;
             top: 0;
             left: 0;
-            width: 260px;
+            width: 280px; /* Slightly wider */
             height: 100vh;
-            background: var(--white);
+            background: var(--bg-sidebar);
             box-shadow: var(--shadow);
             overflow-y: auto;
-            padding: 2rem 1.25rem;
+            padding: 2.5rem 1.5rem;
+            border-right: 1px solid rgba(0,0,0,.05);
         }
 
         .sidebar h2 {
-            font-size: 1.25rem;
-            margin-bottom: 1.5rem;
-            color: var(--primary);
+            font-size: 1.5rem; /* Larger Title */
+            margin-bottom: 2rem;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            color: transparent;
+            font-weight: 700;
             display: flex;
             align-items: center;
-            gap: .5rem;
+            gap: .75rem;
         }
 
         .sidebar a {
             display: flex;
             align-items: center;
-            gap: .75rem;
-            padding: .75rem 1rem;
-            margin-bottom: .5rem;
+            gap: 1rem;
+            padding: 1rem 1.25rem;
+            margin-bottom: .6rem;
             border-radius: var(--radius);
             text-decoration: none;
-            color: var(--text);
+            color: var(--text-main);
             font-weight: 500;
-            transition: background .25s;
+            transition: all .25s;
+        }
+
+        .sidebar a i {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            transition: color .25s;
         }
 
         .sidebar a:hover {
-            background: var(--secondary);
+            background: var(--bg-hover);
+            color: var(--text-main);
         }
 
         .sidebar a.active {
             background: var(--primary);
             color: var(--white);
+            box-shadow: 0 4px 10px rgba(79, 70, 229, 0.3);
         }
 
-        /* ---------- MAIN ---------- */
+        .sidebar a.active i {
+            color: var(--white);
+        }
+
+        /* ---------- MAIN CONTENT ---------- */
         main {
-            margin-left: 260px;
-            padding: 2rem 3rem;
+            margin-left: 280px; /* Adjusted to match sidebar width */
+            padding: 2.5rem 3rem;
             min-height: 100vh;
         }
 
@@ -91,125 +114,185 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 2rem;
+            margin-bottom: 2.5rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid rgba(0,0,0,.05);
         }
 
         header h1 {
-            font-size: 1.75rem;
-            font-weight: 600;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-main);
         }
 
+        /* ---------- BUTTONS ---------- */
         .btn-primary {
-            background: var(--primary);
+            background: var(--gradient);
             color: var(--white);
             border: none;
-            padding: .6rem 1.2rem;
+            padding: .75rem 1.5rem;
             border-radius: var(--radius);
             cursor: pointer;
             font-size: .95rem;
-            transition: background .25s;
+            font-weight: 600;
+            transition: all .25s;
+            box-shadow: 0 4px 12px rgba(236, 72, 153, 0.3);
         }
 
         .btn-primary:hover {
-            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(236, 72, 153, 0.4);
+        }
+        
+        .btn-secondary {
+            background: var(--bg-hover);
+            color: var(--primary);
+            border: 1px solid var(--primary);
+            transition: all .25s;
         }
 
+        .btn-secondary:hover {
+            background: var(--primary);
+            color: var(--white);
+        }
+        
         /* ---------- SERVICE CARDS ---------- */
         .services-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-            gap: 1.5rem;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
         }
 
         .service-card {
-            background: var(--white);
+            background: var(--bg-sidebar);
             border-radius: var(--radius);
             box-shadow: var(--shadow);
-            padding: 1.5rem 1.25rem;
+            padding: 2rem;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            transition: transform .25s, box-shadow .25s;
+            transition: transform .3s, box-shadow .3s;
+            border: 1px solid rgba(0,0,0,.05);
         }
 
         .service-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 6px 18px rgba(0,0,0,.1);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,.15);
         }
 
         .service-card .icon {
-            font-size: 2rem;
-            color: var(--primary);
-            margin-bottom: .75rem;
+            font-size: 2.25rem;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            color: transparent;
+            margin-bottom: 1rem;
         }
 
         .service-card h3 {
-            font-size: 1.1rem;
+            font-size: 1.25rem;
             margin-bottom: .5rem;
+            font-weight: 600;
         }
 
         .service-card p {
-            font-size: .9rem;
-            color: var(--muted);
-            margin-bottom: 1rem;
+            font-size: .95rem;
+            color: var(--text-muted);
+            margin-bottom: 1.5rem;
             flex-grow: 1;
         }
 
         .service-card .actions {
             display: flex;
-            gap: .5rem;
+            gap: .75rem;
         }
 
-        .service-card .actions button {
+        .service-card .actions button,
+        .service-card .actions a {
             flex: 1;
             border: 1px solid var(--primary);
             background: transparent;
             color: var(--primary);
-            padding: .5rem .75rem;
+            padding: .75rem 1rem;
             border-radius: var(--radius);
             cursor: pointer;
-            font-size: .85rem;
-            transition: background .25s, color .25s;
+            font-size: .9rem;
+            font-weight: 500;
+            text-align: center;
+            text-decoration: none;
+            transition: background .25s, color .25s, border-color .25s;
         }
 
-        .service-card .actions button:hover {
+        .service-card .actions button:hover,
+        .service-card .actions a:hover {
             background: var(--primary);
             color: var(--white);
         }
-
+        
         /* ---------- RESPONSIVE ---------- */
-        @media (max-width: 900px) {
+        @media (max-width: 992px) {
             .sidebar {
-                transform: translateX(-100%);
+                width: 100%;
+                height: auto;
+                position: relative;
+                box-shadow: none;
+                padding: 1.5rem;
+            }
+            .sidebar h2 {
+                display: none; /* Hide title on small screens */
+            }
+            .sidebar nav {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 0.5rem;
+                justify-content: center;
+                border-top: 1px solid rgba(0,0,0,.05);
+                padding-top: 1rem;
+            }
+            .sidebar nav a {
+                flex: 0 0 auto;
+                margin: 0;
             }
 
             main {
                 margin-left: 0;
                 padding: 1.5rem;
             }
+            header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+                padding-bottom: 1rem;
+            }
+        }
+        @media (max-width: 576px) {
+            .services-grid {
+                grid-template-columns: 1fr;
+            }
+            .service-card .actions {
+                flex-direction: column;
+            }
         }
     </style>
 </head>
 <body>
 
-<!-- ---------- SIDEBAR ---------- -->
 <aside class="sidebar">
     <h2><i class="fa-solid fa-screwdriver-wrench"></i> Admin Panel</h2>
-
-    <a href="/adminpanel/acc.html" class="active"><i class="fa-solid fa-bed"></i> Accommodation</a>
-    <a href="/adminpanel/sup.html"><i class="fa-solid fa-hands-holding"></i> Support</a>
-    <a href="/adminpanel/the.html"><i class="fa-solid fa-brain"></i> Therapy</a>
-    <a href="/adminpanel/emp.html"><i class="fa-solid fa-briefcase"></i> Employment</a>
-    <a href="/adminpanel/soc.html"><i class="fa-solid fa-users"></i> Social</a>
-    <a href="/adminpanel/ass.html"><i class="fa-solid fa-wheelchair"></i> Assistive</a>
-    <a href="/adminpanel/pla.html"><i class="fa-solid fa-list-check"></i> Plan Manage</a>
-    <a href="/adminpanel/ear.html"><i class="fa-solid fa-baby"></i> Early Childhood</a>
-    <a href="/adminpanel/tra.html"><i class="fa-solid fa-van-shuttle"></i> Transport</a>
-    <a href="/adminpanel/gar.html"><i class="fa-solid fa-seedling"></i> Gardening</a>
-    <a href="/adminpanel/cle.html"><i class="fa-solid fa-broom"></i> Cleaning</a>
+    <nav>
+        <a href="/adminpanel/acc.html" class="active"><i class="fa-solid fa-bed"></i> Accommodation</a>
+        <a href="/adminpanel/sup.html"><i class="fa-solid fa-hands-holding"></i> Support</a>
+        <a href="/adminpanel/the.html"><i class="fa-solid fa-brain"></i> Therapy</a>
+        <a href="/adminpanel/emp.html"><i class="fa-solid fa-briefcase"></i> Employment</a>
+        <a href="/adminpanel/soc.html"><i class="fa-solid fa-users"></i> Social</a>
+        <a href="/adminpanel/ass.html"><i class="fa-solid fa-wheelchair"></i> Assistive</a>
+        <a href="/adminpanel/pla.html"><i class="fa-solid fa-list-check"></i> Plan Manage</a>
+        <a href="/adminpanel/ear.html"><i class="fa-solid fa-baby"></i> Early Childhood</a>
+        <a href="/adminpanel/tra.html"><i class="fa-solid fa-van-shuttle"></i> Transport</a>
+        <a href="/adminpanel/gar.html"><i class="fa-solid fa-seedling"></i> Gardening</a>
+        <a href="/adminpanel/cle.html"><i class="fa-solid fa-broom"></i> Cleaning</a>
+    </nav>
 </aside>
 
-<!-- ---------- MAIN ---------- -->
 <main>
     <header>
         <h1>NDIS Service Dashboard</h1>
@@ -217,7 +300,6 @@
     </header>
 
     <section class="services-grid">
-        <!-- Accommodation -->
         <div class="service-card">
             <div>
                 <div class="icon"><i class="fa-solid fa-bed"></i></div>
@@ -225,12 +307,11 @@
                 <p>Allocate & manage short-, medium- and long-term housing supports.</p>
             </div>
             <div class="actions">
-                <button onclick="location.href='accommodation.html'">View Requests</button>
-                <button>Allocate</button>
+                <a href="/adminpanel/acc.html">View Requests</a>
+                <button class="btn-secondary">Allocate</button>
             </div>
         </div>
 
-        <!-- Support -->
         <div class="service-card">
             <div>
                 <div class="icon"><i class="fa-solid fa-hands-holding"></i></div>
@@ -238,12 +319,11 @@
                 <p>Daily living, personal care and community-access assistance.</p>
             </div>
             <div class="actions">
-                <button onclick="location.href='support.html'">View Requests</button>
-                <button>Allocate</button>
+                <a href="/adminpanel/sup.html">View Requests</a>
+                <button class="btn-secondary">Allocate</button>
             </div>
         </div>
 
-        <!-- Therapy -->
         <div class="service-card">
             <div>
                 <div class="icon"><i class="fa-solid fa-brain"></i></div>
@@ -251,12 +331,11 @@
                 <p>Psychology, physio, OT, speech & behavioural supports.</p>
             </div>
             <div class="actions">
-                <button onclick="location.href='therapy.html'">View Requests</button>
-                <button>Allocate</button>
+                <a href="/adminpanel/the.html">View Requests</a>
+                <button class="btn-secondary">Allocate</button>
             </div>
         </div>
 
-        <!-- Employment -->
         <div class="service-card">
             <div>
                 <div class="icon"><i class="fa-solid fa-briefcase"></i></div>
@@ -264,12 +343,11 @@
                 <p>Job readiness, placement and on-the-job coaching.</p>
             </div>
             <div class="actions">
-                <button onclick="location.href='employment.html'">View Requests</button>
-                <button>Allocate</button>
+                <a href="/adminpanel/emp.html">View Requests</a>
+                <button class="btn-secondary">Allocate</button>
             </div>
         </div>
 
-        <!-- Social -->
         <div class="service-card">
             <div>
                 <div class="icon"><i class="fa-solid fa-users"></i></div>
@@ -277,12 +355,11 @@
                 <p>Group activities, peer support and community inclusion.</p>
             </div>
             <div class="actions">
-                <button onclick="location.href='social.html'">View Requests</button>
-                <button>Allocate</button>
+                <a href="/adminpanel/soc.html">View Requests</a>
+                <button class="btn-secondary">Allocate</button>
             </div>
         </div>
 
-        <!-- Assistive -->
         <div class="service-card">
             <div>
                 <div class="icon"><i class="fa-solid fa-wheelchair"></i></div>
@@ -290,12 +367,11 @@
                 <p>Equipment, aids and home-modification approvals.</p>
             </div>
             <div class="actions">
-                <button onclick="location.href='assistive.html'">View Requests</button>
-                <button>Allocate</button>
+                <a href="/adminpanel/ass.html">View Requests</a>
+                <button class="btn-secondary">Allocate</button>
             </div>
         </div>
 
-        <!-- Plan Manage -->
         <div class="service-card">
             <div>
                 <div class="icon"><i class="fa-solid fa-list-check"></i></div>
@@ -303,12 +379,11 @@
                 <p>Budget tracking, claims and financial reporting.</p>
             </div>
             <div class="actions">
-                <button onclick="location.href='plan-manage.html'">View Requests</button>
-                <button>Allocate</button>
+                <a href="/adminpanel/pla.html">View Requests</a>
+                <button class="btn-secondary">Allocate</button>
             </div>
         </div>
 
-        <!-- Early Childhood -->
         <div class="service-card">
             <div>
                 <div class="icon"><i class="fa-solid fa-baby"></i></div>
@@ -316,12 +391,11 @@
                 <p>Early-intervention supports for 0-6 age group.</p>
             </div>
             <div class="actions">
-                <button onclick="location.href='early-childhood.html'">View Requests</button>
-                <button>Allocate</button>
+                <a href="/adminpanel/ear.html">View Requests</a>
+                <button class="btn-secondary">Allocate</button>
             </div>
         </div>
 
-        <!-- Transport -->
         <div class="service-card">
             <div>
                 <div class="icon"><i class="fa-solid fa-van-shuttle"></i></div>
@@ -329,12 +403,11 @@
                 <p>Community transport and mobility-assistance bookings.</p>
             </div>
             <div class="actions">
-                <button onclick="location.href='transport.html'">View Requests</button>
-                <button>Allocate</button>
+                <a href="/adminpanel/tra.html">View Requests</a>
+                <button class="btn-secondary">Allocate</button>
             </div>
         </div>
 
-        <!-- Gardening -->
         <div class="service-card">
             <div>
                 <div class="icon"><i class="fa-solid fa-seedling"></i></div>
@@ -342,12 +415,11 @@
                 <p>Yard maintenance and home-exterior upkeep.</p>
             </div>
             <div class="actions">
-                <button onclick="location.href='gardening.html'">View Requests</button>
-                <button>Allocate</button>
+                <a href="/adminpanel/gar.html">View Requests</a>
+                <button class="btn-secondary">Allocate</button>
             </div>
         </div>
 
-        <!-- Cleaning -->
         <div class="service-card">
             <div>
                 <div class="icon"><i class="fa-solid fa-broom"></i></div>
@@ -355,8 +427,8 @@
                 <p>Domestic cleaning and home-hygiene assistance.</p>
             </div>
             <div class="actions">
-                <button onclick="location.href='cleaning.html'">View Requests</button>
-                <button>Allocate</button>
+                <a href="/adminpanel/cle.html">View Requests</a>
+                <button class="btn-secondary">Allocate</button>
             </div>
         </div>
     </section>

@@ -2,38 +2,500 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<title>Gardening Services</title>
+<title>Gardening Service Directory</title>
 <meta name="viewport" content="width=device-width,initial-scale=1" />
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-  body{font-family:Inter,Arial,sans-serif;margin:18px;background:#fffefb;color:#123}
-  .wrap{max-width:900px;margin:0 auto}
-  .filters{display:flex;gap:8px}
-  .card{background:#fff;padding:12px;border-radius:8px;margin:8px 0}
+    /* ---------- UNIFIED THEME VARIABLES (Light Mode Only) ---------- */
+    :root {
+      /* Base Colors */
+      --primary: #4f46e5; /* Indigo */
+      --accent: #ec4899; /* Pink */
+      --gradient: linear-gradient(135deg, var(--primary), var(--accent));
+      
+      /* Backgrounds & Surfaces */
+      --bg-body: #f8fafc; /* Light Gray/Off-White */
+      --bg-card: rgba(255, 255, 255, 0.95); /* Near-White (Glass effect on top) */
+      --bg-glass: rgba(255, 255, 255, 0.9);
+      
+      /* Text & Borders */
+      --text-main: #0f172a; /* Dark Slate */
+      --text-muted: #64748b; /* Medium Gray */
+      --border: 1px solid rgba(0, 0, 0, 0.1);
+      
+      --radius: 20px;
+      --shadow: 0 10px 40px -10px rgba(0,0,0,0.08);
+      --font: 'Outfit', sans-serif;
+
+      /* Status Colors */
+      --ok: #10b981; /* Green */
+      --danger: #ef4444; /* Red */
+      --warning: #f59e0b; /* Amber */
+      --info: #3b82f6; /* Blue */
+
+      /* Component-specific */
+      --badge-bg: rgba(79, 70, 229, 0.05); /* Light Primary Tint */
+    }
+
+    /* ---------- RESET & BASE ---------- */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { 
+      font-family: var(--font); 
+      background: var(--bg-body); 
+      color: var(--text-main); 
+      line-height: 1.6; 
+      min-height: 100vh;
+      padding: 30px 5vw; 
+      background-image: none; 
+      -webkit-font-smoothing:antialiased;
+    }
+
+    /* ---------- HEADER & BRANDING ---------- */
+    header{
+      display:flex;
+      gap:20px;
+      align-items:center;
+      justify-content:space-between;
+      margin-bottom:30px;
+      padding-bottom:20px;
+      border-bottom: var(--border);
+      flex-wrap:wrap;
+    }
+    .page-title h1 { font-size: 1.8rem; background: var(--gradient); -webkit-background-clip: text; color: transparent; font-weight: 700; }
+    .page-title p { color: var(--text-muted); font-size: 0.95rem; }
+    .user-info{
+      background:var(--bg-card);
+      backdrop-filter: blur(8px);
+      padding:8px 14px;
+      border-radius:12px;
+      font-size:.9rem;
+      color:var(--text-muted);
+      border: var(--border);
+    }
+
+    /* ---------- LAYOUT & CARD ---------- */
+    .wrap{max-width:1100px;margin:0 auto;} /* Slightly wider wrap for directory */
+    .card{
+      background:var(--bg-card);
+      backdrop-filter: blur(12px);
+      padding:24px;
+      border-radius:var(--radius);
+      border:var(--border);
+      box-shadow: var(--shadow);
+      margin:15px 0;
+      display:grid;
+      grid-template-columns: 2fr 1fr; /* Profile (details) and Actions/Gallery */
+      gap:30px;
+      align-items:start;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .card:hover{transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.1);}
+
+    h1{font-size: 1.75rem; font-weight: 700; margin:0 0 8px 0; color: var(--text-main);}
+    h2{font-size: 1.5rem; font-weight: 600; margin:0; color: var(--text-main);}
+    h3{font-size: 1.25rem; font-weight: 700; margin:0 0 8px 0; color: var(--primary);} /* Service Provider Name */
+    .muted{color:var(--text-muted);font-size:.95rem}
+    
+    /* ---------- FORM & FILTER ELEMENTS ---------- */
+    .filters {display:flex;gap:15px;flex-wrap:wrap;margin-top:15px; margin-bottom: 25px; padding: 15px; background:var(--bg-glass); border-radius:12px; border:var(--border)}
+    .filters input, .filters select {
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px solid rgba(0,0,0,.1);
+        background: white;
+        color: var(--text-main);
+        font-size: 0.95rem;
+        min-width: 150px;
+        flex: 1; /* Allows inputs to grow */
+    }
+    .filters button{
+      background: transparent; 
+      border: 1px solid var(--text-muted); 
+      color: var(--text-muted);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 0.95rem;
+    }
+    .filters button:hover { border-color: var(--primary); color: var(--primary); background: rgba(79, 70, 229, 0.05); }
+
+    /* Post Job (Provider Registration) Form */
+    .form-grid{display:grid;grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));gap:15px; margin-top:15px;}
+    .form-block{background:var(--bg-card);padding:24px;border-radius:var(--radius);margin-top:30px; border:var(--border); box-shadow:var(--shadow)}
+    input[type="text"], input[type="email"], input[type="tel"], input[type="date"], select, textarea{
+      width:100%; padding:12px; border-radius:12px; border:1px solid rgba(0,0,0,.1); background:white; color:var(--text-main); transition: border-color 0.3s;
+    }
+    textarea{min-height:100px; resize:vertical}
+    
+    /* ---------- BUTTONS ---------- */
+    .btn-base {
+      border: none; padding: 12px 24px; border-radius: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: 0.3s; font-size: 0.95rem; text-decoration: none; 
+    }
+    .btn-primary {
+      background: var(--gradient); color: white; box-shadow: 0 4px 15px rgba(236, 72, 153, 0.3);
+    }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(236, 72, 153, 0.4); }
+    .btn-ghost {
+      background: transparent; border: 1px solid var(--text-muted); color: var(--text-muted);
+    }
+    .btn-ghost:hover { border-color: var(--primary); color: var(--primary); background: rgba(79, 70, 229, 0.05); }
+
+    /* Action Buttons (Request Quote, Contact) */
+    .actions{display:flex;flex-direction:column;gap:10px;align-items:stretch; padding-top: 10px;}
+    .actions a, .actions button {
+        border: none; padding: 10px 18px; border-radius: 10px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: 0.3s; font-size: 0.9rem; text-decoration: none; 
+    }
+    .request-quote {background: var(--primary); color: white; box-shadow: 0 4px 10px rgba(79, 70, 229, 0.3);}
+    .request-quote:hover{background: var(--primary); transform: translateY(-1px);}
+
+    .contact-details {background: var(--badge-bg); color: var(--primary); border: 1px solid rgba(79, 70, 229, 0.2);}
+    .contact-details:hover{background: var(--primary); color:white;}
+    
+    .remove {background: var(--danger); color: white; border:none;} /* Retaining remove for admin/testing */
+    
+    /* ---------- LISTING DETAILS (Provider Profile) ---------- */
+    .service-info{font-size:.9rem;color:var(--text-main); margin-bottom: 15px;}
+    .service-info strong{font-weight:600; color: var(--primary);}
+
+    .tags{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 15px 0}
+    .tag{
+      background:var(--badge-bg);
+      color:var(--primary);
+      padding:6px 12px;
+      border-radius:50px;
+      font-size:.8rem;
+      font-weight: 500;
+      white-space: nowrap; /* Prevent wrapping in tags */
+    }
+    .review-score{
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        background: var(--ok);
+        color: white;
+        padding: 4px 10px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 0.85rem;
+    }
+
+    /* Gallery on the right side */
+    .gallery-section{
+        background: #fdfdfd;
+        padding: 15px;
+        border-radius: 15px;
+        border: var(--border);
+        margin-top: 15px;
+    }
+    .gallery-row{display:grid; grid-template-columns: repeat(3, 1fr); gap:10px; margin-top:10px;}
+    .thumb{width:100%; height:90px; border-radius:10px; object-fit:cover; border:1px solid rgba(0, 0, 0, 0.1);}
+
+
+    @media (max-width:850px){
+      .card{grid-template-columns:1fr; gap:20px;}
+      .gallery-section{margin-top: 0;}
+      .gallery-row{grid-template-columns: repeat(4, 1fr);}
+    }
+    @media (max-width:550px){
+      .filters{gap:10px;}
+      .filters input, .filters select {min-width: 100%; flex: auto;}
+      .gallery-row{grid-template-columns: repeat(3, 1fr);}
+    }
+
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>Gardening Services</h1>
-  <div class="filters">
-    <select id="gType"><option value="">All</option><option>General gardening</option><option>Landscaping</option><option>Maintenance Plans</option></select>
-    <input id="gLoc" placeholder="Location" />
+  <header>
+    <div class="page-title">
+      <h1>🌱 Gardening Service Directory</h1>
+      <p>Find, compare, and connect with trusted local gardening service providers.</p>
+    </div>
+    <div class="user-info">
+      Search Providers • Post a Service Ad
+    </div>
+  </header>
+
+  <div class="filters" role="region" aria-label="Filters">
+    <select id="filterType" title="Filter by service type">
+      <option value="">All Services (Type)</option>
+      <optgroup label="Core Services">
+        <option>General gardening</option>
+        <option>Landscaping</option>
+        <option>Maintenance Plans</option>
+      </optgroup>
+    </select>
+    
+    <select id="filterLoc" title="Filter by service area">
+      <option value="">All Areas (Location)</option>
+      <option>Hobart</option>
+      <option>Launceston</option>
+      <option>Kingston</option>
+    </select>
+
+    <input id="filterText" placeholder="Search provider name or service" title="Search text"/>
+
+    <button onclick="clearFilters()">Clear Filters</button>
   </div>
 
   <div id="listings">
-    <div class="card" data-type="General gardening" data-location="Hobart">
-      <strong>GreenThumb</strong>
-      <div>Service area: Hobart • Type: Lawn mowing, hedge trimming • Contact: <a href="mailto:green@thumb.com">green@thumb.com</a></div>
-      <div>Reviews: ★★★★☆</div>
-      <button onclick="inquireGarden(this)">Inquire</button>
+    <div class="card" data-type="Landscaping" data-location="Hobart" data-name="GreenThumb Designs">
+      <div>
+        <h3>GreenThumb Designs <span class="review-score">★ 4.8 (87)</span></h3>
+        
+        <div class="service-info">
+            <p><strong>Service Area:</strong> Hobart, Kingston, and surrounds</p>
+            <p><strong>Specialty:</strong> Landscape Design & Garden Makeovers</p>
+            <p>Established local landscaping firm specializing in drought-tolerant and native garden designs. We offer consultations, full installation, and seasonal maintenance.</p>
+        </div>
+
+        <div class="tags">
+          <span class="tag">Landscape Design</span>
+          <span class="tag">Garden Makeovers</span>
+          <span class="tag">Plant Selection</span>
+          <span class="tag">Consultation</span>
+        </div>
+
+        <div class="small">
+          <p>
+            <strong style="color:var(--text-main);">Contact:</strong> 
+            <a href="mailto:design@greenthumb.com" style="color:var(--primary); text-decoration:none;">design@greenthumb.com</a> 
+            • <a href="tel:+61234567890" style="color:var(--primary); text-decoration:none;">(03) 9876 5432</a>
+          </p>
+        </div>
+
+      </div>
+
+      <div class="right-content">
+        <div class="actions" aria-hidden="false">
+            <a class="request-quote" href="#" title="Request a detailed quote">✉️ Request Quote</a>
+            <button class="contact-details" onclick="alert('Phone: (03) 9876 5432\nEmail: design@greenthumb.com')">📞 Show Contact Info</button>
+            <button class="remove" onclick="removeAd(this)" title="Remove this ad (Admin)">Remove Ad</button>
+        </div>
+
+        <div class="gallery-section">
+            <p class="small" style="color:var(--text-main); font-weight:600;">Recent Projects (Before & After):</p>
+            <div class="gallery-row">
+              <img class="thumb" src="https://images.unsplash.com/photo-1501004318641-b39e6451bec6?q=80&w=400&auto=format&fit=crop" alt="Project 1 Before">
+              <img class="thumb" src="https://images.unsplash.com/photo-1501004282641-1b0a7d6b78b1?q=80&w=400&auto=format&fit=crop" alt="Project 1 After">
+              <img class="thumb" src="https://images.unsplash.com/photo-1601003738596-f04641695276?q=80&w=400&auto=format&fit=crop" alt="Project 2 Before">
+              <img class="thumb" src="https://images.unsplash.com/photo-1549488344-93c66f228203?q=80&w=400&auto=format&fit=crop" alt="Project 2 After">
+            </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="card" data-type="Maintenance Plans" data-location="Launceston" data-name="LawnStar Maintenance">
+      <div>
+        <h3>LawnStar Maintenance <span class="review-score" style="background:var(--info)">★ 4.5 (124)</span></h3>
+        
+        <div class="service-info">
+            <p><strong>Service Area:</strong> Launceston, St Leonards, and surrounding suburbs</p>
+            <p><strong>Specialty:</strong> Scheduled Weekly/Monthly Service Packages</p>
+            <p>Affordable, reliable, and insured gardening service focused on keeping residential and commercial properties immaculate. Never worry about yard work again!</p>
+        </div>
+
+        <div class="tags">
+          <span class="tag">Weekly Service</span>
+          <span class="tag">Lawn Mowing</span>
+          <span class="tag">Weeding</span>
+          <span class="tag">Hedge Trimming</span>
+        </div>
+
+        <div class="small">
+          <p>
+            <strong style="color:var(--text-main);">Contact:</strong> 
+            <a href="mailto:info@lawnstar.net" style="color:var(--primary); text-decoration:none;">info@lawnstar.net</a> 
+            • <a href="tel:+61498765432" style="color:var(--primary); text-decoration:none;">0498 765 432</a>
+          </p>
+        </div>
+
+      </div>
+
+      <div class="right-content">
+        <div class="actions" aria-hidden="false">
+            <a class="request-quote" href="#" title="Request a detailed quote">✉️ Request Quote</a>
+            <button class="contact-details" onclick="alert('Phone: 0498 765 432\nEmail: info@lawnstar.net')">📞 Show Contact Info</button>
+            <button class="remove" onclick="removeAd(this)" title="Remove this ad (Admin)">Remove Ad</button>
+        </div>
+
+        <div class="gallery-section">
+            <p class="small" style="color:var(--text-main); font-weight:600;">Maintenance Showcase:</p>
+            <div class="gallery-row">
+              <img class="thumb" src="https://images.unsplash.com/photo-1533934333682-14930335e38d?q=80&w=400&auto=format&fit=crop" alt="Lawn before">
+              <img class="thumb" src="https://images.unsplash.com/photo-1533830727142-7a06412e022b?q=80&w=400&auto=format&fit=crop" alt="Lawn after">
+              <img class="thumb" src="https://images.unsplash.com/photo-1549247401-499317540955?q=80&w=400&auto=format&fit=crop" alt="Hedge before">
+              <img class="thumb" src="https://images.unsplash.com/photo-1549488344-93c66f228203?q=80&w=400&auto=format&fit=crop" alt="Hedge after">
+            </div>
+        </div>
+      </div>
     </div>
   </div>
+
+  <div class="form-block" aria-labelledby="postJobTitle">
+    <h2 id="postJobTitle" style="margin-bottom:15px">Advertise Your Service — Provider Registration</h2>
+    <p class="muted" style="margin-bottom:15px;">List your gardening business to receive quote requests and grow your client base.</p>
+
+    <div class="form-grid">
+      <input id="jobTitle" placeholder="Service/Company Name" />
+      <select id="jobType">
+        <option value="">Main Service Type</option>
+        <option>General gardening</option>
+        <option>Landscaping</option>
+        <option>Maintenance Plans</option>
+      </select>
+
+      <input id="jobLocation" placeholder="Primary Service Area (e.g., Hobart)" />
+      <input id="contactPhone" placeholder="Contact phone" type="tel" />
+
+      <input id="contactEmail" placeholder="Contact email" type="email" />
+      <input id="reviewScore" placeholder="Review Score (e.g., 4.8)" type="text" />
+      
+    </div>
+
+    <div style="margin-top:15px">
+      <textarea id="jobDesc" rows="3" placeholder="Brief Company description, specialty, and area coverage..."></textarea>
+    </div>
+    
+    <div style="margin-top:15px">
+      <input id="jobGallery" placeholder="Gallery image URLs (comma separated: Project 1 Before, Project 1 After, etc.)" />
+      <p class="small" style="margin-top:6px">Link up to 6 images showcasing your best work (e.g., before & after). Required for listing.</p>
+    </div>
+
+    <div style="margin-top:20px;display:flex;gap:15px;flex-wrap:wrap">
+      <button onclick="postJob()" class="btn-base btn-primary">Publish Service Profile</button>
+      <button onclick="resetForm()" class="btn-base btn-ghost">Reset Form</button>
+    </div>
+  </div>
+
 </div>
 
 <script>
-  function inquireGarden(btn){
-    const email = btn.closest('.card').querySelector('a[href^="mailto:"]')?.getAttribute('href')?.replace('mailto:','') || 'garden@example.com';
-    window.location.href = `mailto:${email}?subject=Gardening%20Service%20Inquiry`;
+  // ---- Utilities ----
+  function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+  // ---- Filtering ----
+  const filterType = document.getElementById('filterType');
+  const filterLoc = document.getElementById('filterLoc');
+  const filterText = document.getElementById('filterText');
+
+  [filterType, filterLoc, filterText].forEach(el => el.addEventListener('input', filterListings));
+
+  function filterListings(){
+    const type = filterType.value.trim().toLowerCase();
+    const loc = filterLoc.value.trim().toLowerCase();
+    const text = filterText.value.trim().toLowerCase();
+
+    document.querySelectorAll('#listings .card').forEach(card => {
+      const ctype = (card.dataset.type||'').toLowerCase();
+      const cloc = (card.dataset.location||'').toLowerCase();
+      const cname = (card.dataset.name||'').toLowerCase();
+      const desc = (card.querySelector('.service-info')?.textContent||'').toLowerCase();
+
+      const matchesType = !type || ctype.includes(type);
+      const matchesLoc = !loc || cloc.includes(loc);
+      const matchesText = !text || (cname+desc).includes(text);
+
+      card.style.display = (matchesType && matchesLoc && matchesText) ? 'grid' : 'none';
+    });
   }
+
+  function clearFilters(){
+    filterType.value = '';
+    filterLoc.value.value = ''; // Assuming you meant to reset the location select
+    filterText.value = '';
+    filterListings();
+  }
+
+  // ---- Posting (Provider Registration) ----
+  function postJob(){
+    const name = document.getElementById('jobTitle').value.trim();
+    const type = document.getElementById('jobType').value.trim();
+    const location = document.getElementById('jobLocation').value.trim();
+    const phone = document.getElementById('contactPhone').value.trim();
+    const email = document.getElementById('contactEmail').value.trim();
+    const score = document.getElementById('reviewScore').value.trim() || 'N/A';
+    const desc = document.getElementById('jobDesc').value.trim();
+    const gallery = document.getElementById('jobGallery').value.trim();
+    const urls = gallery.split(',').map(u => u.trim()).filter(Boolean).slice(0,6);
+
+    // Minimal validation
+    if(!name || !location || !email || !type || urls.length < 2){
+      alert('Please provide Name, Type, Location, Email, and at least two Gallery Image URLs.');
+      return;
+    }
+
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.setAttribute('data-type', type || '');
+    card.setAttribute('data-location', location || '');
+    card.setAttribute('data-name', name || '');
+
+    // gallery thumbnails
+    let galleryHtml = '<div class="gallery-section"><p class="small" style="color:var(--text-main); font-weight:600;">Recent Projects:</p><div class="gallery-row">';
+    urls.forEach(u => {
+        const safe = escapeHtml(u);
+        galleryHtml += `<img class="thumb" src="${safe}" alt="project image">`;
+    });
+    galleryHtml += '</div></div>';
+
+
+    card.innerHTML = `
+      <div>
+        <h3>${escapeHtml(name)} <span class="review-score">★ ${escapeHtml(score)}</span></h3>
+        
+        <div class="service-info">
+            <p><strong>Service Area:</strong> ${escapeHtml(location)}</p>
+            <p><strong>Specialty:</strong> ${escapeHtml(type)}</p>
+            <p>${escapeHtml(desc)}</p>
+        </div>
+
+        <div class="tags">
+          <span class="tag">${escapeHtml(type)}</span>
+          <span class="tag">${escapeHtml(location)}</span>
+        </div>
+
+        <div class="small">
+          <p>
+            <strong style="color:var(--text-main);">Contact:</strong> 
+            <a href="mailto:${escapeHtml(email)}" style="color:var(--primary); text-decoration:none;">${escapeHtml(email)}</a> 
+            ${phone ? ' • <a href="tel:'+escapeHtml(phone)+'" style="color:var(--primary); text-decoration:none;">'+escapeHtml(phone)+'</a>' : ''}
+          </p>
+        </div>
+      </div>
+
+      <div class="right-content">
+        <div class="actions">
+            <a class="request-quote" href="mailto:${escapeHtml(email)}?subject=Quote%20Request%20from%20Gardening%20Directory" title="Request a detailed quote">✉️ Request Quote</a>
+            <button class="contact-details" onclick="alert('Phone: ${escapeHtml(phone)}\nEmail: ${escapeHtml(email)}')">📞 Show Contact Info</button>
+            <button class="remove" onclick="removeAd(this)" title="Remove this ad (Admin)">Remove Ad</button>
+        </div>
+        ${galleryHtml}
+      </div>
+    `;
+
+    document.getElementById('listings').prepend(card); // show newest first
+    resetForm();
+    filterListings();
+    alert('Service profile published!');
+  }
+
+  function resetForm(){
+    ['jobTitle','jobType','jobLocation','contactPhone','contactEmail','jobDesc','jobGallery', 'reviewScore']
+      .forEach(id => document.getElementById(id).value = '');
+  }
+
+  // ---- Remove ad (simple client-side) ----
+  function removeAd(btn){
+    if(!confirm('Remove this advert? This cannot be undone.')) return;
+    const card = btn.closest('.card');
+    if(card) card.remove();
+  }
+
+  // initialize filters on load
+  filterListings();
 </script>
 </body>
 </html>
