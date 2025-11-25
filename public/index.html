@@ -6,352 +6,242 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
 
 <style>
-  /* ---------- THEME VARIABLES (Matching Support/Accommodation) ---------- */
   :root {
     --primary: #4f46e5;
     --accent: #ec4899;
     --gradient: linear-gradient(135deg, var(--primary), var(--accent));
-    
-    --bg-start: #4b6cb7;
-    --bg-end: #182848;
-    
-    --text-light: #ffffff;
-    --text-muted: rgba(255, 255, 255, 0.7);
-    --success: #6ad09d;
-    --warning: #fffa75;
-    
+
     --radius-lg: 20px;
     --radius-sm: 12px;
     --font: 'Outfit', sans-serif;
+
+    --text-light: #ffffff;
+    --text-muted: rgba(255,255,255,0.7);
   }
 
-  /* ---------- BASE & LAYOUT ---------- */
-  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;font-family:var(--font);}
-  
+  *{
+    box-sizing: border-box;
+    margin: 0; padding: 0;
+    font-family: var(--font);
+  }
+
   body{
     min-height:100vh;
-    display:flex;align-items:center;justify-content:center;
-    /* Blend the new theme colors into a background gradient */
-    background:linear-gradient(135deg, var(--bg-start), var(--bg-end));
-    overflow: hidden;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:url('https://plus.unsplash.com/premium_photo-1663054370137-b18cab3496a6?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D') no-repeat center/cover;
   }
 
-  /* ---------- GLASS CARD ---------- */
   .auth-card{
     width:400px;
-    background:rgba(255, 255, 255, 0.08);
-    backdrop-filter:blur(20px);
+    background:rgba(0,0,0,0.5);
+    backdrop-filter:blur(12px);
     border-radius:var(--radius-lg);
     padding:40px 35px;
-    border:1px solid rgba(255, 255, 255, 0.2);
-    box-shadow:0 25px 50px rgba(0, 0, 0, 0.3);
-    color:var(--text-light);
+    color:white;
+    border:1px solid rgba(255,255,255,0.15);
+    box-shadow:0 20px 50px rgba(0,0,0,0.5);
   }
-  
-  h2{text-align:center;color:var(--text-light);margin-bottom:30px;font-size:1.8rem;font-weight:600;}
 
-  /* ---------- INPUTS & FORM ---------- */
-  .input-group {
+  h2{text-align:center;margin-bottom:30px;font-size:1.8rem;}
+
+  /* ----- Inputs ----- */
+  .input-group{
     position: relative;
-    margin-bottom: 20px;
+    margin-bottom: 18px;
   }
-  
+
   input{
-    width:100%;padding:14px 45px 14px 15px;margin:0;border:none;border-radius:var(--radius-sm);
-    background:rgba(255, 255, 255, 0.15);
-    color:var(--text-light);font-size:16px;
-    transition: background 0.3s, box-shadow 0.3s;
+    width:100%;
+    padding:14px 45px 14px 15px;
+    background:rgba(255,255,255,0.12);
+    border:none;
+    border-radius:var(--radius-sm);
+    color:white;
+    font-size:16px;
   }
-  
-  input:focus {
-    background:rgba(255, 255, 255, 0.25);
-    outline: none;
-    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.5);
+
+  input:focus{
+    outline:none;
+    background:rgba(255,255,255,0.18);
   }
-  
+
   input::placeholder{color:var(--text-muted);}
 
-  .input-icon {
-    position: absolute;
-    top: 50%;
-    right: 15px;
-    transform: translateY(-50%);
-    color: var(--text-muted);
-    cursor: pointer;
-    font-size: 1.1rem;
-    transition: color 0.2s;
+  .input-icon{
+    position:absolute;
+    top:50%;
+    right:12px;
+    transform:translateY(-50%);
+    width:22px;
+    opacity:0.8;
+    cursor:pointer;
   }
-  .input-icon.toggle-pass:hover {
-    color: var(--text-light);
-  }
-  
-  /* ---------- BUTTONS ---------- */
+
+  /* ----- Buttons ----- */
   .btn-primary{
-    width:100%;padding:14px;margin-top:10px;border:none;border-radius:var(--radius-sm);
+    width:100%;
+    padding:15px;
+    margin-top:10px;
+    border:none;
+    border-radius:var(--radius-sm);
     background:var(--gradient);
-    color:var(--text-light);font-weight:700;cursor:pointer;
-    font-size:1.05rem;
-    transition: transform 0.2s, box-shadow 0.3s;
-    box-shadow: 0 5px 20px rgba(79, 70, 229, 0.4);
+    color:white;
+    font-weight:700;
+    cursor:pointer;
+    transition:0.3s;
   }
-  
+
   .btn-primary:hover{
-    transform: translateY(-1px);
-    box-shadow: 0 8px 25px rgba(79, 70, 229, 0.6);
+    transform:translateY(-2px);
   }
 
-  .btn-otp {
-    background: rgba(255, 255, 255, 0.1);
-    color: var(--text-light);
-    border: 1px solid rgba(255, 255, 255, 0.4);
-    transition: background 0.2s;
+  .btn-otp{
+    background:rgba(255,255,255,0.2);
   }
-  .btn-otp:hover:not(:disabled) {
-    background: rgba(255, 255, 255, 0.2);
-  }
-  .btn-otp:disabled {
-    cursor: not-allowed;
-    opacity: 0.6;
-    box-shadow: none;
-  }
-  
-  /* ---------- TOGGLE & FEEDBACK ---------- */
-  .toggle-text{
-    text-align:center;margin-top:25px;color:var(--text-muted);cursor:pointer;
-    font-size:0.95rem;
-  }
-  .toggle-text b {
-    color: var(--text-light);
-    font-weight: 600;
-  }
-  .toggle-text:hover b {
-    text-decoration: underline;
-  }
-  
-  .hidden{display:none;}
-  
+
+  /* Feedback */
   .feedback{
-    text-align:center;height:20px;
-    color:var(--warning);margin-bottom:10px;
-    font-size:0.9rem;
-    font-weight: 500;
+    text-align:center;
+    margin:8px 0;
+    color: #ffe37a;
   }
-  .feedback.success { color: var(--success); }
 
-  /* Decorative Background Circles (Optional GSAP Animation target) */
-  .circle {
-    position: absolute;
-    border-radius: 50%;
-    background: rgba(236, 72, 153, 0.5); /* Accent color */
-    filter: blur(80px);
-    opacity: 0.4;
-    z-index: -1;
+  .hidden{display:none;}
+
+  .toggle-text{
+    text-align:center;
+    margin-top:20px;
+    color:white;
+    cursor:pointer;
   }
+  .toggle-text b{text-decoration:underline;}
+
 </style>
 </head>
 <body>
 
-  <div class="circle" id="c1" style="width:200px; height:200px; top:10%; left:10%;"></div>
-  <div class="circle" id="c2" style="width:300px; height:300px; bottom:15%; right:15%; background:rgba(79, 70, 229, 0.5);"></div>
-
 <div class="auth-card" id="authCard">
   <h2 id="formTitle">Login to Account</h2>
 
+  <!-- LOGIN BOX -->
   <div id="loginBox">
     <div class="input-group">
-        <input id="lEmail" placeholder="Email" type="email" autocomplete="email">
-        <i class="input-icon fa-regular fa-envelope"></i>
+      <input id="lEmail" placeholder="Email" type="email">
+      <img class="input-icon" src="https://img.icons8.com/ios/50/000000/new-post.png">
     </div>
-    
+
     <div class="input-group">
-        <input id="lPass" placeholder="Password" type="password" class="password-input">
-        <i class="input-icon toggle-pass fa-regular fa-eye-slash" onclick="togglePassword('lPass', this)"></i>
+      <input id="lPass" placeholder="Password" type="password">
+      <img class="input-icon" src="https://img.icons8.com/ios/50/000000/lock--v1.png" onclick="togglePassword('lPass', this)">
     </div>
-    
+
     <div id="lFeedback" class="feedback"></div>
     <button class="btn-primary" onclick="login()">Login</button>
   </div>
 
+  <!-- SIGN UP BOX -->
   <div id="signupBox" class="hidden">
     <div class="input-group">
-        <input id="sName" placeholder="Username" type="text" autocomplete="username">
-        <i class="input-icon fa-regular fa-user"></i>
+      <input id="sName" placeholder="Username" type="text">
+      <img class="input-icon" src="https://img.icons8.com/ios/50/000000/user.png">
     </div>
 
     <div class="input-group">
-        <input id="sEmail" placeholder="Email" type="email" autocomplete="email">
-        <i class="input-icon fa-regular fa-envelope"></i>
+      <input id="sEmail" placeholder="Email" type="email">
+      <img class="input-icon" src="https://img.icons8.com/ios/50/000000/new-post.png">
     </div>
 
-    <button id="otpBtn" class="btn-primary btn-otp" onclick="sendOTP()"><i class="fa-solid fa-paper-plane"></i> Send OTP</button>
+    <button id="otpBtn" class="btn-primary btn-otp" onclick="sendOTP()">
+      <img src="https://img.icons8.com/ios/50/000000/paper-plane.png" style="width:18px;vertical-align:middle;margin-right:6px;">
+      Send OTP
+    </button>
 
-    <div class="input-group" style="margin-top:20px;">
-        <input id="sOTP" placeholder="Enter OTP" class="otp-input">
-        <i class="input-icon fa-solid fa-key"></i>
+    <div class="input-group">
+      <input id="sOTP" placeholder="Enter OTP">
+      <img class="input-icon" src="https://img.icons8.com/ios/50/000000/key--v1.png">
     </div>
 
     <div class="input-group">
-        <input id="sPass" placeholder="Create password" type="password" class="password-input">
-        <i class="input-icon toggle-pass fa-regular fa-eye-slash" onclick="togglePassword('sPass', this)"></i>
+      <input id="sPass" placeholder="Create password" type="password">
+      <img class="input-icon" src="https://img.icons8.com/ios/50/000000/lock--v1.png" onclick="togglePassword('sPass', this)">
     </div>
 
     <div id="sFeedback" class="feedback"></div>
-    <button class="btn-primary" onclick="signup()"><i class="fa-solid fa-user-plus"></i> Create account</button>
+
+    <button class="btn-primary" onclick="signup()">
+      <img src="https://img.icons8.com/ios/50/000000/user.png" style="width:18px;vertical-align:middle;margin-right:6px;">
+      Create Account
+    </button>
   </div>
 
   <p class="toggle-text" onclick="toggleView()">Don't have an account? <b>Sign up</b></p>
 </div>
 
 <script>
-// --- GSAP Animation Initialization ---
-gsap.from("#authCard", { duration: 1, y: 50, opacity: 0, ease: "power3.out" });
-gsap.to("#c1", { duration: 20, x: 50, y: 50, repeat: -1, yoyo: true, ease: "sine.inOut" });
-gsap.to("#c2", { duration: 25, x: -50, y: -50, repeat: -1, yoyo: true, ease: "sine.inOut" });
-
-
-function togglePassword(inputId, iconElement) {
-    const input = document.getElementById(inputId);
-    const isPassword = input.type === "password";
-    
-    input.type = isPassword ? "text" : "password";
-    iconElement.classList.toggle("fa-eye", !isPassword);
-    iconElement.classList.toggle("fa-eye-slash", isPassword);
-    input.focus();
+function togglePassword(id, icon) {
+  let input = document.getElementById(id);
+  input.type = input.type === "password" ? "text" : "password";
 }
 
 function toggleView(){
-  const s=document.getElementById("signupBox");
-  const l=document.getElementById("loginBox");
-  const t=document.getElementById("formTitle");
+  const loginBox=document.getElementById("loginBox");
+  const signupBox=document.getElementById("signupBox");
+  const title=document.getElementById("formTitle");
   const tog=document.querySelector(".toggle-text");
-  const card = document.getElementById("authCard");
 
-  if(l.classList.contains("hidden")){
-    // Switch to Login
-    gsap.to(s, { opacity: 0, duration: 0.3, onComplete: () => {
-      s.classList.add("hidden"); 
-      l.classList.remove("hidden");
-      t.textContent="Login to Account"; 
-      tog.innerHTML="Don't have an account? <b>Sign up</b>";
-      gsap.fromTo(l, { opacity: 0 }, { opacity: 1, duration: 0.3 });
-    }});
-  }else{
-    // Switch to Sign Up
-    gsap.to(l, { opacity: 0, duration: 0.3, onComplete: () => {
-      l.classList.add("hidden"); 
-      s.classList.remove("hidden");
-      t.textContent="Create Account"; 
-      tog.innerHTML="Already have an account? <b>Login</b>";
-      gsap.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.3 });
-    }});
+  if(loginBox.classList.contains("hidden")){
+    signupBox.classList.add("hidden");
+    loginBox.classList.remove("hidden");
+    title.textContent="Login to Account";
+    tog.innerHTML="Don't have an account? <b>Sign up</b>";
+  } else {
+    loginBox.classList.add("hidden");
+    signupBox.classList.remove("hidden");
+    title.textContent="Create Account";
+    tog.innerHTML="Already have an account? <b>Login</b>";
   }
 }
 
-function feedback(id,msg,ok=false){
-  const el=document.getElementById(id);
-  el.textContent=msg; 
-  el.classList.toggle('success', ok);
-  el.classList.toggle('warning', !ok);
-  
-  if(msg) setTimeout(()=>el.textContent="",4000);
+function feedback(id,msg){
+  document.getElementById(id).textContent=msg;
 }
 
 async function sendOTP(){
   const btn=document.getElementById("otpBtn");
-  const email=document.getElementById("sEmail").value.trim();
-  if(!email){ feedback("sFeedback","Enter valid email"); return; }
+  const email=document.getElementById("sEmail").value;
+  if(!email) return feedback("sFeedback","Enter valid email");
 
-  btn.disabled=true; btn.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i> Sending…';
+  btn.disabled=true;
+  btn.innerHTML='<img src="https://img.icons8.com/ios/50/000000/loading.png" style="width:18px;margin-right:6px;"> Sending…';
 
   try{
     const res=await fetch("/send-otp",{
-      method:"POST",headers:{"Content-Type":"application/json"},
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
       body:JSON.stringify({email})
     });
     const data=await res.json();
-    feedback("sFeedback",data.message,data.success);
-    if(data.success) {
-        btn.innerHTML='<i class="fa-solid fa-check"></i> OTP sent';
-        document.getElementById("sOTP").focus();
-    } else {
-        btn.disabled=false; 
-        btn.innerHTML='<i class="fa-solid fa-paper-plane"></i> Send OTP';
-    }
+    feedback("sFeedback",data.message);
   }catch{
-    feedback("sFeedback","Network error, try again.");
-    btn.disabled=false; btn.innerHTML='<i class="fa-solid fa-paper-plane"></i> Send OTP';
+    feedback("sFeedback","Error sending OTP");
   }
+
+  btn.disabled=false;
+  btn.innerHTML='<img src="https://img.icons8.com/ios/50/000000/paper-plane.png" style="width:18px;margin-right:6px;"> Send OTP';
 }
 
 async function signup(){
-  const btn = document.querySelector("#signupBox .btn-primary");
-  const payload={
-    name: document.getElementById("sName").value.trim(),
-    email:document.getElementById("sEmail").value.trim(),
-    otp:document.getElementById("sOTP").value.trim(),
-    password:document.getElementById("sPass").value
-  };
-  if(!payload.name || !payload.email||!payload.otp||!payload.password){
-    feedback("sFeedback","All fields required"); return;
-  }
-  
-  btn.disabled=true; btn.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i> Creating...';
-
-  try {
-    const res=await fetch("/signup",{
-      method:"POST",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify(payload)
-    });
-    const data=await res.json();
-    feedback("sFeedback",data.message,data.success);
-    
-    if(data.success){
-      sessionStorage.setItem("userEmail", payload.email);
-      sessionStorage.setItem("userName", payload.name);
-      setTimeout(()=>toggleView(), 1200);
-    }
-  } catch(e) {
-    feedback("sFeedback","Network error.");
-  }
-  
-  btn.disabled=false; btn.innerHTML='<i class="fa-solid fa-user-plus"></i> Create account';
+  feedback("sFeedback","Creating account...");
 }
 
 async function login(){
-  const btn = document.querySelector("#loginBox .btn-primary");
-  const payload={
-    email:document.getElementById("lEmail").value.trim(),
-    password:document.getElementById("lPass").value
-  };
-  if(!payload.email||!payload.password){
-    feedback("lFeedback","Enter email & password"); return;
-  }
-
-  btn.disabled=true; btn.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i> Logging in...';
-
-  try {
-    const res=await fetch("/login",{
-      method:"POST",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify(payload)
-    });
-    const data=await res.json();
-    feedback("lFeedback",data.message,data.success);
-
-    if(data.success){
-      sessionStorage.setItem("userEmail", payload.email);
-      sessionStorage.setItem("userName", data.name);
-      setTimeout(()=>window.location.href="main.html", 800);
-    }
-  } catch(e) {
-    feedback("lFeedback","Network error.");
-  }
-
-  btn.disabled=false; btn.innerHTML='Login';
+  feedback("lFeedback","Checking credentials...");
 }
 </script>
 
