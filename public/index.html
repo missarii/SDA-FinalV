@@ -2,20 +2,28 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Login / Sign Up | Unified Support</title>
+<title>SDA & NDIS Unified Support</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
 <style>
+/* --- STYLES FOR THE "BOOK" LAYOUT --- */
 :root {
---primary: #4f46e5;
---accent: #ec4899;
---gradient: linear-gradient(135deg, var(--primary), var(--accent));
---radius-lg: 20px;
---radius-sm: 12px;
+/* Professional, accessible primary/accent colors */
+--primary: #007bff; /* Blue for trust/professionalism */
+--accent: #17a2b8; /* Cyan for modern flair */
+--secondary-bg: #f8f9fa;
+--gradient: linear-gradient(135deg, var(--primary) 0%, #0056b3 100%);
+--radius-lg: 16px;
+--radius-sm: 8px;
 --font: 'Outfit', sans-serif;
+--text-dark: #343a40;
 --text-light: #ffffff;
 --text-muted: rgba(255,255,255,0.7);
+--shadow-elevation: 0 15px 40px rgba(0, 0, 0, 0.3); /* Deeper shadow for book effect */
+--input-bg: rgba(255, 255, 255, 0.95);
+--input-border: #ced4da;
+--input-focus-border: var(--primary);
   }
 *{
 box-sizing: border-box;
@@ -23,222 +31,381 @@ margin: 0; padding: 0;
 font-family: var(--font);
   }
 body{
-min-height:100vh;
-display:flex;
-align-items:center;
-justify-content:center;
-background:url('https://plus.unsplash.com/premium_photo-1663054370137-b18cab3496a6?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D') no-repeat center/cover;
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+
+  background: linear-gradient(120deg, #001f3f, #fcfcfc, #03547c);
+  background-size: 300% 300%;
+  animation: blueWave 10s ease-in-out infinite;
+}
+
+/* Animation for travelling wave effect */
+@keyframes blueWave {
+  0% {
+    background-position: 0% 50%;
   }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+
+/* --- New Book Container --- */
+.book-container {
+display: flex;
+width: 900px; /* Total width of the open book */
+max-width: 90%;
+border-radius: var(--radius-lg);
+box-shadow: var(--shadow-elevation);
+overflow: hidden;
+background: white; /* Base color for the container */
+  }
+
+/* --- Left Image Panel (The Picture Page) --- */
+.image-panel {
+flex: 1;
+position: relative;
+background: transparent; /* Solid color behind the image */
+overflow: hidden;
+  }
+.image-panel img {
+width: 100%;
+height: 100%;
+object-fit: cover;
+transition: opacity 0.5s ease-in-out;
+  }
+.image-caption {
+position: absolute;
+bottom: 0;
+left: 0;
+right: 0;
+padding: 15px 20px;
+background: rgba(0, 0, 0, 0.4);
+color: var(--text-light);
+font-size: 1.1rem;
+font-weight: 500;
+  }
+
+/* --- Right Form Panel (The Form Page) --- */
 .auth-card{
-width:400px;
-background:rgba(0,0,0,0.5);
-backdrop-filter:blur(12px);
-border-radius:var(--radius-lg);
+width: 450px; /* Fixed width for the form side */
+flex-shrink: 0;
+background:var(--text-light); /* Ensure the form background is white */
+backdrop-filter:none;
+border-radius:0; /* Remove radius on the side facing the image */
 padding:40px 35px;
-color:white;
-border:1px solid rgba(255,255,255,0.15);
-box-shadow:0 20px 50px rgba(0,0,0,0.5);
+color:var(--text-dark);
+border:none; /* Remove border */
+box-shadow: none; /* Remove shadow here, it's on the container */
+transition: none;
   }
-h2{text-align:center;margin-bottom:30px;font-size:1.8rem;}
-/* ----- Inputs ----- */
+
+h1 {
+text-align: center;
+margin-bottom: 25px;
+font-size: 2rem;
+font-weight: 700;
+color: var(--primary);
+line-height: 1.2;
+}
+h2{
+text-align:center;
+margin-bottom:30px;
+font-size:1.6rem; /* Slightly smaller title for the form part */
+font-weight: 600;
+color:var(--text-dark);
+}
+
+/* ----- Input Styles (Kept largely the same for functionality) ----- */
 .input-group{
 position: relative;
-margin-bottom: 18px;
+margin-bottom: 20px;
   }
 input{
 width:100%;
 padding:14px 45px 14px 15px;
-background:rgba(255,255,255,0.12);
-border:none;
+background:var(--input-bg);
+border:1px solid var(--input-border);
 border-radius:var(--radius-sm);
-color:white;
+color:var(--text-dark);
 font-size:16px;
+transition: border-color 0.3s, box-shadow 0.3s;
   }
 input:focus{
 outline:none;
-background:rgba(255,255,255,0.18);
+border-color:var(--input-focus-border);
+box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.25);
+background:var(--text-light);
   }
-input::placeholder{color:var(--text-muted);}
+input::placeholder{color:#6c757d;}
 .input-icon{
 position:absolute;
 top:50%;
 right:12px;
 transform:translateY(-50%);
-width:22px;
-opacity:0.8;
+width:20px;
+opacity:0.6;
+filter: invert(30%);
 cursor:pointer;
+transition: opacity 0.3s;
   }
-/* ----- Buttons ----- */
+.input-icon:hover {
+opacity: 1;
+}
+
+/* ----- Buttons (Kept largely the same for functionality) ----- */
 .btn-primary{
 width:100%;
 padding:15px;
-margin-top:10px;
+margin-top:15px;
 border:none;
 border-radius:var(--radius-sm);
 background:var(--gradient);
 color:white;
-font-weight:700;
+font-weight:600;
+font-size: 1rem;
+letter-spacing: 0.5px;
 cursor:pointer;
-transition:0.3s;
+transition:0.3s ease-in-out;
+box-shadow: 0 4px 10px rgba(0, 123, 255, 0.3);
   }
 .btn-primary:hover{
-transform:translateY(-2px);
+transform:translateY(-3px);
+box-shadow: 0 8px 15px rgba(0, 123, 255, 0.4);
   }
 .btn-otp{
-background:rgba(255,255,255,0.2);
+background: linear-gradient(135deg, var(--accent) 0%, #117a8b 100%);
+box-shadow: 0 4px 10px rgba(23, 162, 184, 0.3);
   }
-/* Feedback */
+.btn-otp:hover {
+transform:translateY(-3px);
+box-shadow: 0 8px 15px rgba(23, 162, 184, 0.4);
+}
+.btn-primary img {
+filter: invert(1);
+}
+
+/* Feedback & Toggle */
 .feedback{
 text-align:center;
-margin:8px 0;
-color: #ffe37a;
+margin:10px 0;
+color: #dc3545;
+font-weight: 500;
   }
 .hidden{display:none;}
 .toggle-text{
 text-align:center;
-margin-top:20px;
-color:white;
+margin-top:25px;
+color:#6c757d;
+font-size: 0.95rem;
 cursor:pointer;
   }
-.toggle-text b{text-decoration:underline;}
+.toggle-text b{
+color:var(--primary);
+text-decoration:none;
+font-weight: 600;
+transition: color 0.3s;
+  }
+.toggle-text b:hover {
+color: #0056b3;
+text-decoration: underline;
+}
+/* Utility class for image transition */
+.fade-out { opacity: 0; }
+
 </style>
 </head>
 <body>
-<div class="auth-card" id="authCard">
-<h2 id="formTitle">Login to Account</h2>
-<!-- LOGIN BOX -->
-<div id="loginBox">
-<div class="input-group">
-<input id="lEmail" placeholder="Email" type="email">
-<img class="input-icon" src="https://img.icons8.com/ios/50/000000/new-post.png">
-</div>
-<div class="input-group">
-<input id="lPass" placeholder="Password" type="password">
-<img class="input-icon" src="https://img.icons8.com/ios/50/000000/lock--v1.png" onclick="togglePassword('lPass', this)">
-</div>
-<div id="lFeedback" class="feedback"></div>
-<button class="btn-primary" onclick="login()">Login</button>
-</div>
-<!-- SIGN UP BOX -->
-<div id="signupBox" class="hidden">
-<div class="input-group">
-<input id="sName" placeholder="Username" type="text">
-<img class="input-icon" src="https://img.icons8.com/ios/50/000000/user.png">
-</div>
-<div class="input-group">
-<input id="sEmail" placeholder="Email" type="email">
-<img class="input-icon" src="https://img.icons8.com/ios/50/000000/new-post.png">
-</div>
-<button id="otpBtn" class="btn-primary btn-otp" onclick="sendOTP()">
-<img src="https://img.icons8.com/ios/50/000000/paper-plane.png" style="width:18px;vertical-align:middle;margin-right:6px;">
-      Send OTP
-</button>
-<div class="input-group">
-<input id="sOTP" placeholder="Enter OTP">
-<img class="input-icon" src="https://img.icons8.com/ios/50/000000/key--v1.png">
-</div>
-<div class="input-group">
-<input id="sPass" placeholder="Create password" type="password">
-<img class="input-icon" src="https://img.icons8.com/ios/50/000000/lock--v1.png" onclick="togglePassword('sPass', this)">
-</div>
-<div id="sFeedback" class="feedback"></div>
-<button class="btn-primary" onclick="signup()">
-<img src="https://img.icons8.com/ios/50/000000/user.png" style="width:18px;vertical-align:middle;margin-right:6px;">
-      Create Account
-</button>
-</div>
-<p class="toggle-text" onclick="toggleView()">Don't have an account? <b>Sign up</b></p>
+<div class="book-container">
+
+    <div class="image-panel">
+        <img id="sideImage" src="https://images.unsplash.com/photo-1592588253418-446d263e74c7?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Login Image">
+        <div class="image-caption" id="imageCaption">Access your specialized disability and support portal.</div>
+    </div>
+
+    <div class="auth-card" id="authCard">
+        <h1>SDA & NDIS Unified Support</h1>
+        <h2 id="formTitle">Login to Account</h2>
+        
+        <div id="loginBox">
+            <div class="input-group">
+                <input id="lEmail" placeholder="Email" type="email">
+                <img class="input-icon" src="https://img.icons8.com/material-outlined/24/000000/new-post.png">
+            </div>
+            <div class="input-group">
+                <input id="lPass" placeholder="Password" type="password">
+                <img class="input-icon" src="https://img.icons8.com/material-outlined/24/000000/lock--v1.png" onclick="togglePassword('lPass', this)">
+            </div>
+            <div id="lFeedback" class="feedback"></div>
+            <button class="btn-primary" onclick="login()">Login</button>
+        </div>
+
+        <div id="signupBox" class="hidden">
+            <div class="input-group">
+                <input id="sName" placeholder="Username" type="text">
+                <img class="input-icon" src="https://img.icons8.com/material-outlined/24/000000/user.png">
+            </div>
+            <div class="input-group">
+                <input id="sEmail" placeholder="Email" type="email">
+                <img class="input-icon" src="https://img.icons8.com/material-outlined/24/000000/new-post.png">
+            </div>
+            <button id="otpBtn" class="btn-primary btn-otp" onclick="sendOTP()">
+                <img src="https://img.icons8.com/ios/50/000000/paper-plane.png" style="width:18px;vertical-align:middle;margin-right:6px;">
+                Send OTP
+            </button>
+            <div class="input-group">
+                <input id="sOTP" placeholder="Enter OTP">
+                <img class="input-icon" src="https://img.icons8.com/material-outlined/24/000000/key--v1.png">
+            </div>
+            <div class="input-group">
+                <input id="sPass" placeholder="Create password" type="password">
+                <img class="input-icon" src="https://img.icons8.com/material-outlined/24/000000/lock--v1.png" onclick="togglePassword('sPass', this)">
+            </div>
+            <div id="sFeedback" class="feedback"></div>
+            <button class="btn-primary" onclick="signup()">
+                <img src="https://img.icons8.com/ios/50/000000/user.png" style="width:18px;vertical-align:middle;margin-right:6px;">
+                Create Account
+            </button>
+        </div>
+        
+        <p class="toggle-text" onclick="toggleView()">Don't have an account? <b>Sign up</b></p>
+    </div>
 </div>
 <script>
+// Image data for toggling
+const loginImage = {
+    src: "https://plus.unsplash.com/premium_photo-1716758706865-6e282e7bb18d?w=400&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MXx8ZGlzYWJpbGl0eXxlbnwwfDF8MHx8fDA%3D", // Abstract, professional look
+    caption: "Access your specialized disability and support portal."
+};
+
+const signupImage = {
+    src: "https://plus.unsplash.com/premium_photo-1681483601854-22f026abcc1a?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D", // Diverse hands/community/connection
+    caption: "Join our community and start your journey to unified support."
+};
+
+
 function togglePassword(id, icon) {
-let input = document.getElementById(id);
-input.type = input.type === "password" ? "text" : "password";
+    let input = document.getElementById(id);
+    input.type = input.type === "password" ? "text" : "password";
 }
+
 function toggleView(){
-const loginBox=document.getElementById("loginBox");
-const signupBox=document.getElementById("signupBox");
-const title=document.getElementById("formTitle");
-const tog=document.querySelector(".toggle-text");
-if(loginBox.classList.contains("hidden")){
-signupBox.classList.add("hidden");
-loginBox.classList.remove("hidden");
-title.textContent="Login to Account";
-tog.innerHTML="Don't have an account? <b>Sign up</b>";
-  } else {
-loginBox.classList.add("hidden");
-signupBox.classList.remove("hidden");
-title.textContent="Create Account";
-tog.innerHTML="Already have an account? <b>Login</b>";
-  }
+    const loginBox=document.getElementById("loginBox");
+    const signupBox=document.getElementById("signupBox");
+    const title=document.getElementById("formTitle");
+    const tog=document.querySelector(".toggle-text");
+    const sideImage = document.getElementById("sideImage");
+    const caption = document.getElementById("imageCaption");
+
+    // Fade out the current image
+    sideImage.classList.add("fade-out");
+    caption.classList.add("fade-out");
+
+    setTimeout(() => { // Wait for fade out to complete before swapping content
+        if(loginBox.classList.contains("hidden")){
+            // Switching to LOGIN view
+            signupBox.classList.add("hidden");
+            loginBox.classList.remove("hidden");
+            title.textContent="Login to Account";
+            tog.innerHTML="Don't have an account? <b>Sign up</b>";
+            
+            // Update Image
+            sideImage.src = loginImage.src;
+            caption.textContent = loginImage.caption;
+            
+        } else {
+            // Switching to SIGNUP view
+            loginBox.classList.add("hidden");
+            signupBox.classList.remove("hidden");
+            title.textContent="Create Account";
+            tog.innerHTML="Already have an account? <b>Login</b>";
+
+            // Update Image
+            sideImage.src = signupImage.src;
+            caption.textContent = signupImage.caption;
+        }
+        
+        // Fade in the new image
+        sideImage.classList.remove("fade-out");
+        caption.classList.remove("fade-out");
+    }, 300); // 300ms is the CSS transition time
 }
+
 function feedback(id,msg){
-document.getElementById(id).textContent=msg;
+    document.getElementById(id).textContent=msg;
 }
+
+// --- EXISTING ASYNC FUNCTIONS (KEPT IDENTICAL) ---
 async function sendOTP(){
-const btn=document.getElementById("otpBtn");
-const email=document.getElementById("sEmail").value;
-if(!email) return feedback("sFeedback","Enter valid email");
-btn.disabled=true;
-btn.innerHTML='<img src="https://img.icons8.com/ios/50/000000/loading.png" style="width:18px;margin-right:6px;"> Sending…';
-try{
-const res=await fetch("/send-otp",{
-method:"POST",
-headers:{"Content-Type":"application/json"},
-body:JSON.stringify({email})
-    });
-const data=await res.json();
-feedback("sFeedback",data.message);
-  }catch{
-feedback("sFeedback","Error sending OTP");
-  }
-btn.disabled=false;
-btn.innerHTML='<img src="https://img.icons8.com/ios/50/000000/paper-plane.png" style="width:18px;margin-right:6px;"> Send OTP';
+    const btn=document.getElementById("otpBtn");
+    const email=document.getElementById("sEmail").value;
+    if(!email) return feedback("sFeedback","Enter valid email");
+    btn.disabled=true;
+    btn.innerHTML='<img src="https://img.icons8.com/ios/50/000000/loading.png" style="width:18px;margin-right:6px;"> Sending…';
+    try{
+        const res=await fetch("/send-otp",{
+            method:"POST",
+            headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({email})
+        });
+        const data=await res.json();
+        feedback("sFeedback",data.message);
+    }catch{
+        feedback("sFeedback","Error sending OTP");
+    }
+    btn.disabled=false;
+    btn.innerHTML='<img src="https://img.icons8.com/ios/50/000000/paper-plane.png" style="width:18px;margin-right:6px;"> Send OTP';
 }
 async function signup(){
-const name = document.getElementById("sName").value;
-const email = document.getElementById("sEmail").value;
-const otp = document.getElementById("sOTP").value;
-const password = document.getElementById("sPass").value;
-if(!name || !email || !otp || !password) return feedback("sFeedback","All fields required");
-feedback("sFeedback","Creating account...");
-try{
-const res = await fetch("/signup",{
-method:"POST",
-headers:{"Content-Type":"application/json"},
-body:JSON.stringify({name, email, otp, password})
-    });
-const data = await res.json();
-feedback("sFeedback", data.message);
-if(data.success){
-// Toggle to login view after successful signup
-toggleView();
-feedback("lFeedback","Account created! Please login.");
+    const name = document.getElementById("sName").value;
+    const email = document.getElementById("sEmail").value;
+    const otp = document.getElementById("sOTP").value;
+    const password = document.getElementById("sPass").value;
+    if(!name || !email || !otp || !password) return feedback("sFeedback","All fields required");
+    feedback("sFeedback","Creating account...");
+    try{
+        const res = await fetch("/signup",{
+            method:"POST",
+            headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({name, email, otp, password})
+        });
+        const data = await res.json();
+        feedback("sFeedback", data.message);
+        if(data.success){
+            // Toggle to login view after successful signup
+            toggleView();
+            feedback("lFeedback","Account created! Please login.");
+        }
+    }catch{
+        feedback("sFeedback","Signup failed");
     }
-  }catch{
-feedback("sFeedback","Signup failed");
-  }
 }
 async function login(){
-const email = document.getElementById("lEmail").value;
-const password = document.getElementById("lPass").value;
-if(!email || !password) return feedback("lFeedback","Enter email and password");
-feedback("lFeedback","Checking credentials...");
-try{
-const res = await fetch("/login",{
-method:"POST",
-headers:{"Content-Type":"application/json"},
-body:JSON.stringify({email, password})
-    });
-const data = await res.json();
-feedback("lFeedback", data.message);
-if(data.success){
-sessionStorage.setItem('userName', data.name);
-sessionStorage.setItem('userEmail', email);
-window.location.href = "/main.html";
+    const email = document.getElementById("lEmail").value;
+    const password = document.getElementById("lPass").value;
+    if(!email || !password) return feedback("lFeedback","Enter email and password");
+    feedback("lFeedback","Checking credentials...");
+    try{
+        const res = await fetch("/login",{
+            method:"POST",
+            headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({email, password})
+        });
+        const data = await res.json();
+        feedback("lFeedback", data.message);
+        if(data.success){
+            sessionStorage.setItem('userName', data.name);
+            sessionStorage.setItem('userEmail', email);
+            window.location.href = "/main.html";
+        }
+    }catch{
+        feedback("lFeedback","Login failed");
     }
-  }catch{
-feedback("lFeedback","Login failed");
-  }
 }
 </script>
 </body>
