@@ -1,498 +1,546 @@
-<!-- public/support.html (REPLACED) -->
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <title>Support Coordinator Listings</title>
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <meta name="color-scheme" content="dark">
+  <meta charset="UTF-8">
+  <title>Support Coordinators | Unified Support</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
   <style>
-    :root{
-      --primary: #00c2ff;
-      --accent: #7d2ae8;
-      --bg-1: #061323;
-      --bg-2: #071021;
-      --card: rgba(255,255,255,0.02);
-      --muted: #9fd7ff;
-      --muted-2:#cfefff;
-      --ok: #6ad09d;
-      --danger: #ff6b6b;
-      --glass: rgba(255,255,255,0.03);
-      --radius:12px;
-      font-family:"Segoe UI",Arial,Helvetica,sans-serif;
+    /* ---------- THEME VARIABLES ---------- */
+    :root {
+      --primary: #4f46e5;
+      --accent: #ec4899;
+      --gradient: linear-gradient(135deg, var(--primary), var(--accent));
+      
+      --bg-body: #f8fafc;
+      --bg-card: rgba(255, 255, 255, 0.9);
+      --bg-glass: rgba(255, 255, 255, 0.95);
+      
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: 1px solid rgba(0, 0, 0, 0.08);
+      
+      --success: #10b981;
+      --radius: 20px;
+      --shadow: 0 10px 40px -10px rgba(0,0,0,0.08);
+      --font: 'Outfit', sans-serif;
     }
-    *{box-sizing:border-box}
-    body{
-      margin:0;min-height:100vh;background:linear-gradient(135deg,var(--bg-1),var(--bg-2));
-      color:var(--muted-2);padding:18px;-webkit-font-smoothing:antialiased;
+
+    [data-theme="dark"] {
+      --bg-body: #0f172a;
+      --bg-card: rgba(30, 41, 59, 0.7);
+      --bg-glass: rgba(15, 23, 42, 0.9);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: 1px solid rgba(255, 255, 255, 0.08);
+      --shadow: 0 15px 40px -5px rgba(0, 0, 0, 0.4);
     }
-    .wrap{max-width:1200px;margin:0 auto}
-    header{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap}
-    .brand{display:flex;gap:12px;align-items:center}
-    .logo{width:46px;height:46px;border-radius:10px;background:linear-gradient(135deg,var(--primary),var(--accent));display:grid;place-items:center;color:#012;font-weight:700}
-    h1{margin:0;font-size:18px}
-    .lead{color:var(--muted);font-size:13px;margin-top:4px}
 
-    /* toolbar */
-    .toolbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
-    .btn{background:linear-gradient(45deg,var(--primary),var(--accent));border:none;padding:10px 14px;border-radius:12px;color:#012;font-weight:700;cursor:pointer}
-    .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.04);color:var(--muted-2)}
-    .filters{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-    .filters label{display:flex;flex-direction:column;font-size:13px;color:var(--muted)}
-    input[type="search"], select{padding:8px 10px;border-radius:8px;border:none;background:rgba(255,255,255,0.02);color:var(--muted-2);min-width:160px}
-    .search-wrap{display:flex;gap:8px;align-items:center}
+    /* ---------- BASE STYLES ---------- */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--font); background: var(--bg-body); color: var(--text-main); line-height: 1.6; padding-bottom: 60px; }
+    
+    .container { max-width: 1200px; margin: 0 auto; padding: 20px 5vw; }
+    
+    /* ---------- HEADER ---------- */
+    .nav-back { display: flex; align-items: center; gap: 8px; color: var(--text-muted); font-size: 0.9rem; font-weight: 500; text-decoration: none; margin-bottom: 20px; }
+    .nav-back:hover { color: var(--primary); }
 
-    /* layout */
-    .content{display:grid;grid-template-columns:1fr 380px;gap:18px}
-    @media(max-width:980px){ .content{grid-template-columns:1fr} .filters select{min-width:140px} }
+    .page-header {
+      display: flex; justify-content: space-between; align-items: flex-start; 
+      margin-bottom: 30px; padding-bottom: 20px; border-bottom: var(--border);
+      flex-wrap: wrap; gap: 20px;
+    }
+    .page-title h1 { font-size: 2rem; background: var(--gradient); -webkit-background-clip: text; color: transparent; font-weight: 700; margin-bottom: 5px; }
+    .page-title p { color: var(--text-muted); font-size: 1rem; }
+    
+    .header-actions { display: flex; gap: 10px; }
+    .btn-primary {
+      background: var(--gradient); color: white; border: none; padding: 10px 20px;
+      border-radius: 50px; font-weight: 600; cursor: pointer; text-decoration: none; font-size: 0.9rem;
+      box-shadow: 0 4px 15px rgba(236, 72, 153, 0.3); transition: 0.3s; display: inline-flex; align-items: center; gap: 8px;
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(236, 72, 153, 0.4); }
 
-    /* listings */
-    #listings{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-    @media(max-width:880px){ #listings{grid-template-columns:1fr} }
-    .card{background:var(--card);padding:12px;border-radius:var(--radius);border:1px solid rgba(255,255,255,0.03);display:flex;gap:12px;align-items:flex-start}
-    .thumb{width:92px;height:92px;border-radius:8px;background:#0c2234;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0}
-    .thumb img{width:100%;height:100%;object-fit:cover;display:block}
-    .info{flex:1;min-width:0}
-    .info h3{margin:0 0 6px 0;font-size:16px;color:var(--muted-2)}
-    .meta-row{display:flex;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:13px}
-    .pill{background:rgba(255,255,255,0.02);padding:6px 8px;border-radius:999px;font-size:12px;color:var(--muted-2)}
-    .ndis-yes{background:linear-gradient(90deg,#e6fff6,#e6fff6);color:var(--ok);padding:6px 8px;border-radius:8px;font-weight:700}
-    .muted{color:var(--muted);font-size:13px}
+    /* ---------- TOOLBAR ---------- */
+    .toolbar {
+      background: var(--bg-card); border: var(--border); border-radius: 16px; padding: 16px;
+      margin-bottom: 30px; display: flex; gap: 15px; flex-wrap: wrap; align-items: center;
+      box-shadow: var(--shadow);
+    }
+    
+    .filter-group { display: flex; flex-direction: column; gap: 5px; flex: 1; min-width: 140px; }
+    .filter-group label { font-size: 0.75rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    
+    select, input {
+      width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(0,0,0,0.1);
+      background: rgba(255,255,255,0.05); color: var(--text-main); font-family: var(--font); font-size: 0.9rem;
+    }
+    select:focus, input:focus { outline: none; border-color: var(--primary); background: var(--bg-body); }
 
-    .card-footer{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:10px}
+    /* ---------- GRID LAYOUT ---------- */
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 20px; }
 
-    /* right column */
-    .panel{background:var(--card);padding:12px;border-radius:var(--radius);border:1px solid rgba(255,255,255,0.03)}
-    .panel h2{margin:0 0 8px 0;color:var(--muted-2)}
+    /* ---------- CARDS ---------- */
+    .card {
+      background: var(--bg-card); backdrop-filter: blur(12px); border: var(--border);
+      border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow);
+      display: flex; gap: 20px; transition: transform 0.3s, box-shadow 0.3s;
+      position: relative; overflow: hidden;
+    }
+    .card:hover { transform: translateY(-4px); box-shadow: 0 15px 30px rgba(0,0,0,0.1); }
 
-    /* modals */
-    .overlay{position:fixed;inset:0;background:rgba(0,0,0,0.6);display:none;align-items:center;justify-content:center;z-index:1200}
-    .modal{background:linear-gradient(180deg,#071021,#0b1724);padding:16px;border-radius:10px;max-width:880px;width:94%;max-height:86vh;overflow:auto;border:1px solid rgba(255,255,255,0.03)}
-    .gallery{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
-    .gallery img{height:110px;width:160px;object-fit:cover;border-radius:8px}
-    .cols{display:grid;grid-template-columns:1fr 280px;gap:12px}
-    @media(max-width:880px){ .cols{grid-template-columns:1fr} .gallery img{width:100%;height:160px} }
+    .avatar {
+      width: 70px; height: 70px; border-radius: 14px; object-fit: cover; flex-shrink: 0;
+      background: var(--bg-body); display: grid; place-items: center; font-size: 1.5rem; color: var(--primary);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
 
-    /* empty */
-    #empty{display:none;padding:40px;text-align:center;color:var(--muted)}
+    .card-content { flex: 1; display: flex; flex-direction: column; }
+    .card h3 { font-size: 1.15rem; margin-bottom: 4px; color: var(--text-main); font-weight: 700; }
+    
+    .meta-tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
+    .tag { font-size: 0.75rem; padding: 4px 10px; border-radius: 20px; background: rgba(0,0,0,0.05); color: var(--text-muted); font-weight: 500; }
+    .tag.ndis { background: rgba(16, 185, 129, 0.1); color: var(--success); font-weight: 600; display: flex; align-items: center; gap: 4px; }
+    .tag.lang { background: rgba(79, 70, 229, 0.08); color: var(--primary); }
 
-    /* pager */
-    .pager{display:flex;gap:8px;align-items:center;justify-content:center;padding:12px 0}
-    .page-btn{padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.03);background:transparent;color:var(--muted);cursor:pointer}
-    .page-btn[disabled]{opacity:.5;cursor:default}
+    .contact-row { font-size: 0.85rem; color: var(--text-muted); margin-top: auto; padding-top: 12px; border-top: 1px solid rgba(0,0,0,0.05); display: flex; justify-content: space-between; align-items: center; }
 
-    /* toast */
-    #toast{position:fixed;right:18px;bottom:18px;background:#071021;color:var(--muted-2);padding:10px 14px;border-radius:10px;display:none;z-index:2000;border:1px solid rgba(255,255,255,0.03)}
+    .card-actions { margin-top: 15px; display: flex; gap: 10px; }
+    .btn-sm { flex: 1; padding: 8px; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: var(--text-main); font-weight: 600; cursor: pointer; transition: 0.2s; font-size: 0.85rem; }
+    .btn-sm:hover { border-color: var(--primary); color: var(--primary); }
+    .btn-sm.fill { background: var(--text-main); color: var(--bg-body); border: none; }
+    .btn-sm.fill:hover { opacity: 0.9; }
 
-    /* small */
-    .tiny{font-size:12px;color:var(--muted)}
+    /* ---------- MODALS ---------- */
+    .overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.5); backdrop-filter: blur(5px);
+      display: none; align-items: center; justify-content: center; z-index: 2000;
+    }
+    .modal {
+      background: var(--bg-glass); width: 90%; max-width: 600px; max-height: 90vh; overflow-y: auto;
+      padding: 30px; border-radius: 24px; border: var(--border); box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+      transform: scale(0.95); opacity: 0; transition: 0.3s;
+    }
+    .overlay[aria-hidden="false"] .modal { transform: scale(1); opacity: 1; }
+
+    .modal h3 { font-size: 1.5rem; margin-bottom: 20px; color: var(--text-main); }
+    .modal-gallery { display: flex; gap: 10px; overflow-x: auto; margin-bottom: 20px; padding-bottom: 10px; }
+    .modal-gallery img { height: 120px; border-radius: 12px; }
+
+    .form-row { margin-bottom: 15px; }
+    .form-row label { display: block; font-size: 0.85rem; margin-bottom: 6px; color: var(--text-muted); }
+
+    /* ---------- PAGINATION & TOAST ---------- */
+    .pager { display: flex; justify-content: center; gap: 10px; margin-top: 40px; }
+    .page-btn { background: var(--bg-card); border: var(--border); padding: 8px 16px; border-radius: 8px; cursor: pointer; color: var(--text-main); }
+    .page-btn:disabled { opacity: 0.5; cursor: default; }
+    
+    #toast {
+      position: fixed; bottom: 20px; right: 20px; background: var(--text-main); color: var(--bg-body);
+      padding: 12px 24px; border-radius: 12px; z-index: 3000; display: none; box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+    
+    /* Loading / Empty */
+    .status-msg { text-align: center; padding: 60px; color: var(--text-muted); width: 100%; grid-column: 1 / -1; }
+    
+    @media (max-width: 768px) {
+      .page-header { flex-direction: column; align-items: stretch; }
+      .card { flex-direction: column; }
+      .avatar { width: 60px; height: 60px; }
+    }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <div class="brand">
-        <div class="logo">SC</div>
-        <div>
-          <h1>Support Coordinator Listings</h1>
-          <div class="lead">Showing approved support coordinators. Contact directly or express interest.</div>
-        </div>
-      </div>
 
-      <div style="display:flex;gap:8px;align-items:center">
-        <a href="/postpage/supportpost.html" class="btn">+ Post Coordinator</a>
-      </div>
-    </header>
+<div class="container">
+  
+  <a href="index.html" class="nav-back"><i class="fa-solid fa-arrow-left"></i> Back to Dashboard</a>
 
-    <div class="toolbar">
-      <div class="filters" aria-label="Filters">
-        <label>Location
-          <select id="filterLocation"><option value="">All</option></select>
-        </label>
+  <header class="page-header">
+    <div class="page-title">
+      <h1><i class="fa-solid fa-hands-holding-circle" style="color:var(--accent); margin-right:8px;"></i> Support Coordinators</h1>
+      <p>Connect with approved professionals to manage your plan.</p>
+    </div>
+    <div class="header-actions">
+      <a href="/postpage/supportpost.html" class="btn-primary"><i class="fa-solid fa-plus"></i> Post Profile</a>
+      <a href="/adminpanel/sup.html" class="btn-primary" style="background:var(--bg-card); color:var(--text-main); border:1px solid var(--border); box-shadow:none;"><i class="fa-solid fa-lock"></i> Admin</a>
+    </div>
+  </header>
 
-        <label>NDIS
-          <select id="filterNdis"><option value="">Any</option><option value="yes">Registered</option><option value="no">Not Registered</option></select>
-        </label>
-
-        <label style="min-width:220px">
-          <input id="searchName" type="search" placeholder="Search name / specialities / languages" />
-        </label>
-
-        <label>Sort
-          <select id="sortBy">
-            <option value="new">Newest</option>
-            <option value="name">Name A→Z</option>
-            <option value="location">Location</option>
-          </select>
-        </label>
-
-        <label>Per page
-          <select id="pageSize"><option value="6">6</option><option value="10" selected>10</option><option value="20">20</option></select>
-        </label>
-      </div>
+  <div class="toolbar">
+    <div class="filter-group" style="flex:2;">
+      <label>Search</label>
+      <input id="searchName" type="search" placeholder="Name, Speciality or Language..." />
+    </div>
+    
+    <div class="filter-group">
+      <label>Location</label>
+      <select id="filterLocation"><option value="">All Locations</option></select>
     </div>
 
-    <div class="content">
-      <main>
-        <div id="listings" aria-live="polite" aria-busy="false"></div>
-        <div id="empty">No coordinators found for the chosen filters. You can <a href="/postpage/supportpost.html" style="color:var(--primary)">post a listing</a>.</div>
-        <div class="pager" id="pager" aria-hidden="true"></div>
-      </main>
+    <div class="filter-group">
+      <label>NDIS Status</label>
+      <select id="filterNdis">
+        <option value="">Any Status</option>
+        <option value="yes">Registered Only</option>
+        <option value="no">Non-Registered</option>
+      </select>
+    </div>
 
-      <aside class="panel" aria-label="Quick info">
-        <h2>About</h2>
-        <p class="tiny">Listings appear here after admin approval. Use the filters to narrow results. Click a listing to view details and express interest.</p>
-        <hr style="border:none;height:1px;background:rgba(255,255,255,0.03);margin:12px 0">
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <a class="btn ghost" href="/adminpanel/sup.html">Admin Panel</a>
-          <a class="btn ghost" href="/postpage/supportpost.html">Create Post</a>
-        </div>
-        <div style="margin-top:12px" class="tiny">Tip: You can open a public listing directly using <code>/support.html?id=&lt;postId&gt;</code></div>
-      </aside>
+    <div class="filter-group">
+      <label>Sort By</label>
+      <select id="sortBy">
+        <option value="new">Newest First</option>
+        <option value="name">Name (A-Z)</option>
+        <option value="location">Location</option>
+      </select>
     </div>
   </div>
 
-  <!-- Detail modal -->
-  <div id="detailOverlay" class="overlay" role="dialog" aria-modal="true" aria-hidden="true">
-    <div class="modal" role="document" aria-labelledby="detailTitle">
-      <button onclick="closeDetailModal()" class="page-btn" style="float:right;background:transparent;border:none;color:var(--muted)">✕</button>
-      <h3 id="detailTitle">Listing</h3>
-      <div class="cols" id="detailCols">
-        <div>
-          <div id="detailGallery" class="gallery"></div>
-          <div id="detailDesc" style="margin-top:8px;color:var(--muted)"></div>
-        </div>
-        <aside style="background:rgba(255,255,255,0.01);padding:12px;border-radius:8px">
-          <div id="detailInfo"></div>
-          <div style="margin-top:12px">
-            <button id="detailInterestedBtn" class="btn" style="width:100%">Express Interest</button>
-          </div>
-          <div style="margin-top:8px" id="detailExtra" class="tiny"></div>
-        </aside>
+  <div id="listings" class="grid" aria-live="polite">
+    <div class="status-msg"><i class="fa-solid fa-circle-notch fa-spin"></i> Loading coordinators...</div>
+  </div>
+
+  <div id="empty" class="status-msg" style="display:none;">
+    <i class="fa-solid fa-user-slash" style="font-size:3rem; margin-bottom:15px; opacity:0.3;"></i>
+    <h3>No Coordinators Found</h3>
+    <p>Try adjusting your filters or search terms.</p>
+  </div>
+
+  <div id="pager" class="pager" style="display:none;"></div>
+
+</div>
+
+<div id="detailOverlay" class="overlay" role="dialog" aria-modal="true" aria-hidden="true">
+  <div class="modal">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+      <h3 id="detailTitle" style="margin:0;">Profile</h3>
+      <button onclick="closeDetailModal()" class="btn-sm" style="width:auto; border:none;"><i class="fa-solid fa-xmark fa-lg"></i></button>
+    </div>
+    
+    <div id="detailGallery" class="modal-gallery"></div>
+    
+    <div style="background:rgba(0,0,0,0.03); padding:20px; border-radius:16px; margin-bottom:20px;">
+      <div id="detailInfo"></div>
+    </div>
+    
+    <div id="detailDesc" style="color:var(--text-muted); font-size:0.95rem; line-height:1.6; margin-bottom:20px;"></div>
+    
+    <button id="detailInterestedBtn" class="btn-primary" style="width:100%; justify-content:center;">Express Interest</button>
+    <div id="detailExtra" style="margin-top:10px; font-size:0.75rem; color:var(--text-muted); text-align:center;"></div>
+  </div>
+</div>
+
+<div id="interestOverlay" class="overlay" role="dialog" aria-modal="true" aria-hidden="true">
+  <div class="modal" style="max-width:480px;">
+    <h3 style="margin-bottom:10px;">Connect with Coordinator</h3>
+    <p style="color:var(--text-muted); margin-bottom:20px; font-size:0.9rem;">Fill out the form below and they will contact you directly.</p>
+    
+    <form id="interestForm">
+      <input type="hidden" id="interestPostId" />
+      
+      <div class="form-row">
+        <label>Your Name *</label>
+        <input type="text" id="interestName" required />
       </div>
-    </div>
+      
+      <div class="form-row">
+        <label>Email Address</label>
+        <input type="email" id="interestEmail" placeholder="you@example.com" />
+      </div>
+      
+      <div class="form-row">
+        <label>Phone Number</label>
+        <input type="tel" id="interestPhone" placeholder="04xx xxx xxx" />
+      </div>
+      
+      <div class="form-row">
+        <label>Message / Needs</label>
+        <textarea id="interestNote" rows="3" style="width:100%; padding:10px; border-radius:10px; border:1px solid rgba(0,0,0,0.1); font-family:var(--font);"></textarea>
+      </div>
+      
+      <div style="display:flex; gap:10px; margin-top:20px;">
+        <button type="submit" class="btn-primary" style="flex:1; justify-content:center;">Send Interest</button>
+        <button type="button" onclick="closeInterestModal()" class="btn-sm" style="flex:1;">Cancel</button>
+      </div>
+    </form>
   </div>
+</div>
 
-  <!-- Interest modal -->
-  <div id="interestOverlay" class="overlay" role="dialog" aria-modal="true" aria-hidden="true">
-    <div class="modal" role="document" style="max-width:520px">
-      <button onclick="closeInterestModal()" class="page-btn" style="float:right;background:transparent;border:none;color:var(--muted)">✕</button>
-      <h3>Express Interest</h3>
-      <form id="interestForm" autocomplete="on">
-        <input type="hidden" id="interestPostId" />
-        <label style="display:block;margin:8px 0;color:var(--muted)">
-          Name*
-          <input type="text" id="interestName" required style="width:100%;padding:8px;border-radius:8px;border:none;background:rgba(255,255,255,0.02);color:var(--muted-2)" />
-        </label>
-        <label style="display:block;margin:8px 0;color:var(--muted)">
-          Email
-          <input type="email" id="interestEmail" placeholder="you@example.com" style="width:100%;padding:8px;border-radius:8px;border:none;background:rgba(255,255,255,0.02);color:var(--muted-2)" />
-        </label>
-        <label style="display:block;margin:8px 0;color:var(--muted)">
-          Phone
-          <input type="tel" id="interestPhone" placeholder="+61 4xx xxx xxx" style="width:100%;padding:8px;border-radius:8px;border:none;background:rgba(255,255,255,0.02);color:var(--muted-2)" />
-        </label>
-        <label style="display:block;margin:8px 0;color:var(--muted)">
-          Note
-          <textarea id="interestNote" rows="3" style="width:100%;padding:8px;border-radius:8px;border:none;background:rgba(255,255,255,0.02);color:var(--muted-2)"></textarea>
-        </label>
-        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">
-          <button type="submit" class="btn">Send</button>
-          <button type="button" onclick="closeInterestModal()" class="page-btn">Cancel</button>
-        </div>
-      </form>
-    </div>
-  </div>
+<div id="toast"></div>
 
-  <div id="toast" role="status" aria-live="polite"></div>
+<script>
+  const API_BASE = "/support"; 
+  let allPosts = [];
+  let filteredPosts = [];
+  let page = 1;
+  let pageSize = 9; // Grid fit
 
-  <script>
-    const API_BASE = "/support"; // matches your backend
-    let allPosts = [];
-    let filteredPosts = [];
-    let page = 1;
-    let pageSize = Number(localStorage.getItem('support_pageSize') || 10);
+  const listingsEl = document.getElementById('listings');
+  const emptyEl = document.getElementById('empty');
+  const pagerEl = document.getElementById('pager');
+  const detailOverlay = document.getElementById('detailOverlay');
+  const interestOverlay = document.getElementById('interestOverlay');
 
-    const listingsEl = document.getElementById('listings');
-    const emptyEl = document.getElementById('empty');
-    const toastEl = document.getElementById('toast');
-    const detailOverlay = document.getElementById('detailOverlay');
-    const interestOverlay = document.getElementById('interestOverlay');
-
-    // read id from query string -> auto open detail if present
-    function queryParam(name){
+  // --- 1. Load Data ---
+  async function loadPosts(){
+    try {
+      const res = await fetch(`${API_BASE}/public`);
+      const json = await res.json();
+      
+      if (!json.success) throw new Error('API Error');
+      
+      allPosts = Array.isArray(json.data) ? json.data : [];
+      page = 1;
+      
+      updateLocationFilter();
+      renderPosts();
+      
+      // Auto-open if query param exists
       const params = new URLSearchParams(location.search);
-      return params.get(name);
+      if(params.get('id')) openDetailModal(params.get('id'));
+
+    } catch (err) {
+      console.error(err);
+      listingsEl.innerHTML = `<div class="status-msg" style="color:#ef4444">Failed to load data. Please refresh.</div>`;
+    }
+  }
+
+  // --- 2. Filter & Sort ---
+  function applyFilters(){
+    const loc = document.getElementById('filterLocation').value.toLowerCase();
+    const ndis = document.getElementById('filterNdis').value;
+    const term = document.getElementById('searchName').value.toLowerCase();
+    const sortBy = document.getElementById('sortBy').value;
+
+    filteredPosts = allPosts.filter(p => {
+      const matchLoc = !loc || (p.location && p.location.toLowerCase().includes(loc));
+      const matchNdis = !ndis || p.ndis === ndis;
+      const haystack = (p.name + ' ' + (p.specialities||[]).join(' ') + ' ' + (p.languages||[]).join(' ')).toLowerCase();
+      const matchSearch = !term || haystack.includes(term);
+      return matchLoc && matchNdis && matchSearch;
+    });
+
+    // Sort
+    if (sortBy === 'name') filteredPosts.sort((a,b) => (a.name||'').localeCompare(b.name||''));
+    else if (sortBy === 'location') filteredPosts.sort((a,b) => (a.location||'').localeCompare(b.location||''));
+    else filteredPosts.sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt)); // Newest
+  }
+
+  // --- 3. Render Grid ---
+  function renderPosts(){
+    applyFilters();
+    
+    // Pagination Slicing
+    const start = (page - 1) * pageSize;
+    const pageItems = filteredPosts.slice(start, start + pageSize);
+
+    // Empty State
+    if(pageItems.length === 0){
+      listingsEl.innerHTML = '';
+      listingsEl.style.display = 'none';
+      emptyEl.style.display = 'block';
+      pagerEl.style.display = 'none';
+      return;
     }
 
-    // toast
-    let toastTimer = null;
-    function showToast(msg, time=3500){
-      toastEl.textContent = msg;
-      toastEl.style.display = 'block';
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(()=> toastEl.style.display='none', time);
-    }
+    listingsEl.style.display = 'grid';
+    emptyEl.style.display = 'none';
+    listingsEl.innerHTML = '';
 
-    // load approved posts
-    async function loadPosts(){
-      listingsEl.setAttribute('aria-busy','true');
-      try {
-        const res = await fetch(`${API_BASE}/public`);
-        if (!res.ok) throw new Error('Load failed');
-        const json = await res.json();
-        if (!json.success) throw new Error('Server error');
-        allPosts = Array.isArray(json.data) ? json.data : [];
-        page = 1;
-        renderPosts();
-        updateLocationFilter();
-        // if id present, open detail
-        const id = queryParam('id');
-        if (id) setTimeout(()=> openDetailModal(id), 250);
-      } catch (err) {
-        console.error(err);
-        showToast('Failed to load listings');
-        listingsEl.innerHTML = '';
-        emptyEl.style.display = 'block';
-      } finally {
-        listingsEl.setAttribute('aria-busy','false');
-      }
-    }
+    // Create Cards
+    pageItems.forEach(p => {
+      const card = document.createElement('article');
+      card.className = 'card';
+      
+      const avatarSrc = p.avatar || null;
+      const avatarHtml = avatarSrc 
+        ? `<img src="${avatarSrc}" class="avatar" alt="${escapeHtml(p.name)}">`
+        : `<div class="avatar">${(p.name||'U').charAt(0).toUpperCase()}</div>`;
 
-    // apply filters and sort
-    function applyFilters(){
-      const loc = document.getElementById('filterLocation').value.trim().toLowerCase();
-      const ndis = document.getElementById('filterNdis').value;
-      const q = document.getElementById('searchName').value.trim().toLowerCase();
-      const sortBy = document.getElementById('sortBy').value;
+      const ndisBadge = p.ndis === 'yes' ? `<span class="tag ndis"><i class="fa-solid fa-check-circle"></i> Registered</span>` : '';
+      const specs = (p.specialities || []).slice(0, 2).map(s => `<span class="tag">${escapeHtml(s)}</span>`).join('');
+      
+      card.innerHTML = `
+        ${avatarHtml}
+        <div class="card-content">
+          <h3>${escapeHtml(p.name || 'Unknown')}</h3>
+          <div style="font-size:0.85rem; color:var(--text-muted); margin-bottom:6px;">
+            <i class="fa-solid fa-location-dot"></i> ${escapeHtml(p.location || 'Australia')}
+          </div>
+          
+          <div class="meta-tags">
+            ${ndisBadge}
+            ${specs}
+          </div>
 
-      filteredPosts = allPosts.filter(p => {
-        if (loc && (!p.location || !p.location.toLowerCase().includes(loc))) return false;
-        if (ndis && p.ndis !== ndis) return false;
-        if (q) {
-          const hay = (p.name || '') + ' ' + (p.specialities || []).join(' ') + ' ' + (p.languages || []).join(' ') + ' ' + (p.location || '');
-          if (!hay.toLowerCase().includes(q)) return false;
-        }
-        return true;
-      });
+          <div class="contact-row">
+             <span>${(p.languages && p.languages.length) ? '<i class="fa-solid fa-language"></i> ' + p.languages[0] : ''}</span>
+             <span>${p.availStart ? 'Available Now' : ''}</span>
+          </div>
 
-      if (sortBy === 'name') filteredPosts.sort((a,b)=> (a.name||'').localeCompare(b.name||''));
-      else if (sortBy === 'location') filteredPosts.sort((a,b)=> (a.location||'').localeCompare(b.location||''));
-      else filteredPosts.sort((a,b)=> new Date(b.createdAt||0) - new Date(a.createdAt||0));
+          <div class="card-actions">
+            <button class="btn-sm fill" onclick="openDetailModal('${p._id}')">View Profile</button>
+            <button class="btn-sm" onclick="openInterestModal('${p._id}')">Connect</button>
+          </div>
+        </div>
+      `;
+      listingsEl.appendChild(card);
+    });
 
-      return filteredPosts;
-    }
+    // GSAP Animate In
+    gsap.from(".card", { y: 20, opacity: 0, duration: 0.5, stagger: 0.05, ease: "power2.out" });
 
-    function renderPosts(){
-      const list = applyFilters();
-      pageSize = Number(document.getElementById('pageSize').value || pageSize);
-      localStorage.setItem('support_pageSize', pageSize);
+    renderPager();
+  }
 
-      const start = (page - 1) * pageSize;
-      const pageItems = list.slice(start, start + pageSize);
+  // --- 4. Render Pager ---
+  function renderPager(){
+    const totalPages = Math.ceil(filteredPosts.length / pageSize);
+    if(totalPages <= 1) { pagerEl.style.display = 'none'; return; }
+    
+    pagerEl.style.display = 'flex';
+    pagerEl.innerHTML = `
+      <button class="page-btn" ${page===1?'disabled':''} onclick="changePage(-1)">Prev</button>
+      <span style="align-self:center; font-size:0.9rem; color:var(--text-muted)">Page ${page} of ${totalPages}</span>
+      <button class="page-btn" ${page===totalPages?'disabled':''} onclick="changePage(1)">Next</button>
+    `;
+  }
 
-      if (pageItems.length === 0){
-        listingsEl.innerHTML = '';
-        emptyEl.style.display = 'block';
-        renderPager(list.length);
-        return;
-      }
+  function changePage(dir){
+    page += dir;
+    renderPosts();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
 
-      emptyEl.style.display = 'none';
-
-      listingsEl.innerHTML = pageItems.map(p => {
-        const avatarHtml = p.avatar ? `<img loading="lazy" src="${p.avatar}" alt="${escapeHtml(p.name||'avatar')}">` : `<div style="font-size:26px;color:#7a8899">${escapeHtml((p.name||'U').charAt(0).toUpperCase())}</div>`;
-        const special = (p.specialities || []).slice(0,3).join(', ') || 'N/A';
-        const langs = (p.languages || []).join(', ') || 'N/A';
-        const ndisLabel = p.ndis === 'yes' ? `<span class="ndis-yes">Registered</span>` : `<span class="pill">Not registered</span>`;
-        const contact = (p.email ? escapeHtml(p.email) : 'N/A') + (p.phone ? ' • ' + escapeHtml(p.phone) : '');
-        return `
-          <article class="card" role="article" aria-labelledby="title-${p._id}">
-            <div class="thumb" aria-hidden="true">${avatarHtml}</div>
-            <div class="info">
-              <h3 id="title-${p._id}">${escapeHtml(p.name || 'Unnamed')}</h3>
-              <div class="meta-row">
-                <div class="tiny"><strong>Specialities:</strong> ${escapeHtml(special)}</div>
-                <div class="tiny"><strong>Lang:</strong> ${escapeHtml(langs)}</div>
-                <div class="tiny"><strong>Location:</strong> ${escapeHtml(p.location || 'N/A')}</div>
-                <div class="tiny"><strong>NDIS:</strong> ${ndisLabel}</div>
-              </div>
-              <div style="margin-top:8px" class="muted"><strong>Contact:</strong> ${contact}</div>
-              <div class="card-footer">
-                <button class="page-btn" onclick="openDetailModal('${p._id}')">View</button>
-                <button class="btn" onclick="openInterestModal('${p._id}')">Interested</button>
-              </div>
-            </div>
-          </article>
-        `;
-      }).join('');
-
-      renderPager(filteredPosts.length);
-    }
-
-    function renderPager(total){
-      const pager = document.getElementById('pager');
-      const totalPages = Math.max(1, Math.ceil(total / pageSize));
-      pager.innerHTML = '';
-      if (total <= pageSize) { pager.setAttribute('aria-hidden','true'); return; }
-      pager.setAttribute('aria-hidden','false');
-
-      const prev = document.createElement('button'); prev.className='page-btn'; prev.textContent='‹ Prev'; prev.disabled = page<=1;
-      prev.onclick = () => { page = Math.max(1,page-1); renderPosts(); window.scrollTo({top:0,behavior:'smooth'}); };
-
-      const next = document.createElement('button'); next.className='page-btn'; next.textContent='Next ›'; next.disabled = page>=totalPages;
-      next.onclick = () => { page = Math.min(totalPages,page+1); renderPosts(); window.scrollTo({top:0,behavior:'smooth'}); };
-
-      const info = document.createElement('div'); info.className='tiny'; info.style.minWidth='120px'; info.style.textAlign='center';
-      info.textContent = `Page ${page} of ${totalPages} — ${total} result${total!==1?'s':''}`;
-
-      pager.appendChild(prev);
-      pager.appendChild(info);
-      pager.appendChild(next);
-    }
-
-    function updateLocationFilter(){
-      const select = document.getElementById('filterLocation');
-      const locations = [...new Set(allPosts.map(p => p.location).filter(Boolean))].sort();
-      select.innerHTML = '<option value="">All</option>' + locations.map(l => `<option value="${escapeHtml(l)}">${escapeHtml(l)}</option>`).join('');
-    }
-
-    // detail modal
-    let currentDetailId = null;
-    async function openDetailModal(id){
-      currentDetailId = id;
-      detailOverlay.style.display = 'flex';
-      detailOverlay.setAttribute('aria-hidden','false');
-
-      try {
+  // --- 5. Detail Modal ---
+  async function openDetailModal(id){
+    detailOverlay.style.display = 'flex';
+    detailOverlay.setAttribute('aria-hidden', 'false');
+    
+    try {
+      // Find local first for speed, then fetch full if needed
+      let post = allPosts.find(p => p._id === id);
+      if(!post) {
         const res = await fetch(`${API_BASE}/${id}`);
         const json = await res.json();
-        if (!res.ok || !json.success) throw new Error('Not found');
-        const p = json.data;
-        document.getElementById('detailTitle').textContent = p.name || 'Listing';
-        const gallery = document.getElementById('detailGallery');
-        gallery.innerHTML = '';
-        const imgs = [];
-        if (p.avatar) imgs.push(p.avatar);
-        if (Array.isArray(p.photos)) imgs.push(...p.photos);
-        if (imgs.length === 0) gallery.innerHTML = '<div style="padding:18px;color:var(--muted)">No photos</div>';
-        else gallery.innerHTML = imgs.map(u=>`<img loading="lazy" src="${u}" alt="photo">`).join('');
-
-        const desc = document.getElementById('detailDesc');
-        let txt = `<p><strong>Specialities:</strong> ${(p.specialities||[]).join(', ') || 'N/A'}</p>`;
-        txt += `<p><strong>Languages:</strong> ${(p.languages||[]).join(', ') || 'N/A'}</p>`;
-        if (p.availStart || p.availEnd){
-          const s = p.availStart ? new Date(p.availStart).toLocaleString() : 'Any';
-          const e = p.availEnd ? new Date(p.availEnd).toLocaleString() : 'Any';
-          txt += `<p><strong>Availability:</strong> ${escapeHtml(s)} — ${escapeHtml(e)}</p>`;
-        }
-        if (p.rejectionNote) txt += `<p style="color:var(--danger)"><strong>Admin note:</strong> ${escapeHtml(p.rejectionNote)}</p>`;
-        desc.innerHTML = txt;
-
-        const info = document.getElementById('detailInfo');
-        info.innerHTML = `
-          <div><strong>${escapeHtml(p.name||'Unnamed')}</strong></div>
-          <div class="tiny" style="margin-top:6px">${escapeHtml(p.location || 'N/A')}</div>
-          <div style="margin-top:8px"><strong>Contact</strong>
-            <div class="tiny">${p.email ? `<a href="mailto:${escapeHtml(p.email)}">${escapeHtml(p.email)}</a>` : 'N/A'}</div>
-            <div class="tiny">${p.phone ? `<a href="tel:${escapeHtml(p.phone)}">${escapeHtml(p.phone)}</a>` : ''}</div>
-          </div>
-          <div style="margin-top:8px">${p.ndis === 'yes' ? '<span class="ndis-yes">NDIS Registered</span>' : '<span class="pill">Not registered</span>'}</div>
-        `;
-        document.getElementById('detailInterestedBtn').onclick = () => openInterestModal(id);
-        document.getElementById('detailExtra').textContent = `Created: ${new Date(p.createdAt).toLocaleString()} • Updated: ${new Date(p.updatedAt).toLocaleString()}`;
-      } catch (err) {
-        console.error(err);
-        showToast('Failed to load listing');
-        closeDetailModal();
-      }
-    }
-
-    function closeDetailModal(){
-      currentDetailId = null;
-      detailOverlay.style.display = 'none';
-      detailOverlay.setAttribute('aria-hidden','true');
-    }
-
-    // interest modal
-    function openInterestModal(id){
-      document.getElementById('interestPostId').value = id;
-      document.getElementById('interestForm').reset();
-      interestOverlay.style.display = 'flex';
-      interestOverlay.setAttribute('aria-hidden','false');
-      document.getElementById('interestName').focus();
-    }
-    function closeInterestModal(){
-      interestOverlay.style.display = 'none';
-      interestOverlay.setAttribute('aria-hidden','true');
-    }
-
-    document.getElementById('interestForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const postId = document.getElementById('interestPostId').value;
-      const name = document.getElementById('interestName').value.trim();
-      const email = document.getElementById('interestEmail').value.trim();
-      const phone = document.getElementById('interestPhone').value.trim();
-      const note = document.getElementById('interestNote').value.trim();
-
-      if (!name || (!email && !phone)){
-        showToast('Provide your name and at least an email or phone');
-        return;
+        post = json.data;
       }
 
-      try {
-        const res = await fetch(`${API_BASE}/${postId}/interest`, {
-          method: 'POST',
-          headers: {'Content-Type':'application/json'},
-          body: JSON.stringify({ name, email, phone, note })
-        });
-        const json = await res.json();
-        if (!res.ok || !json.success) throw new Error(json.message || 'Failed');
-        showToast('Interest submitted — poster has been notified');
-        closeInterestModal();
-      } catch (err) {
-        console.error(err);
-        showToast('Failed to submit interest');
+      document.getElementById('detailTitle').textContent = post.name;
+      
+      // Gallery
+      const gallery = document.getElementById('detailGallery');
+      const images = [post.avatar, ...(post.photos||[])].filter(Boolean);
+      if(images.length){
+        gallery.innerHTML = images.map(src => `<img src="${src}" alt="img">`).join('');
+        gallery.style.display = 'flex';
+      } else {
+        gallery.style.display = 'none';
       }
-    });
 
-    // helpers
-    function escapeHtml(s){ if (!s && s !== 0) return ''; return String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;'); }
+      // Info
+      const info = document.getElementById('detailInfo');
+      info.innerHTML = `
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px; font-size:0.9rem;">
+          <div><strong>Location:</strong> <br>${escapeHtml(post.location)}</div>
+          <div><strong>NDIS Registered:</strong> <br>${post.ndis==='yes'?'Yes ✅':'No'}</div>
+          <div><strong>Specialities:</strong> <br>${(post.specialities||[]).join(', ')}</div>
+          <div><strong>Languages:</strong> <br>${(post.languages||[]).join(', ')}</div>
+          <div><strong>Email:</strong> <br>${escapeHtml(post.email||'Hidden')}</div>
+          <div><strong>Phone:</strong> <br>${escapeHtml(post.phone||'Hidden')}</div>
+        </div>
+      `;
 
-    // debounced search + listeners
-    let searchTimeout = null;
-    document.getElementById('searchName').addEventListener('input', () => {
-      clearTimeout(searchTimeout);
-      searchTimeout = setTimeout(()=> { page = 1; renderPosts(); }, 300);
-    });
-    document.getElementById('filterLocation').addEventListener('change', ()=> { page = 1; renderPosts(); });
-    document.getElementById('filterNdis').addEventListener('change', ()=> { page = 1; renderPosts(); });
-    document.getElementById('sortBy').addEventListener('change', ()=> { page = 1; renderPosts(); });
-    document.getElementById('pageSize').addEventListener('change', ()=> { page = 1; renderPosts(); });
+      document.getElementById('detailDesc').innerHTML = `<strong>About:</strong><br>${escapeHtml(post.description || 'No description provided.')}`;
+      document.getElementById('detailInterestedBtn').onclick = () => { closeDetailModal(); openInterestModal(id); };
+      document.getElementById('detailExtra').innerText = `Profile ID: ${id}`;
+      
+      // Animate Modal
+      gsap.from(".modal", { scale: 0.9, opacity: 0, duration: 0.3 });
 
-    // keyboard ESC to close modals
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape'){
-        if (interestOverlay.style.display === 'flex') closeInterestModal();
-        else if (detailOverlay.style.display === 'flex') closeDetailModal();
-      }
-    });
+    } catch(e) { console.error(e); }
+  }
 
-    // close on outside click
-    [detailOverlay, interestOverlay].forEach(ov => {
-      ov.addEventListener('click', (ev) => {
-        if (ev.target === ov){
-          ov.style.display = 'none';
-          ov.setAttribute('aria-hidden','true');
-        }
+  function closeDetailModal(){
+    detailOverlay.style.display = 'none';
+    detailOverlay.setAttribute('aria-hidden', 'true');
+  }
+
+  // --- 6. Interest Modal ---
+  function openInterestModal(id){
+    document.getElementById('interestPostId').value = id;
+    document.getElementById('interestForm').reset();
+    interestOverlay.style.display = 'flex';
+    interestOverlay.setAttribute('aria-hidden', 'false');
+    gsap.from(".modal", { scale: 0.9, opacity: 0, duration: 0.3 });
+  }
+
+  function closeInterestModal(){
+    interestOverlay.style.display = 'none';
+    interestOverlay.setAttribute('aria-hidden', 'true');
+  }
+
+  document.getElementById('interestForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = e.target.querySelector('button[type="submit"]');
+    btn.disabled = true; btn.innerText = "Sending...";
+
+    const body = {
+      name: document.getElementById('interestName').value,
+      email: document.getElementById('interestEmail').value,
+      phone: document.getElementById('interestPhone').value,
+      note: document.getElementById('interestNote').value
+    };
+    const id = document.getElementById('interestPostId').value;
+
+    try {
+      const res = await fetch(`${API_BASE}/${id}/interest`, {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify(body)
       });
-    });
+      const json = await res.json();
+      if(json.success){
+        showToast("Interest sent successfully!");
+        closeInterestModal();
+      } else {
+        showToast("Error: " + json.message);
+      }
+    } catch(err){ showToast("Failed to send."); }
+    
+    btn.disabled = false; btn.innerText = "Send Interest";
+  });
 
-    // initial
-    loadPosts();
+  // --- Utilities ---
+  function updateLocationFilter(){
+    const select = document.getElementById('filterLocation');
+    const locs = [...new Set(allPosts.map(p => p.location).filter(Boolean))].sort();
+    select.innerHTML = '<option value="">All Locations</option>' + locs.map(l => `<option value="${escapeHtml(l)}">${escapeHtml(l)}</option>`).join('');
+  }
 
-    // expose reload for quick dev
-    window._supportReload = loadPosts;
-  </script>
+  function showToast(msg){
+    const t = document.getElementById('toast');
+    t.innerText = msg; t.style.display = 'block';
+    setTimeout(() => t.style.display = 'none', 3000);
+  }
+
+  function escapeHtml(s) { return (s||'').toString().replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+
+  // Listeners
+  ['searchName','filterLocation','filterNdis','sortBy'].forEach(id => {
+    document.getElementById(id).addEventListener('input', () => { page=1; renderPosts(); });
+  });
+
+  // Init
+  loadPosts();
+
+</script>
 </body>
 </html>

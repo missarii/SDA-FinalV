@@ -2,80 +2,262 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Glass Auth | 2025</title>
+<title>Login / Sign Up | Unified Support</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
 <style>
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Arial,Helvetica,sans-serif;}
-body{
-  min-height:100vh;
-  display:flex;align-items:center;justify-content:center;
-  background:linear-gradient(135deg,#667eea,#764ba2);
-}
-.glass{
-  width:380px;background:rgba(255,255,255,.15);
-  backdrop-filter:blur(18px);border-radius:20px;padding:35px 30px;
-  border:1px solid rgba(255,255,255,.2);box-shadow:0 15px 35px rgba(0,0,0,.2);
-}
-h2{text-align:center;color:#fff;margin-bottom:25px;}
-input{
-  width:100%;padding:14px;margin:12px 0;border:none;border-radius:12px;
-  background:rgba(255,255,255,.25);color:#fff;font-size:16px;
-}
-input::placeholder{color:rgba(255,255,255,.7);}
-button{
-  width:100%;padding:14px;margin-top:10px;border:none;border-radius:12px;
-  background:#fff;color:#764ba2;font-weight:600;cursor:pointer;
-}
-.toggle{text-align:center;margin-top:20px;color:#fff;cursor:pointer;}
-.hidden{display:none;}
-.feedback{text-align:center;height:20px;color:#fffa75;margin-bottom:10px;}
+  /* ---------- THEME VARIABLES (Matching Support/Accommodation) ---------- */
+  :root {
+    --primary: #4f46e5;
+    --accent: #ec4899;
+    --gradient: linear-gradient(135deg, var(--primary), var(--accent));
+    
+    --bg-start: #4b6cb7;
+    --bg-end: #182848;
+    
+    --text-light: #ffffff;
+    --text-muted: rgba(255, 255, 255, 0.7);
+    --success: #6ad09d;
+    --warning: #fffa75;
+    
+    --radius-lg: 20px;
+    --radius-sm: 12px;
+    --font: 'Outfit', sans-serif;
+  }
+
+  /* ---------- BASE & LAYOUT ---------- */
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;font-family:var(--font);}
+  
+  body{
+    min-height:100vh;
+    display:flex;align-items:center;justify-content:center;
+    /* Blend the new theme colors into a background gradient */
+    background:linear-gradient(135deg, var(--bg-start), var(--bg-end));
+    overflow: hidden;
+  }
+
+  /* ---------- GLASS CARD ---------- */
+  .auth-card{
+    width:400px;
+    background:rgba(255, 255, 255, 0.08);
+    backdrop-filter:blur(20px);
+    border-radius:var(--radius-lg);
+    padding:40px 35px;
+    border:1px solid rgba(255, 255, 255, 0.2);
+    box-shadow:0 25px 50px rgba(0, 0, 0, 0.3);
+    color:var(--text-light);
+  }
+  
+  h2{text-align:center;color:var(--text-light);margin-bottom:30px;font-size:1.8rem;font-weight:600;}
+
+  /* ---------- INPUTS & FORM ---------- */
+  .input-group {
+    position: relative;
+    margin-bottom: 20px;
+  }
+  
+  input{
+    width:100%;padding:14px 45px 14px 15px;margin:0;border:none;border-radius:var(--radius-sm);
+    background:rgba(255, 255, 255, 0.15);
+    color:var(--text-light);font-size:16px;
+    transition: background 0.3s, box-shadow 0.3s;
+  }
+  
+  input:focus {
+    background:rgba(255, 255, 255, 0.25);
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.5);
+  }
+  
+  input::placeholder{color:var(--text-muted);}
+
+  .input-icon {
+    position: absolute;
+    top: 50%;
+    right: 15px;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 1.1rem;
+    transition: color 0.2s;
+  }
+  .input-icon.toggle-pass:hover {
+    color: var(--text-light);
+  }
+  
+  /* ---------- BUTTONS ---------- */
+  .btn-primary{
+    width:100%;padding:14px;margin-top:10px;border:none;border-radius:var(--radius-sm);
+    background:var(--gradient);
+    color:var(--text-light);font-weight:700;cursor:pointer;
+    font-size:1.05rem;
+    transition: transform 0.2s, box-shadow 0.3s;
+    box-shadow: 0 5px 20px rgba(79, 70, 229, 0.4);
+  }
+  
+  .btn-primary:hover{
+    transform: translateY(-1px);
+    box-shadow: 0 8px 25px rgba(79, 70, 229, 0.6);
+  }
+
+  .btn-otp {
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--text-light);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    transition: background 0.2s;
+  }
+  .btn-otp:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.2);
+  }
+  .btn-otp:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+    box-shadow: none;
+  }
+  
+  /* ---------- TOGGLE & FEEDBACK ---------- */
+  .toggle-text{
+    text-align:center;margin-top:25px;color:var(--text-muted);cursor:pointer;
+    font-size:0.95rem;
+  }
+  .toggle-text b {
+    color: var(--text-light);
+    font-weight: 600;
+  }
+  .toggle-text:hover b {
+    text-decoration: underline;
+  }
+  
+  .hidden{display:none;}
+  
+  .feedback{
+    text-align:center;height:20px;
+    color:var(--warning);margin-bottom:10px;
+    font-size:0.9rem;
+    font-weight: 500;
+  }
+  .feedback.success { color: var(--success); }
+
+  /* Decorative Background Circles (Optional GSAP Animation target) */
+  .circle {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(236, 72, 153, 0.5); /* Accent color */
+    filter: blur(80px);
+    opacity: 0.4;
+    z-index: -1;
+  }
 </style>
 </head>
 <body>
 
-<div class="glass">
-  <h2 id="formTitle">Login</h2>
+  <div class="circle" id="c1" style="width:200px; height:200px; top:10%; left:10%;"></div>
+  <div class="circle" id="c2" style="width:300px; height:300px; bottom:15%; right:15%; background:rgba(79, 70, 229, 0.5);"></div>
 
-  <!-- LOGIN -->
+<div class="auth-card" id="authCard">
+  <h2 id="formTitle">Login to Account</h2>
+
   <div id="loginBox">
-    <input id="lEmail" placeholder="Email" type="email" autocomplete="email">
-    <input id="lPass" placeholder="Password" type="password">
+    <div class="input-group">
+        <input id="lEmail" placeholder="Email" type="email" autocomplete="email">
+        <i class="input-icon fa-regular fa-envelope"></i>
+    </div>
+    
+    <div class="input-group">
+        <input id="lPass" placeholder="Password" type="password" class="password-input">
+        <i class="input-icon toggle-pass fa-regular fa-eye-slash" onclick="togglePassword('lPass', this)"></i>
+    </div>
+    
     <div id="lFeedback" class="feedback"></div>
-    <button onclick="login()">Login</button>
+    <button class="btn-primary" onclick="login()">Login</button>
   </div>
 
-  <!-- SIGNUP -->
   <div id="signupBox" class="hidden">
-    <input id="sEmail" placeholder="Email" type="email" autocomplete="email">
-    <button id="otpBtn" onclick="sendOTP()">Send OTP</button>
-    <input id="sOTP" placeholder="Enter OTP">
-    <input id="sPass" placeholder="Create password" type="password">
+    <div class="input-group">
+        <input id="sName" placeholder="Username" type="text" autocomplete="username">
+        <i class="input-icon fa-regular fa-user"></i>
+    </div>
+
+    <div class="input-group">
+        <input id="sEmail" placeholder="Email" type="email" autocomplete="email">
+        <i class="input-icon fa-regular fa-envelope"></i>
+    </div>
+
+    <button id="otpBtn" class="btn-primary btn-otp" onclick="sendOTP()"><i class="fa-solid fa-paper-plane"></i> Send OTP</button>
+
+    <div class="input-group" style="margin-top:20px;">
+        <input id="sOTP" placeholder="Enter OTP" class="otp-input">
+        <i class="input-icon fa-solid fa-key"></i>
+    </div>
+
+    <div class="input-group">
+        <input id="sPass" placeholder="Create password" type="password" class="password-input">
+        <i class="input-icon toggle-pass fa-regular fa-eye-slash" onclick="togglePassword('sPass', this)"></i>
+    </div>
+
     <div id="sFeedback" class="feedback"></div>
-    <button onclick="signup()">Create account</button>
+    <button class="btn-primary" onclick="signup()"><i class="fa-solid fa-user-plus"></i> Create account</button>
   </div>
 
-  <p class="toggle" onclick="toggleView()">Don't have an account? <b>Sign up</b></p>
+  <p class="toggle-text" onclick="toggleView()">Don't have an account? <b>Sign up</b></p>
 </div>
 
 <script>
+// --- GSAP Animation Initialization ---
+gsap.from("#authCard", { duration: 1, y: 50, opacity: 0, ease: "power3.out" });
+gsap.to("#c1", { duration: 20, x: 50, y: 50, repeat: -1, yoyo: true, ease: "sine.inOut" });
+gsap.to("#c2", { duration: 25, x: -50, y: -50, repeat: -1, yoyo: true, ease: "sine.inOut" });
+
+
+function togglePassword(inputId, iconElement) {
+    const input = document.getElementById(inputId);
+    const isPassword = input.type === "password";
+    
+    input.type = isPassword ? "text" : "password";
+    iconElement.classList.toggle("fa-eye", !isPassword);
+    iconElement.classList.toggle("fa-eye-slash", isPassword);
+    input.focus();
+}
+
 function toggleView(){
   const s=document.getElementById("signupBox");
   const l=document.getElementById("loginBox");
   const t=document.getElementById("formTitle");
-  const tog=document.querySelector(".toggle");
+  const tog=document.querySelector(".toggle-text");
+  const card = document.getElementById("authCard");
 
   if(l.classList.contains("hidden")){
-    s.classList.add("hidden"); l.classList.remove("hidden");
-    t.textContent="Login"; tog.innerHTML="Don't have an account? <b>Sign up</b>";
+    // Switch to Login
+    gsap.to(s, { opacity: 0, duration: 0.3, onComplete: () => {
+      s.classList.add("hidden"); 
+      l.classList.remove("hidden");
+      t.textContent="Login to Account"; 
+      tog.innerHTML="Don't have an account? <b>Sign up</b>";
+      gsap.fromTo(l, { opacity: 0 }, { opacity: 1, duration: 0.3 });
+    }});
   }else{
-    l.classList.add("hidden"); s.classList.remove("hidden");
-    t.textContent="Sign up"; tog.innerHTML="Already have an account? <b>Login</b>";
+    // Switch to Sign Up
+    gsap.to(l, { opacity: 0, duration: 0.3, onComplete: () => {
+      l.classList.add("hidden"); 
+      s.classList.remove("hidden");
+      t.textContent="Create Account"; 
+      tog.innerHTML="Already have an account? <b>Login</b>";
+      gsap.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.3 });
+    }});
   }
 }
 
 function feedback(id,msg,ok=false){
   const el=document.getElementById(id);
-  el.textContent=msg; el.style.color=ok?"#a0ffa0":"#fffa75";
+  el.textContent=msg; 
+  el.classList.toggle('success', ok);
+  el.classList.toggle('warning', !ok);
+  
   if(msg) setTimeout(()=>el.textContent="",4000);
 }
 
@@ -84,7 +266,7 @@ async function sendOTP(){
   const email=document.getElementById("sEmail").value.trim();
   if(!email){ feedback("sFeedback","Enter valid email"); return; }
 
-  btn.disabled=true; btn.textContent="Sending…";
+  btn.disabled=true; btn.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i> Sending…';
 
   try{
     const res=await fetch("/send-otp",{
@@ -93,41 +275,55 @@ async function sendOTP(){
     });
     const data=await res.json();
     feedback("sFeedback",data.message,data.success);
-    if(data.success) btn.textContent="OTP sent ✔";
+    if(data.success) {
+        btn.innerHTML='<i class="fa-solid fa-check"></i> OTP sent';
+        document.getElementById("sOTP").focus();
+    } else {
+        btn.disabled=false; 
+        btn.innerHTML='<i class="fa-solid fa-paper-plane"></i> Send OTP';
+    }
   }catch{
-    feedback("sFeedback","Network error");
-    btn.disabled=false; btn.textContent="Send OTP";
+    feedback("sFeedback","Network error, try again.");
+    btn.disabled=false; btn.innerHTML='<i class="fa-solid fa-paper-plane"></i> Send OTP';
   }
 }
 
 async function signup(){
+  const btn = document.querySelector("#signupBox .btn-primary");
   const payload={
+    name: document.getElementById("sName").value.trim(),
     email:document.getElementById("sEmail").value.trim(),
     otp:document.getElementById("sOTP").value.trim(),
     password:document.getElementById("sPass").value
   };
-  if(!payload.email||!payload.otp||!payload.password){
+  if(!payload.name || !payload.email||!payload.otp||!payload.password){
     feedback("sFeedback","All fields required"); return;
   }
+  
+  btn.disabled=true; btn.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i> Creating...';
 
-  const res=await fetch("/signup",{
-    method:"POST",headers:{"Content-Type":"application/json"},
-    body:JSON.stringify(payload)
-  });
-  const data=await res.json();
-  feedback("sFeedback",data.message,data.success);
-  if(data.success){
-    try{
-      const email = payload.email;
-      const localPart = (email.split("@")[0] || email).trim();
-      sessionStorage.setItem("userEmail", email);
-      sessionStorage.setItem("userName", localPart);
-    }catch(e){}
-    setTimeout(()=>toggleView(),800);
+  try {
+    const res=await fetch("/signup",{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify(payload)
+    });
+    const data=await res.json();
+    feedback("sFeedback",data.message,data.success);
+    
+    if(data.success){
+      sessionStorage.setItem("userEmail", payload.email);
+      sessionStorage.setItem("userName", payload.name);
+      setTimeout(()=>toggleView(), 1200);
+    }
+  } catch(e) {
+    feedback("sFeedback","Network error.");
   }
+  
+  btn.disabled=false; btn.innerHTML='<i class="fa-solid fa-user-plus"></i> Create account';
 }
 
 async function login(){
+  const btn = document.querySelector("#loginBox .btn-primary");
   const payload={
     email:document.getElementById("lEmail").value.trim(),
     password:document.getElementById("lPass").value
@@ -136,22 +332,26 @@ async function login(){
     feedback("lFeedback","Enter email & password"); return;
   }
 
-  const res=await fetch("/login",{
-    method:"POST",headers:{"Content-Type":"application/json"},
-    body:JSON.stringify(payload)
-  });
-  const data=await res.json();
-  feedback("lFeedback",data.message,data.success);
+  btn.disabled=true; btn.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i> Logging in...';
 
-  if(data.success){
-    try{
-      const email = payload.email;
-      const localPart = (email.split("@")[0] || email).trim();
-      sessionStorage.setItem("userEmail", email);
-      sessionStorage.setItem("userName", localPart);
-    }catch(e){}
-    setTimeout(()=>window.location.href="main.html",600);
+  try {
+    const res=await fetch("/login",{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify(payload)
+    });
+    const data=await res.json();
+    feedback("lFeedback",data.message,data.success);
+
+    if(data.success){
+      sessionStorage.setItem("userEmail", payload.email);
+      sessionStorage.setItem("userName", data.name);
+      setTimeout(()=>window.location.href="main.html", 800);
+    }
+  } catch(e) {
+    feedback("lFeedback","Network error.");
   }
+
+  btn.disabled=false; btn.innerHTML='Login';
 }
 </script>
 
