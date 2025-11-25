@@ -1,602 +1,799 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8" />
-<title>Gardening Service Directory • Unified Support</title>
+<title>Post Gardening Services • Unified Support</title>
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
-
 <style>
-    /* ---------- UNIFIED THEME VARIABLES (Light Mode Only) ---------- */
-    :root {
-      /* Base Colors */
-      --primary: #4f46e5; /* Indigo */
-      --accent: #ec4899; /* Pink */
-      --gradient: linear-gradient(135deg, var(--primary), var(--accent));
-      
-      /* Backgrounds & Surfaces */
-      --bg-body: #f8fafc; /* Light Gray/Off-White */
-      --bg-card: rgba(255, 255, 255, 0.95); /* Near-White (Glass effect on top) */
-      --bg-glass: rgba(255, 255, 255, 0.9);
-      
-      /* Text & Borders */
-      --text-main: #0f172a; /* Dark Slate */
-      --text-muted: #64748b; /* Medium Gray */
-      --border: 1px solid rgba(0, 0, 0, 0.1);
-      
-      --radius: 20px;
-      --shadow: 0 10px 40px -10px rgba(0,0,0,0.08);
-      --font: 'Outfit', sans-serif;
-
-      /* Status Colors */
-      --ok: #10b981; /* Green */
-      --danger: #ef4444; /* Red */
-      --warning: #f59e0b; /* Amber */
-      --info: #3b82f6; /* Blue */
-
-      /* Component-specific */
-      --badge-bg: rgba(79, 70, 229, 0.05); /* Light Primary Tint */
+/* ---------- UNIFIED THEME VARIABLES (Light Mode Only) ---------- */
+:root {
+/* Base Colors */
+--primary: #4f46e5; /* Indigo */
+--accent: #ec4899; /* Pink */
+--gradient: linear-gradient(135deg, var(--primary), var(--accent));
+/* Backgrounds & Surfaces */
+--bg-body: #f8fafc; /* Light Gray/Off-White */
+--bg-card: rgba(255, 255, 255, 0.95); /* Near-White (Glass effect on top) */
+--bg-glass: rgba(255, 255, 255, 0.9);
+/* Text & Borders */
+--text-main: #0f172a; /* Dark Slate */
+--text-muted: #64748b; /* Medium Gray */
+--border: 1px solid rgba(0, 0, 0, 0.1);
+--radius: 20px;
+--shadow: 0 10px 40px -10px rgba(0,0,0,0.08);
+--font: 'Outfit', sans-serif;
+/* Status Colors */
+--ok: #10b981; /* Green */
+--danger: #ef4444; /* Red */
+--warning: #f59e0b; /* Amber */
+--info: #3b82f6; /* Blue */
+/* Component-specific */
+--badge-bg: rgba(79, 70, 229, 0.05); /* Light Primary Tint */
     }
-
-    /* ---------- RESET & BASE ---------- */
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { 
-      font-family: var(--font); 
-      background: var(--bg-body); 
-      color: var(--text-main); 
-      line-height: 1.6; 
-      min-height: 100vh;
-      padding: 30px 5vw; 
-      background-image: none; 
-      -webkit-font-smoothing:antialiased;
+/* ---------- RESET & BASE ---------- */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+font-family: var(--font);
+background: var(--bg-body);
+color: var(--text-main);
+line-height: 1.6;
+min-height: 100vh;
+padding: 30px 5vw;
+/* Remove the dark gradient background */
+background-image: none;
+-webkit-font-smoothing:antialiased;
     }
-
-    /* ---------- HEADER & BRANDING ---------- */
-    header{
-      display:flex;
-      gap:20px;
-      align-items:center;
-      justify-content:space-between;
-      margin-bottom:30px;
-      padding-bottom:20px;
-      border-bottom: var(--border);
-      flex-wrap:wrap;
+/* ---------- HEADER & BRANDING ---------- */
+header{
+display:flex;
+gap:20px;
+align-items:center;
+justify-content:space-between;
+margin-bottom:30px;
+padding-bottom:20px;
+border-bottom: var(--border);
+flex-wrap:wrap;
     }
-    .brand{
-      display:flex; gap:12px; align-items:center;
+.brand{
+display:flex; gap:12px; align-items:center;
     }
-    .logo{
-      width:46px; height:46px; border-radius:10px;
-      background:var(--gradient);
-      display:grid; place-items:center; color:white; font-weight:700;
-      box-shadow: 0 4px 18px rgba(236, 72, 153, 0.3);
-      font-size: 1.2rem;
+.logo{
+width:46px; height:46px; border-radius:10px;
+background:var(--gradient);
+display:grid; place-items:center; color:white; font-weight:700;
+box-shadow: 0 4px 18px rgba(236, 72, 153, 0.3);
+font-size: 1.2rem;
     }
-    .user-info{
-      background:var(--bg-card);
-      backdrop-filter: blur(8px);
-      padding:8px 14px;
-      border-radius:12px;
-      font-size:.9rem;
-      color:var(--text-muted);
-      border: var(--border);
+.user-info{
+background:var(--bg-card);
+backdrop-filter: blur(8px);
+padding:8px 14px;
+border-radius:12px;
+font-size:.9rem;
+color:var(--text-muted);
+border: var(--border);
     }
-    .page-title h1 { font-size: 1.8rem; background: var(--gradient); -webkit-background-clip: text; color: transparent; font-weight: 700; }
-    .page-title p { color: var(--text-muted); font-size: 0.95rem; }
-
-
-    /* ---------- LAYOUT & CARD ---------- */
-    .wrap{max-width:1200px;margin:0 auto;} /* Adjusted to the container size of the original theme */
-    .card{
-      background:var(--bg-card);
-      backdrop-filter: blur(12px);
-      padding:24px;
-      border-radius:var(--radius);
-      border:var(--border);
-      box-shadow: var(--shadow);
-      margin:15px 0;
-      display:grid;
-      grid-template-columns: 2fr 1fr; /* Profile (details) and Actions/Gallery */
-      gap:30px;
-      align-items:start;
-      transition: transform 0.2s, box-shadow 0.2s;
+.page-title h1 { font-size: 1.8rem; background: var(--gradient); -webkit-background-clip: text; color: transparent; font-weight: 700; }
+.page-title p { color: var(--text-muted); font-size: 0.95rem; }
+/* ---------- LAYOUT & CARD ---------- */
+.container { max-width: 1200px; margin: 0 auto; }
+.wrap{
+display:grid;
+grid-template-columns:1fr 480px;
+gap:25px;
     }
-    .card:hover{transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.1);}
-
-    h1{font-size: 1.75rem; font-weight: 700; margin:0 0 8px 0; color: var(--text-main);}
-    h2{font-size: 1.5rem; font-weight: 600; margin:0; color: var(--text-main);}
-    h3{font-size: 1.25rem; font-weight: 700; margin:0 0 8px 0; color: var(--primary);} /* Service Provider Name */
-    .muted{color:var(--text-muted);font-size:.95rem}
-    
-    /* ---------- FORM & FILTER ELEMENTS ---------- */
-    .filters {display:flex;gap:15px;flex-wrap:wrap;margin-top:15px; margin-bottom: 25px; padding: 15px; background:var(--bg-glass); border-radius:12px; border:var(--border)}
-    
-    input[type="text"], input[type="email"], input[type="tel"], input[type="date"], select, textarea {
-        width:100%; 
-        padding:12px;
-        border-radius:12px; /* Adjusted to 12px for consistency */
-        border:1px solid rgba(0,0,0,.1); /* Light border */
-        background:white; 
-        color:var(--text-main);
-        transition: border-color 0.3s;
-        /* Specific filter styles */
-        min-width: 150px;
-        flex: 1; 
+.card{
+background:var(--bg-card);
+backdrop-filter: blur(12px);
+padding:24px;
+border-radius:var(--radius);
+border:var(--border);
+box-shadow: var(--shadow);
     }
-    .filters input, .filters select {
-        padding: 10px 12px;
-        font-size: 0.95rem;
+h1{font-size: 1.75rem; font-weight: 700; margin:0 0 8px 0; color: var(--text-main);}
+h2{font-size: 1.25rem; font-weight: 600; margin:0; color:var(--text-main);}
+.muted{color:var(--text-muted);font-size:.95rem}
+/* ---------- FORM ELEMENTS ---------- */
+label{display:block;margin-top:15px;color:var(--text-main);font-size:.95rem;font-weight:500}
+input[type="text"], input[type="email"], input[type="tel"], input[type="date"], select, textarea{
+width:100%;
+padding:12px;
+border-radius:12px;
+border:1px solid rgba(0,0,0,.1); /* Light border */
+background:white;
+color:var(--text-main);
+margin-top:8px;
+transition: border-color 0.3s;
     }
-
-    input:focus, textarea:focus, select:focus { border-color: var(--primary); outline: none; background: #fff; }
-
-    .filters button{
-      /* Using btn-ghost style for consistency */
-      background: transparent; 
-      border: 1px solid var(--text-muted); 
-      color: var(--text-muted);
-      padding: 10px 14px;
-      border-radius: 12px; /* Adjusted for theme consistency */
-      font-weight: 500;
-      cursor: pointer;
-      transition: all 0.2s;
-      font-size: 0.95rem;
+input:focus, textarea:focus, select:focus { border-color: var(--primary); outline: none; background: #fff; }
+textarea{min-height:120px; resize:vertical}
+.row{display:flex;gap:15px; margin-top: 15px;}
+.row > *{flex:1}
+/* Checkbox Tags */
+.checkbox-tags{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+.checkbox-tags .tag{
+display: inline-flex;
+align-items: center;
+cursor: pointer;
+font-size: 0.9rem;
+padding: 8px 14px;
+border-radius: 50px;
+background: #fff;
+color: var(--text-muted);
+border: 1px solid var(--text-muted);
+transition: background 0.2s, border-color 0.2s, color 0.2s;
     }
-    .filters button:hover { border-color: var(--primary); color: var(--primary); background: rgba(79, 70, 229, 0.05); }
-
-    /* Post Job (Provider Registration) Form */
-    .form-grid{display:grid;grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));gap:15px; margin-top:15px;}
-    .form-block{background:var(--bg-card);padding:24px;border-radius:var(--radius);margin-top:30px; border:var(--border); box-shadow:var(--shadow)}
-    
-    textarea{min-height:100px; resize:vertical}
-    
-    /* Input Label Style for Form Block */
-    .form-block label{display:block;margin-top:15px;color:var(--text-main);font-size:.95rem;font-weight:500}
-
-
-    /* ---------- BUTTONS (Unified Theme) ---------- */
-    .btn-base {
-      border: none; padding: 12px 24px; border-radius: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: 0.3s; font-size: 0.95rem; text-decoration: none; 
+.checkbox-tags input[type="checkbox"]{
+opacity: 0;
+position: absolute;
     }
-    .btn-primary {
-      background: var(--gradient); color: white; box-shadow: 0 4px 15px rgba(236, 72, 153, 0.3);
+.checkbox-tags input[type="checkbox"]:checked + span {
+background: var(--primary);
+color: white;
+border-color: var(--primary);
+padding: 8px 14px;
     }
-    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(236, 72, 153, 0.4); }
-    .btn-ghost {
-      background: transparent; border: 1px solid var(--text-muted); color: var(--text-muted);
+/* ---------- BUTTONS (Unified Theme) ---------- */
+.btn-base {
+border: none;
+padding: 12px 24px;
+border-radius: 12px;
+font-weight: 600;
+cursor: pointer;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+gap: 8px;
+transition: 0.3s;
+font-size: 0.95rem;
+text-decoration: none; /* Ensure compatibility if used as anchor */
     }
-    .btn-ghost:hover { border-color: var(--primary); color: var(--primary); background: rgba(79, 70, 229, 0.05); }
-
-    /* Action Buttons (Request Quote, Contact) - Renamed for consistency */
-    .actions{display:flex;flex-direction:column;gap:10px;align-items:stretch; padding-top: 10px;}
-    .actions a, .actions button {
-        /* Base button style for actions */
-        border: none; padding: 10px 18px; border-radius: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: 0.3s; font-size: 0.9rem; text-decoration: none; 
+.btn-primary {
+background: var(--gradient);
+color: white;
+box-shadow: 0 4px 15px rgba(236, 72, 153, 0.3);
     }
-    /* Mapped to btn-primary style */
-    .request-quote {
-        background: var(--gradient); 
-        color: white; 
-        box-shadow: 0 4px 10px rgba(236, 72, 153, 0.3);
+.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(236, 72, 153, 0.4); }
+.btn-ghost {
+background: transparent;
+border: 1px solid var(--text-muted);
+color: var(--text-muted);
     }
-    .request-quote:hover{ transform: translateY(-1px); box-shadow: 0 6px 15px rgba(236, 72, 153, 0.4); }
-
-    /* Mapped to contact-details */
-    .contact-details {background: var(--badge-bg); color: var(--primary); border: 1px solid rgba(79, 70, 229, 0.2);}
-    .contact-details:hover{background: var(--primary); color:white; border-color: var(--primary);}
-    
-    /* Mapped to btn-warn style */
-    .remove {background: var(--danger); color: white; border:none;} 
-    .remove:hover {opacity: 0.9; transform: translateY(-1px);}
-    
-    .small{font-size:.9rem;color:var(--text-muted)}
-    
-    /* ---------- LISTING DETAILS (Provider Profile) ---------- */
-    .service-info{font-size:.9rem;color:var(--text-main); margin-bottom: 15px;}
-    .service-info strong{font-weight:600; color: var(--primary);}
-
-    .tags{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 15px 0}
-    /* Mapped to the standard badge style */
-    .tag{
-      background:var(--badge-bg);
-      color:var(--primary);
-      padding:6px 12px;
-      border-radius:50px;
-      font-size:.8rem;
-      font-weight: 500;
-      white-space: nowrap; 
+.btn-ghost:hover { border-color: var(--primary); color: var(--primary); background: rgba(79, 70, 229, 0.05); }
+.btn-ok {background: var(--ok); color: white;}
+.btn-warn {background: var(--danger); color: white;}
+.btn:disabled{opacity:0.6;cursor:not-allowed}
+.small{font-size:.9rem;color:var(--text-muted)}
+/* ---------- POST LISTING & STATUS ---------- */
+.posts{max-height: calc(100vh - 350px); overflow-y: auto; padding: 6px; margin-top: 15px;}
+.post{
+padding:15px;
+border-radius:12px;
+background:white; /* Pure white background for list items */
+margin-bottom:15px;
+border:var(--border);
+position:relative;
+transition: transform 0.2s;
+box-shadow: 0 2px 10px rgba(0,0,0,0.05);
     }
-    .review-score{
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-        background: var(--ok); /* Default green for good reviews */
-        color: white;
-        padding: 4px 10px;
-        border-radius: 8px;
-        font-weight: 600;
-        font-size: 0.85rem;
+.post:hover{transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.1);}
+.thumbs{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.thumbs .thumb-wrap{position:relative;display:inline-block}
+.thumbs img{height:60px;width:60px;border-radius:8px;object-fit:cover;border: 1px solid rgba(0, 0, 0, 0.1);}
+.thumbs .remove-photo{
+position:absolute;top:-6px;right:-6px;background:var(--danger);color:#fff;
+border:none;border-radius:50%;width:20px;height:20px;cursor:pointer;
+font-size:12px;display:grid;place-items:center;
     }
-
-    /* Gallery on the right side */
-    .gallery-section{
-        background: #fdfdfd;
-        padding: 15px;
-        border-radius: 15px;
-        border: var(--border);
-        margin-top: 15px;
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.badge{
+background:var(--badge-bg);
+color:var(--primary);
+padding:6px 12px;
+border-radius:50px;
+font-size:.8rem;
+font-weight: 500;
     }
-    .gallery-row{display:grid; grid-template-columns: repeat(3, 1fr); gap:10px; margin-top:10px;}
-    .thumb{width:100%; height:90px; border-radius:10px; object-fit:cover; border:1px solid rgba(0, 0, 0, 0.1);}
-
-    footer{margin-top:30px;color:var(--text-muted);font-size:.85rem;text-align:center}
-
-
-    @media (max-width:850px){
-      .card{grid-template-columns:1fr; gap:20px;}
-      .gallery-section{margin-top: 0;}
-      .gallery-row{grid-template-columns: repeat(4, 1fr);}
+.tag{ /* Accessibility Features Tag */
+background:rgba(236, 72, 153, 0.1); /* Accent tint */
+color:var(--accent);
+padding:6px 12px;
+border-radius:50px;
+font-size:.8rem;
+font-weight: 500;
     }
-    @media (max-width:550px){
-      .filters{gap:10px;}
-      .filters input, .filters select {min-width: 100%; flex: auto;}
-      .gallery-row{grid-template-columns: repeat(3, 1fr);}
+.actions{display:flex;gap:10px;margin-top:15px;flex-wrap:wrap}
+.note{background:rgba(239, 68, 68, 0.05);padding:10px;border-radius:8px;margin-top:10px;color:var(--danger);border: 1px solid rgba(239, 68, 68, 0.2);}
+.status-badge{
+position:absolute;top:15px;right:15px;padding:6px 12px;border-radius:6px;
+font-size:.85rem;font-weight:600;
     }
-
+.status-pending{background:var(--warning);color:var(--text-main);}
+.status-approved{background:var(--ok);color:white;}
+.status-rejected{background:var(--danger);color:white;}
+/* ---------- ALERTS & LOADING (Unified Theme) ---------- */
+.alert{padding:12px;border-radius:8px;margin-bottom:12px; font-size: 0.9rem;}
+.alert-success{background:rgba(16, 185, 129, 0.1);color:var(--ok);border:1px solid var(--ok)}
+.alert-error{background:rgba(239, 68, 68, 0.1);color:var(--danger);border:1px solid var(--danger)}
+.alert-info{background:rgba(59, 130, 246, 0.1);color:var(--primary);border:1px solid var(--primary)}
+footer{margin-top:30px;color:var(--text-muted);font-size:.85rem;text-align:center}
+@media (max-width:1000px){
+.wrap{grid-template-columns:1fr}
+header{flex-direction:column;align-items:flex-start;gap:12px}
+    }
+.loading{text-align:center;padding:20px;color:var(--text-muted)}
+.spinner{
+border:4px solid rgba(0,0,0,.1);
+border-top:4px solid var(--primary);
+border-radius:50%;width:40px;height:40px;
+animation:spin 1s linear infinite;margin:0 auto;
+    }
+@keyframes spin{to{transform:rotate(360deg)}}
+/* Filter Buttons */
+.filter-btn{
+background:transparent;
+border:1px solid var(--text-muted);
+color:var(--text-muted);
+padding:8px 14px;
+border-radius:50px;
+cursor:pointer;
+font-size:.9rem;
+font-weight: 500;
+transition: all 0.2s;
+    }
+.filter-btn:hover{
+border-color: var(--primary);
+color: var(--primary);
+    }
+.filter-btn.active{
+background:var(--gradient);
+color:white;
+border:none;
+font-weight:600;
+box-shadow: 0 2px 8px rgba(236, 72, 153, 0.3);
+    }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div class="brand">
-        <div class="logo"><i class="fa-solid fa-seedling"></i></div>
-        <div class="page-title">
-            <h1>🌱 Gardening Service Directory</h1>
-            <p>Find, compare, and connect with trusted local gardening service providers.</p>
-        </div>
-    </div>
-    <div class="user-info">
-      <i class="fa-solid fa-list-ul" style="margin-right: 5px;"></i> Search Providers • <i class="fa-solid fa-plus" style="margin-right: 5px;"></i> Post a Service Ad
-    </div>
-  </header>
-
-  <div class="filters card" role="region" aria-label="Filters" style="padding:15px; margin:0 0 25px 0;">
-    <select id="filterType" title="Filter by service type">
-      <option value="">All Services (Type)</option>
-      <optgroup label="Core Services">
-        <option>General gardening</option>
-        <option>Landscaping</option>
-        <option>Maintenance Plans</option>
-      </optgroup>
-    </select>
-    
-    <select id="filterLoc" title="Filter by service area">
-      <option value="">All Areas (Location)</option>
-      <option>Hobart</option>
-      <option>Launceston</option>
-      <option>Kingston</option>
-    </select>
-
-    <input id="filterText" placeholder="Search provider name or service" title="Search text" type="text"/>
-
-    <button onclick="clearFilters()" class="btn-base btn-ghost" style="flex:unset;">
-        <i class="fa-solid fa-rotate-left"></i> Clear Filters
-    </button>
-  </div>
-
-  <div id="listings">
-    <div class="card" data-type="Landscaping" data-location="Hobart" data-name="GreenThumb Designs">
-      <div>
-        <h3>
-            GreenThumb Designs 
-            <span class="review-score">
-                <i class="fa-solid fa-star"></i> 4.8 (87)
-            </span>
-        </h3>
-        
-        <div class="service-info">
-            <p><strong><i class="fa-solid fa-location-dot" style="margin-right: 5px;"></i>Service Area:</strong> Hobart, Kingston, and surrounds</p>
-            <p><strong><i class="fa-solid fa-scissors" style="margin-right: 5px;"></i>Specialty:</strong> Landscape Design & Garden Makeovers</p>
-            <p>Established local landscaping firm specializing in drought-tolerant and native garden designs. We offer consultations, full installation, and seasonal maintenance.</p>
-        </div>
-
-        <div class="tags">
-          <span class="tag">Landscape Design</span>
-          <span class="tag">Garden Makeovers</span>
-          <span class="tag">Plant Selection</span>
-          <span class="tag">Consultation</span>
-        </div>
-
-        <div class="small">
-          <p>
-            <strong style="color:var(--text-main);">Contact:</strong> 
-            <a href="mailto:design@greenthumb.com" style="color:var(--primary); text-decoration:none;"><i class="fa-solid fa-envelope"></i> design@greenthumb.com</a> 
-            • <a href="tel:+61234567890" style="color:var(--primary); text-decoration:none;"><i class="fa-solid fa-phone"></i> (03) 9876 5432</a>
-          </p>
-        </div>
-
-      </div>
-
-      <div class="right-content">
-        <div class="actions" aria-hidden="false">
-            <a class="btn-base request-quote" href="#" title="Request a detailed quote">
-                <i class="fa-solid fa-envelope"></i> Request Quote
-            </a>
-            <button class="btn-base contact-details" onclick="alert('Phone: (03) 9876 5432\nEmail: design@greenthumb.com')">
-                <i class="fa-solid fa-phone-volume"></i> Show Contact Info
-            </button>
-            <button class="btn-base remove" onclick="removeAd(this)" title="Remove this ad (Admin)">
-                <i class="fa-solid fa-trash-can"></i> Remove Ad
-            </button>
-        </div>
-
-        <div class="gallery-section">
-            <p class="small" style="color:var(--text-main); font-weight:600;">Recent Projects (Before & After):</p>
-            <div class="gallery-row">
-              <img class="thumb" src="https://images.unsplash.com/photo-1501004318641-b39e6451bec6?q=80&w=400&auto=format&fit=crop" alt="Project 1 Before">
-              <img class="thumb" src="https://images.unsplash.com/photo-1501004282641-1b0a7d6b78b1?q=80&w=400&auto=format&fit=crop" alt="Project 1 After">
-              <img class="thumb" src="https://images.unsplash.com/photo-1601003738596-f04641695276?q=80&w=400&auto=format&fit=crop" alt="Project 2 Before">
-              <img class="thumb" src="https://images.unsplash.com/photo-1549488344-93c66f228203?q=80&w=400&auto=format&fit=crop" alt="Project 2 After">
-            </div>
-        </div>
-      </div>
-    </div>
-    
-    <div class="card" data-type="Maintenance Plans" data-location="Launceston" data-name="LawnStar Maintenance">
-      <div>
-        <h3>
-            LawnStar Maintenance 
-            <span class="review-score" style="background:var(--info)">
-                <i class="fa-solid fa-star"></i> 4.5 (124)
-            </span>
-        </h3>
-        
-        <div class="service-info">
-            <p><strong><i class="fa-solid fa-location-dot" style="margin-right: 5px;"></i>Service Area:</strong> Launceston, St Leonards, and surrounding suburbs</p>
-            <p><strong><i class="fa-solid fa-scissors" style="margin-right: 5px;"></i>Specialty:</strong> Scheduled Weekly/Monthly Service Packages</p>
-            <p>Affordable, reliable, and insured gardening service focused on keeping residential and commercial properties immaculate. Never worry about yard work again!</p>
-        </div>
-
-        <div class="tags">
-          <span class="tag">Weekly Service</span>
-          <span class="tag">Lawn Mowing</span>
-          <span class="tag">Weeding</span>
-          <span class="tag">Hedge Trimming</span>
-        </div>
-
-        <div class="small">
-          <p>
-            <strong style="color:var(--text-main);">Contact:</strong> 
-            <a href="mailto:info@lawnstar.net" style="color:var(--primary); text-decoration:none;"><i class="fa-solid fa-envelope"></i> info@lawnstar.net</a> 
-            • <a href="tel:+61498765432" style="color:var(--primary); text-decoration:none;"><i class="fa-solid fa-phone"></i> 0498 765 432</a>
-          </p>
-        </div>
-
-      </div>
-
-      <div class="right-content">
-        <div class="actions" aria-hidden="false">
-            <a class="btn-base request-quote" href="#" title="Request a detailed quote">
-                <i class="fa-solid fa-envelope"></i> Request Quote
-            </a>
-            <button class="btn-base contact-details" onclick="alert('Phone: 0498 765 432\nEmail: info@lawnstar.net')">
-                <i class="fa-solid fa-phone-volume"></i> Show Contact Info
-            </button>
-            <button class="btn-base remove" onclick="removeAd(this)" title="Remove this ad (Admin)">
-                <i class="fa-solid fa-trash-can"></i> Remove Ad
-            </button>
-        </div>
-
-        <div class="gallery-section">
-            <p class="small" style="color:var(--text-main); font-weight:600;">Maintenance Showcase:</p>
-            <div class="gallery-row">
-              <img class="thumb" src="https://images.unsplash.com/photo-1533934333682-14930335e38d?q=80&w=400&auto=format&fit=crop" alt="Lawn before">
-              <img class="thumb" src="https://images.unsplash.com/photo-1533830727142-7a06412e022b?q=80&w=400&auto=format&fit=crop" alt="Lawn after">
-              <img class="thumb" src="https://images.unsplash.com/photo-1549247401-499317540955?q=80&w=400&auto=format&fit=crop" alt="Hedge before">
-              <img class="thumb" src="https://images.unsplash.com/photo-1549488344-93c66f228203?q=80&w=400&auto=format&fit=crop" alt="Hedge after">
-            </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="form-block" aria-labelledby="postJobTitle">
-    <h2 id="postJobTitle" style="margin-bottom:15px"><i class="fa-solid fa-circle-plus" style="margin-right: 8px; color: var(--accent);"></i> Advertise Your Service — Provider Registration</h2>
-    <p class="muted" style="margin-bottom:15px;">List your gardening business to receive quote requests and grow your client base. **All listings require 2+ images.**</p>
-
-    <div class="form-grid">
-      <div>
-        <label for="jobTitle">Service/Company Name *</label>
-        <input id="jobTitle" placeholder="e.g., The Lawn Doctors" type="text" required/>
-      </div>
-      <div>
-        <label for="jobType">Main Service Type *</label>
-        <select id="jobType" required>
-          <option value="">Select Service Type</option>
-          <option>General gardening</option>
-          <option>Landscaping</option>
-          <option>Maintenance Plans</option>
-        </select>
-      </div>
-
-      <div>
-        <label for="jobLocation">Primary Service Area *</label>
-        <input id="jobLocation" placeholder="e.g., Hobart" type="text" required/>
-      </div>
-      <div>
-        <label for="contactPhone">Contact Phone</label>
-        <input id="contactPhone" placeholder="(03) 1234 5678" type="tel" />
-      </div>
-
-      <div>
-        <label for="contactEmail">Contact Email *</label>
-        <input id="contactEmail" placeholder="info@company.com" type="email" required/>
-      </div>
-      <div>
-        <label for="reviewScore">Average Review Score (Optional)</label>
-        <input id="reviewScore" placeholder="e.g., 4.8" type="text" />
-      </div>
-      
-    </div>
-
-    <div style="margin-top:15px">
-      <label for="jobDesc">Company Description *</label>
-      <textarea id="jobDesc" rows="3" placeholder="Brief Company description, specialty, and area coverage..." required></textarea>
-    </div>
-    
-    <div style="margin-top:15px">
-      <label for="jobGallery">Gallery Image URLs (Max 6, Min 2) *</label>
-      <input id="jobGallery" placeholder="Comma separated URLs: url1.jpg, url2.png, url3.jpeg" type="text" required/>
-      <p class="small" style="margin-top:6px; color:var(--text-muted)">Link up to 6 images showcasing your best work (e.g., before & after).</p>
-    </div>
-
-    <div style="margin-top:20px;display:flex;gap:15px;flex-wrap:wrap">
-      <button onclick="postJob()" class="btn-base btn-primary">
-          <i class="fa-solid fa-upload"></i> Publish Service Profile
-      </button>
-      <button onclick="resetForm()" class="btn-base btn-ghost">
-          <i class="fa-solid fa-rotate-left"></i> Reset Form
-      </button>
-    </div>
-  </div>
-  
-  <footer>
-    Directory Listings provided by Service Providers. Please contact the provider directly for quotes or service details.
-  </footer>
-
+<div class="container">
+<header>
+<div class="brand">
+<div class="logo"><i class="fa-solid fa-seedling"></i></div>
+<div class="page-title">
+<h1>Gardening Post Hub</h1>
+<p>Post & Manage Your Gardening Services</p>
 </div>
-
+</div>
+<div class="user-info" id="userInfo">
+<i class="fa-solid fa-user" style="margin-right: 5px;"></i> <span id="userEmail">Loading...</span>
+</div>
+</header>
+<div class="wrap">
+<div class="card" id="formCard">
+<h1 id="formTitle">Create Gardening Post</h1>
+<div class="small">All posts require admin approval before going live.</div>
+<div id="formAlert"></div>
+<label for="providerName">Provider Name *</label>
+<input id="providerName" placeholder="e.g., Green Thumb Landscaping" type="text" required/>
+<label for="serviceArea">Service Area *</label>
+<input id="serviceArea" placeholder="Suburb, State" type="text" required/>
+<div class="row">
+<div>
+<label for="contactPhone">Contact Phone *</label>
+<input id="contactPhone" placeholder="e.g., 0412 345 678" type="tel" required/>
+</div>
+<div>
+<label for="contactEmail">Contact Email *</label>
+<input id="contactEmail" placeholder="e.g., info@greenthumb.com" type="email" required/>
+</div>
+</div>
+<div>
+<label for="type">Type of Gardening *</label>
+<select id="type">
+<option>General Gardening</option>
+<option>Landscaping</option>
+<option>Maintenance Plans</option>
+</select>
+</div>
+<label style="margin-top:12px">Services Offered</label>
+<div class="checkbox-tags">
+<label class="tag">
+<input id="servLawn" type="checkbox" style="margin-right:6px"/>
+<span><i class="fa-solid fa-cut"></i> Lawn Mowing</span>
+</label>
+<label class="tag">
+<input id="servHedge" type="checkbox" style="margin-right:6px"/>
+<span><i class="fa-solid fa-scissors"></i> Hedge Trimming</span>
+</label>
+<label class="tag">
+<input id="servWeed" type="checkbox" style="margin-right:6px"/>
+<span><i class="fa-solid fa-hand-sparkles"></i> Weeding</span>
+</label>
+<label class="tag">
+<input id="servDesign" type="checkbox" style="margin-right:6px"/>
+<span><i class="fa-solid fa-palette"></i> Design</span>
+</label>
+<label class="tag">
+<input id="servMakeover" type="checkbox" style="margin-right:6px"/>
+<span><i class="fa-solid fa-wand-magic-sparkles"></i> Garden Makeovers</span>
+</label>
+<label class="tag">
+<input id="servPlant" type="checkbox" style="margin-right:6px"/>
+<span><i class="fa-solid fa-seedling"></i> Plant Selection</span>
+</label>
+<label class="tag">
+<input id="servWeekly" type="checkbox" style="margin-right:6px"/>
+<span><i class="fa-solid fa-calendar-week"></i> Weekly Packages</span>
+</label>
+<label class="tag">
+<input id="servMonthly" type="checkbox" style="margin-right:6px"/>
+<span><i class="fa-solid fa-calendar"></i> Monthly Packages</span>
+</label>
+</div>
+<label for="description">Description *</label>
+<textarea id="description" placeholder="Describe your services, experience, pricing, etc..." required></textarea>
+<label for="testimonials">Client Testimonials (Optional)</label>
+<textarea id="testimonials" placeholder="Share reviews from clients..."></textarea>
+<label style="margin-top:8px" for="photoFiles">Gallery of Before & After Services (Max 6, Optional)</label>
+<input id="photoFiles" type="file" multiple accept="image/*" />
+<div id="photoPreview" class="thumbs" style="margin-top:8px"></div>
+<div style="display:flex;gap:10px;margin-top:20px;align-items:center;flex-wrap:wrap">
+<button id="createBtn" class="btn-base btn-primary"><i class="fa-solid fa-plus"></i> Create Post</button>
+<button id="updateBtn" class="btn-base btn-ok" style="display:none"><i class="fa-solid fa-floppy-disk"></i> Save Changes</button>
+<button id="resetBtn" class="btn-base btn-ghost"><i class="fa-solid fa-rotate-left"></i> Reset Form</button>
+</div>
+<div id="status" style="margin-top:10px"></div>
+</div>
+<div class="card">
+<div style="display:flex;gap:8px;align-items:center;justify-content:space-between">
+<h2 style="margin:0;"><i class="fa-solid fa-list-check" style="margin-right:5px; color: var(--primary);"></i> My Posts</h2>
+<button id="refreshBtn" class="btn-base btn-ghost" style="margin:0"><i class="fa-solid fa-rotate-right"></i> Refresh</button>
+</div>
+<div style="margin-top:15px;display:flex;gap:8px; flex-wrap: wrap;">
+<button class="filter-btn active" data-filter="all">All</button>
+<button class="filter-btn" data-filter="pending">Pending</button>
+<button class="filter-btn" data-filter="approved">Approved</button>
+<button class="filter-btn" data-filter="rejected">Rejected</button>
+</div>
+<div class="posts" id="postsList">
+<div class="loading">
+<div class="spinner"></div>
+<div style="margin-top:10px">Loading your posts...</div>
+</div>
+</div>
+</div>
+</div>
+<footer>
+      Your posts will be reviewed by admin before appearing publicly. You can edit or delete your posts anytime.
+</footer>
+</div>
 <script>
-  // ---- Utilities ----
-  function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-
-  // ---- Filtering ----
-  const filterType = document.getElementById('filterType');
-  const filterLoc = document.getElementById('filterLoc');
-  const filterText = document.getElementById('filterText');
-
-  [filterType, filterLoc, filterText].forEach(el => el.addEventListener('input', filterListings));
-
-  function filterListings(){
-    const type = filterType.value.trim().toLowerCase();
-    const loc = filterLoc.value.trim().toLowerCase();
-    const text = filterText.value.trim().toLowerCase();
-
-    document.querySelectorAll('#listings .card').forEach(card => {
-      const ctype = (card.dataset.type||'').toLowerCase();
-      const cloc = (card.dataset.location||'').toLowerCase();
-      const cname = (card.dataset.name||'').toLowerCase();
-      const desc = (card.querySelector('.service-info')?.textContent||'').toLowerCase();
-
-      const matchesType = !type || ctype.includes(type);
-      const matchesLoc = !loc || cloc.includes(loc);
-      const matchesText = !text || (cname+desc).includes(text);
-
-      card.style.display = (matchesType && matchesLoc && matchesText) ? 'grid' : 'none';
-    });
-  }
-
-  function clearFilters(){
-    filterType.value = '';
-    filterLoc.value = ''; 
-    filterText.value = '';
-    filterListings();
-  }
-
-  // ---- Posting (Provider Registration) ----
-  function postJob(){
-    const name = document.getElementById('jobTitle').value.trim();
-    const type = document.getElementById('jobType').value.trim();
-    const location = document.getElementById('jobLocation').value.trim();
-    const phone = document.getElementById('contactPhone').value.trim();
-    const email = document.getElementById('contactEmail').value.trim();
-    const score = document.getElementById('reviewScore').value.trim() || 'N/A';
-    const desc = document.getElementById('jobDesc').value.trim();
-    const gallery = document.getElementById('jobGallery').value.trim();
-    const urls = gallery.split(',').map(u => u.trim()).filter(Boolean).slice(0,6);
-
-    // Minimal validation (Name, Location, Email, Type, 2+ Images)
-    if(!name || !location || !email || !type || urls.length < 2){
-      alert('Please complete all required fields (Name, Type, Location, Email) and provide at least two Image URLs.');
-      return;
+const API_BASE = "/gardening";
+let userEmail = null;
+let editingId = null;
+let selectedFiles = [];
+let currentFilter = "all";
+// ---------- INIT ----------
+async function init(){
+// Get user email from session/cookie (you should implement proper auth)
+// For now, we'll prompt or use localStorage
+userEmail = localStorage.getItem("userEmail");
+if (!userEmail) {
+userEmail = prompt("Enter your email to continue:");
+if (!userEmail) {
+alert("Email is required to post gardening services");
+window.location.href = "/index.html";
+return;
     }
-
-    const card = document.createElement('div');
-    card.className = 'card';
-    card.setAttribute('data-type', type || '');
-    card.setAttribute('data-location', location || '');
-    card.setAttribute('data-name', name || '');
-
-    // gallery thumbnails
-    let galleryHtml = '<div class="gallery-section"><p class="small" style="color:var(--text-main); font-weight:600;">Recent Projects:</p><div class="gallery-row">';
-    urls.forEach(u => {
-        const safe = escapeHtml(u);
-        galleryHtml += `<img class="thumb" src="${safe}" alt="project image">`;
+localStorage.setItem("userEmail", userEmail);
+  }
+document.getElementById("userEmail").textContent = userEmail;
+await loadMyPosts();
+}
+// ---------- DOM REFS ----------
+const els = {
+providerName: document.getElementById("providerName"),
+serviceArea: document.getElementById("serviceArea"),
+contactPhone: document.getElementById("contactPhone"),
+contactEmail: document.getElementById("contactEmail"),
+type: document.getElementById("type"),
+servLawn: document.getElementById("servLawn"),
+servHedge: document.getElementById("servHedge"),
+servWeed: document.getElementById("servWeed"),
+servDesign: document.getElementById("servDesign"),
+servMakeover: document.getElementById("servMakeover"),
+servPlant: document.getElementById("servPlant"),
+servWeekly: document.getElementById("servWeekly"),
+servMonthly: document.getElementById("servMonthly"),
+description: document.getElementById("description"),
+testimonials: document.getElementById("testimonials"),
+photoFiles: document.getElementById("photoFiles"),
+photoPreview: document.getElementById("photoPreview"),
+createBtn: document.getElementById("createBtn"),
+updateBtn: document.getElementById("updateBtn"),
+resetBtn: document.getElementById("resetBtn"),
+status: document.getElementById("status"),
+postsList: document.getElementById("postsList"),
+formAlert: document.getElementById("formAlert"),
+formTitle: document.getElementById("formTitle")
+};
+// ---------- HELPERS ----------
+function showStatus(msg, type="info"){
+els.status.innerHTML = `<div class="alert alert-${type}">${msg}</div>`;
+setTimeout(() => els.status.innerHTML = "", 5000);
+}
+function showFormAlert(msg, type="info"){
+els.formAlert.innerHTML = `<div class="alert alert-${type}">${msg}</div>`;
+setTimeout(() => els.formAlert.innerHTML = "", 5000);
+}
+function escapeHtml(s){
+if(!s) return "";
+return s.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
+}
+// ---------- FORM HANDLING ----------
+function collectForm(){
+return {
+posterEmail: userEmail,
+providerName: els.providerName.value.trim(),
+serviceArea: els.serviceArea.value.trim(),
+contactPhone: els.contactPhone.value.trim(),
+contactEmail: els.contactEmail.value.trim(),
+type: els.type.value,
+services: [
+els.servLawn.checked ? "Lawn Mowing" : null,
+els.servHedge.checked ? "Hedge Trimming" : null,
+els.servWeed.checked ? "Weeding" : null,
+els.servDesign.checked ? "Design" : null,
+els.servMakeover.checked ? "Garden Makeovers" : null,
+els.servPlant.checked ? "Plant Selection" : null,
+els.servWeekly.checked ? "Weekly Packages" : null,
+els.servMonthly.checked ? "Monthly Packages" : null
+    ].filter(Boolean),
+description: els.description.value.trim(),
+testimonials: els.testimonials.value.trim() || null
+  };
+}
+function fillForm(post){
+els.providerName.value = post.providerName || "";
+els.serviceArea.value = post.serviceArea || "";
+els.contactPhone.value = post.contactPhone || "";
+els.contactEmail.value = post.contactEmail || "";
+els.type.value = post.type || "General Gardening";
+els.servLawn.checked = (post.services || []).includes("Lawn Mowing");
+els.servHedge.checked = (post.services || []).includes("Hedge Trimming");
+els.servWeed.checked = (post.services || []).includes("Weeding");
+els.servDesign.checked = (post.services || []).includes("Design");
+els.servMakeover.checked = (post.services || []).includes("Garden Makeovers");
+els.servPlant.checked = (post.services || []).includes("Plant Selection");
+els.servWeekly.checked = (post.services || []).includes("Weekly Packages");
+els.servMonthly.checked = (post.services || []).includes("Monthly Packages");
+els.description.value = post.description || "";
+els.testimonials.value = post.testimonials || "";
+renderPhotoPreview(post.photos || []);
+}
+function resetForm(){
+editingId = null;
+selectedFiles = [];
+els.providerName.value = "";
+els.serviceArea.value = "";
+els.contactPhone.value = "";
+els.contactEmail.value = "";
+els.type.value = "General Gardening";
+els.servLawn.checked = false;
+els.servHedge.checked = false;
+els.servWeed.checked = false;
+els.servDesign.checked = false;
+els.servMakeover.checked = false;
+els.servPlant.checked = false;
+els.servWeekly.checked = false;
+els.servMonthly.checked = false;
+els.description.value = "";
+els.testimonials.value = "";
+els.photoFiles.value = "";
+els.photoPreview.innerHTML = "";
+els.createBtn.style.display = "inline-flex";
+els.updateBtn.style.display = "none";
+els.formTitle.textContent = "Create Gardening Post";
+showFormAlert("Form reset", "info");
+}
+// ---------- PHOTO HANDLING ----------
+function renderPhotoPreview(existingPhotos = []){
+els.photoPreview.innerHTML = "";
+// Show existing photos (from server)
+for (const url of existingPhotos){
+const wrap = document.createElement("div");
+wrap.className = "thumb-wrap";
+wrap.innerHTML = `
+      <img src="${url}" />
+      <button class="remove-photo" data-url="${url}" title="Remove">×</button>
+    `;
+els.photoPreview.appendChild(wrap);
+  }
+// Show newly selected files
+for (let i = 0; i < selectedFiles.length; i++){
+const file = selectedFiles[i];
+const reader = new FileReader();
+reader.onload = (e) => {
+const wrap = document.createElement("div");
+wrap.className = "thumb-wrap";
+wrap.innerHTML = `
+        <img src="${e.target.result}" />
+        <button class="remove-photo" data-index="${i}" title="Remove">×</button>
+      `;
+els.photoPreview.appendChild(wrap);
+    };
+reader.readAsDataURL(file);
+  }
+}
+els.photoFiles.addEventListener("change", (e) => {
+const files = Array.from(e.target.files);
+selectedFiles = [...selectedFiles, ...files];
+if (selectedFiles.length > 6) {
+showFormAlert("Maximum 6 photos allowed", "error");
+selectedFiles = selectedFiles.slice(0, 6);
+  }
+renderPhotoPreview(editingId ? [] : []);
+});
+// Delegate remove photo
+els.photoPreview.addEventListener("click", async (e) => {
+if (e.target.classList.contains("remove-photo")){
+const url = e.target.dataset.url;
+const index = e.target.dataset.index;
+if (url && editingId){
+// Remove from server
+if (!confirm("Delete this photo from server?")) return;
+try {
+const res = await fetch(`${API_BASE}/${editingId}/photo`, {
+method: "DELETE",
+headers: {"Content-Type": "application/json"},
+body: JSON.stringify({ photoUrl: url, posterEmail: userEmail })
+        });
+const data = await res.json();
+if (data.success){
+showFormAlert("Photo deleted", "success");
+// Reload post to update
+const postRes = await fetch(`${API_BASE}/${editingId}`);
+const postData = await postRes.json();
+if (postData.success) fillForm(postData.data);
+        } else {
+showFormAlert(data.message || "Failed to delete photo", "error");
+        }
+      } catch (err) {
+showFormAlert("Error deleting photo", "error");
+      }
+    } else if (index !== undefined){
+// Remove from selectedFiles
+selectedFiles.splice(parseInt(index), 1);
+renderPhotoPreview();
+    }
+  }
+});
+// ---------- CREATE POST ----------
+els.createBtn.addEventListener("click", async () => {
+const data = collectForm();
+if (!data.providerName || !data.serviceArea || !data.contactPhone || !data.contactEmail || !data.description){
+showFormAlert("Provider name, service area, contact phone, email, and description are required", "error");
+return;
+  }
+els.createBtn.disabled = true;
+els.createBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Creating...`;
+try {
+// Create post
+const res = await fetch(`${API_BASE}/post`, {
+method: "POST",
+headers: {"Content-Type": "application/json"},
+body: JSON.stringify(data)
     });
-    galleryHtml += '</div></div>';
-
-
-    card.innerHTML = `
-      <div>
-        <h3>${escapeHtml(name)} <span class="review-score"><i class="fa-solid fa-star"></i> ${escapeHtml(score)}</span></h3>
-        
-        <div class="service-info">
-            <p><strong><i class="fa-solid fa-location-dot" style="margin-right: 5px;"></i>Service Area:</strong> ${escapeHtml(location)}</p>
-            <p><strong><i class="fa-solid fa-scissors" style="margin-right: 5px;"></i>Specialty:</strong> ${escapeHtml(type)}</p>
-            <p>${escapeHtml(desc)}</p>
-        </div>
-
-        <div class="tags">
-          <span class="tag">${escapeHtml(type)}</span>
-          <span class="tag">${escapeHtml(location)}</span>
-        </div>
-
-        <div class="small">
-          <p>
-            <strong style="color:var(--text-main);">Contact:</strong> 
-            <a href="mailto:${escapeHtml(email)}" style="color:var(--primary); text-decoration:none;"><i class="fa-solid fa-envelope"></i> ${escapeHtml(email)}</a> 
-            ${phone ? ' • <a href="tel:'+escapeHtml(phone)+'" style="color:var(--primary); text-decoration:none;"><i class="fa-solid fa-phone"></i> '+escapeHtml(phone)+'</a>' : ''}
-          </p>
-        </div>
+const result = await res.json();
+if (!result.success){
+showFormAlert(result.message || "Failed to create post", "error");
+return;
+    }
+const postId = result.post._id;
+// Upload photos if any
+if (selectedFiles.length > 0){
+const formData = new FormData();
+for (const file of selectedFiles){
+formData.append("photos", file);
+      }
+const photoRes = await fetch(`${API_BASE}/${postId}/photo`, {
+method: "POST",
+body: formData
+      });
+const photoResult = await photoRes.json();
+if (!photoResult.success){
+showFormAlert("Post created but photo upload failed", "error");
+      }
+    }
+showFormAlert("Post created successfully! Awaiting admin approval.", "success");
+resetForm();
+await loadMyPosts();
+  } catch (err) {
+console.error(err);
+showFormAlert("Error creating post", "error");
+  } finally {
+els.createBtn.disabled = false;
+els.createBtn.innerHTML = `<i class="fa-solid fa-plus"></i> Create Post`;
+  }
+});
+// ---------- UPDATE POST ----------
+els.updateBtn.addEventListener("click", async () => {
+if (!editingId) return;
+const data = collectForm();
+if (!data.providerName || !data.serviceArea || !data.contactPhone || !data.contactEmail || !data.description){
+showFormAlert("Provider name, service area, contact phone, email, and description are required", "error");
+return;
+  }
+els.updateBtn.disabled = true;
+els.updateBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Saving...`;
+try {
+// Update post data
+const res = await fetch(`${API_BASE}/${editingId}`, {
+method: "PATCH",
+headers: {"Content-Type": "application/json"},
+body: JSON.stringify(data)
+    });
+const result = await res.json();
+if (!result.success){
+showFormAlert(result.message || "Failed to update post", "error");
+return;
+    }
+// Upload new photos if any
+if (selectedFiles.length > 0){
+const formData = new FormData();
+for (const file of selectedFiles){
+formData.append("photos", file);
+      }
+const photoRes = await fetch(`${API_BASE}/${editingId}/photo`, {
+method: "POST",
+body: formData
+      });
+const photoResult = await photoRes.json();
+if (!photoResult.success){
+showFormAlert("Post updated but photo upload failed", "error");
+      }
+    }
+showFormAlert("Post updated successfully!", "success");
+resetForm();
+await loadMyPosts();
+  } catch (err) {
+console.error(err);
+showFormAlert("Error updating post", "error");
+  } finally {
+els.updateBtn.disabled = false;
+els.updateBtn.innerHTML = `<i class="fa-solid fa-floppy-disk"></i> Save Changes`;
+  }
+});
+els.resetBtn.addEventListener("click", resetForm);
+// ---------- LOAD MY POSTS ----------
+async function loadMyPosts(){
+try {
+const res = await fetch(`${API_BASE}/mine?email=${encodeURIComponent(userEmail)}`);
+const data = await res.json();
+if (!data.success){
+els.postsList.innerHTML = `<div class="alert alert-error">Failed to load posts</div>`;
+return;
+    }
+renderPosts(data.data || []);
+  } catch (err) {
+console.error(err);
+els.postsList.innerHTML = `<div class="alert alert-error">Error loading posts</div>`;
+  }
+}
+function renderPosts(posts){
+// Filter by current filter
+let filtered = posts;
+if (currentFilter !== "all"){
+filtered = posts.filter(p => p.status === currentFilter);
+  }
+if (filtered.length === 0){
+els.postsList.innerHTML = `<div class="small muted" style="text-align:center;padding:20px"><i class="fa-solid fa-box-open" style="font-size: 2rem; opacity: 0.5; margin-bottom: 10px;"></i><br>No posts found in the '${currentFilter}' category.</div>`;
+return;
+  }
+els.postsList.innerHTML = "";
+for (const post of filtered){
+const el = document.createElement("div");
+el.className = "post";
+const statusClass = `status-${post.status}`;
+const statusText = post.status.charAt(0).toUpperCase() + post.status.slice(1);
+el.innerHTML = `
+      <div class="status-badge ${statusClass}">${statusText}</div>
+      <strong style="color:var(--text-main);font-size:1.05rem">${escapeHtml(post.providerName || "(no name)")}</strong>
+      <div class="muted" style="margin-top:4px"><i class="fa-solid fa-location-dot" style="margin-right: 5px;"></i>${escapeHtml(post.serviceArea||"")}</div>
+      <div class="meta">
+        <div class="badge">${escapeHtml(post.type || "")}</div>
       </div>
-
-      <div class="right-content">
-        <div class="actions">
-            <a class="btn-base request-quote" href="mailto:${escapeHtml(email)}?subject=Quote%20Request%20from%20Gardening%20Directory" title="Request a detailed quote">
-                <i class="fa-solid fa-envelope"></i> Request Quote
-            </a>
-            <button class="btn-base contact-details" onclick="alert('Phone: ${escapeHtml(phone)}\nEmail: ${escapeHtml(email)}')">
-                <i class="fa-solid fa-phone-volume"></i> Show Contact Info
-            </button>
-            <button class="btn-base remove" onclick="removeAd(this)" title="Remove this ad (Admin)">
-                <i class="fa-solid fa-trash-can"></i> Remove Ad
-            </button>
-        </div>
-        ${galleryHtml}
+${post.services && post.services.length ? `<div class="meta">${post.services.map(a=>`<span class="tag">${escapeHtml(a)}</span>`).join(" ")}</div>` : ""}
+      <div style="margin-top:10px;font-size:.9rem; color: var(--text-muted);">${escapeHtml((post.description || "").slice(0,150))}${(post.description||"").length>150?"...":""}</div>
+${post.testimonials ? `<div style="margin-top:10px;font-size:.9rem; color: var(--text-muted); font-style:italic;">Testimonials: ${escapeHtml((post.testimonials || "").slice(0,100))}${(post.testimonials||"").length>100?"...":""}</div>` : ""}
+${post.photos && post.photos.length ? `<div class="thumbs" style="margin-top:8px">${post.photos.map(u=>`<img src="${u}" />`).join("")}</div>` : ""}
+${post.status === "rejected" && post.rejectionNote ? `<div class="note"><i class="fa-solid fa-triangle-exclamation" style="margin-right: 5px;"></i>Rejection reason: ${escapeHtml(post.rejectionNote)}</div>` : ""}
+      <div class="actions">
+        <button class="btn-base btn-ghost" data-edit="${post._id}"><i class="fa-solid fa-pen-to-square"></i> Edit</button>
+        <button class="btn-base btn-warn" data-delete="${post._id}"><i class="fa-solid fa-trash-can"></i> Delete</button>
+${post.status === "approved" ? `<a href="/gardening.html?id=${post._id}" target="_blank" class="btn-base btn-primary"><i class="fa-solid fa-eye"></i> View Public</a>` : ""}
+      </div>
+      <div style="margin-top:8px;font-size:.8rem;color:var(--text-muted)">
+        <i class="fa-solid fa-calendar-days" style="margin-right: 3px;"></i> Created: ${new Date(post.createdAt).toLocaleString()} | Updated: ${new Date(post.updatedAt).toLocaleString()}
       </div>
     `;
-
-    document.getElementById('listings').prepend(card); // show newest first
-    resetForm();
-    filterListings();
-    alert('Service profile published and added to the top of the directory!');
+els.postsList.appendChild(el);
   }
-
-  function resetForm(){
-    ['jobTitle','jobType','jobLocation','contactPhone','contactEmail','jobDesc','jobGallery', 'reviewScore']
-      .forEach(id => document.getElementById(id).value = '');
+// Attach event handlers
+els.postsList.querySelectorAll("[data-edit]").forEach(btn => {
+btn.addEventListener("click", async (e) => {
+const id = e.currentTarget.dataset.edit;
+await loadPostForEdit(id);
+    });
+  });
+els.postsList.querySelectorAll("[data-delete]").forEach(btn => {
+btn.addEventListener("click", async (e) => {
+const id = e.currentTarget.dataset.delete;
+await deletePost(id);
+    });
+  });
+}
+// ---------- EDIT POST ----------
+async function loadPostForEdit(id){
+try {
+const res = await fetch(`${API_BASE}/${id}`);
+const data = await res.json();
+if (!data.success){
+showFormAlert("Failed to load post", "error");
+return;
+    }
+editingId = id;
+selectedFiles = [];
+fillForm(data.data);
+els.createBtn.style.display = "none";
+els.updateBtn.style.display = "inline-flex";
+els.formTitle.textContent = "Edit Gardening Post";
+// Scroll to form
+document.getElementById("formCard").scrollIntoView({behavior: "smooth"});
+showFormAlert("Post loaded for editing", "info");
+  } catch (err) {
+console.error(err);
+showFormAlert("Error loading post", "error");
   }
-
-  // ---- Remove ad (simple client-side) ----
-  function removeAd(btn){
-    if(!confirm('Remove this advert? This cannot be undone.')) return;
-    const card = btn.closest('.card');
-    if(card) card.remove();
+}
+// ---------- DELETE POST ----------
+async function deletePost(id){
+if (!confirm("Are you sure you want to delete this post? This cannot be undone.")){
+return;
   }
-
-  // initialize filters on load
-  filterListings();
+try {
+const res = await fetch(`${API_BASE}/${id}`, {
+method: "DELETE",
+headers: {"Content-Type": "application/json"},
+body: JSON.stringify({ posterEmail: userEmail })
+    });
+const data = await res.json();
+if (data.success){
+showStatus("Post deleted successfully", "success");
+await loadMyPosts();
+    } else {
+showStatus(data.message || "Failed to delete post", "error");
+    }
+  } catch (err) {
+console.error(err);
+showStatus("Error deleting post", "error");
+  }
+}
+// ---------- FILTER BUTTONS ----------
+document.querySelectorAll(".filter-btn").forEach(btn => {
+btn.addEventListener("click", (e) => {
+document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+e.currentTarget.classList.add("active");
+currentFilter = e.currentTarget.dataset.filter;
+loadMyPosts();
+  });
+});
+// ---------- REFRESH ----------
+document.getElementById("refreshBtn").addEventListener("click", loadMyPosts);
+// ---------- INIT ----------
+init();
 </script>
 </body>
 </html>
