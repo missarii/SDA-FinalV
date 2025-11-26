@@ -139,9 +139,8 @@ router.post("/:id/photo", upload.array("photos", 6), async (req, res) => {
 });
 
 // get pending posts (admin)
-router.get("/pending", authenticate, async (req, res) => {
+router.get("/pending", async (req, res) => {
   try {
-    if (req.user.email !== "admin@onsolve.au") return res.status(403).json({ success: false, message: "Admin access required" });
     const list = await Accommodation.find({ status: "pending" }).sort({ createdAt: -1 });
     res.json({ success: true, data: list });
   } catch (err) {
@@ -205,9 +204,10 @@ router.patch("/:id/approve", async (req, res) => {
   }
 });
 
-// reject a post with note (NO admin key required now)
-router.patch("/:id/reject", async (req, res) => {
+// reject a post with note
+router.patch("/:id/reject", authenticate, async (req, res) => {
   try {
+    if (req.user.email !== "admin@onsolve.au") return res.status(403).json({ success: false, message: "Admin access required" });
     const { id } = req.params;
     const { note } = req.body;
     const doc = await Accommodation.findById(id);
