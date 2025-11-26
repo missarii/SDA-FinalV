@@ -1,330 +1,851 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8" />
-<title>Assistive Technology & Equipment Directory</title>
+<title>Post Assistive Technology • Unified Support</title>
 <meta name="viewport" content="width=device-width,initial-scale=1" />
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
 <style>
-  /* Base Styles */
-  body{font-family:'Outfit', Arial, sans-serif;margin:0;padding:25px 18px;background:#f4f7ff;color:#112; line-height: 1.5;}
-  .wrap{max-width:1200px;margin:0 auto}
-  h1{font-size: 2rem; color: #2563eb; margin-bottom: 20px;}
-  h2{font-size: 1.5rem; color: #445; border-bottom: 1px solid #ddd; padding-bottom: 5px; margin-top: 30px; margin-bottom: 15px;}
-
-  /* Filters and Navigation */
-  .nav-tabs{display:flex;gap:15px;border-bottom:2px solid #ddd;margin-bottom:20px;flex-wrap:wrap;}
-  .nav-tabs button{
-    padding:10px 15px;
-    background:transparent;
-    border:none;
-    border-bottom:3px solid transparent;
-    color:#667;
-    font-weight:600;
-    cursor:pointer;
-    transition: all 0.2s;
-    font-size:1rem;
-  }
-  .nav-tabs button:hover{color:#2563eb;}
-  .nav-tabs button.active{
-    color:#2563eb;
-    border-bottom:3px solid #2563eb;
-    margin-bottom: -2px; /* Pull button down to overlap the bottom border */
-  }
-
-  .filters{display:flex;gap:15px;align-items:center;margin-bottom:20px;padding:15px;background: #eef2ff; border-radius: 8px; flex-wrap: wrap;}
-  .filters label{font-size: 0.95rem; font-weight: 500;}
-  .filters input, .filters select{
-    padding:8px 10px;
-    border-radius:6px;
-    border:1px solid #ccc;
-    margin-left: 5px;
-  }
-
-  /* Grid Layout */
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;}
-  .card{background:#fff;padding:18px;border-radius:12px;box-shadow:0 4px 10px rgba(0,0,0,0.05);transition: transform 0.2s;}
-  .card:hover{transform: translateY(-2px); box-shadow:0 6px 15px rgba(0,0,0,0.1);}
-  .card strong{font-size:1.15rem; color:#112; display: block; margin-bottom: 5px;}
-
-  /* Product Specifics */
-  .specs-list{font-size:14px;color:#445;margin:8px 0;list-style:none;padding:0;}
-  .specs-list li{margin-bottom:3px;}
-  .specs-list i{width: 20px; color: #2563eb;}
-  .price{font-weight: 700; color: #b91c1c; margin: 10px 0;}
-  .contact-info a{color:#2563eb;text-decoration:none;font-size:0.9rem;}
-
-  /* Buttons */
-  .btn{
-    padding:10px 15px;
-    background:#2563eb;
-    color:#fff;
-    border:0;
-    border-radius:8px;
-    font-weight:600;
-    cursor:pointer;
-    margin-top:10px;
-    display:inline-flex;
-    align-items:center;
-    gap:8px;
-    transition: background 0.2s;
-  }
-  .btn:hover{background: #1d4ed8;}
-
-  /* Home Mod Card */
-  .home-mod-card{background: #fff; border: 1px dashed #2563eb; padding: 25px; border-radius: 12px; margin-bottom: 20px;}
-  .mod-services-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px;margin-top:15px;}
-  .mod-card{padding:15px;border:1px solid #ddd;border-radius:8px;text-align:center;}
-  .mod-card i{font-size:2rem;color:#2563eb;margin-bottom:10px;}
-  
-  /* Utility */
-  .hidden{display:none;}
-  .text-muted{color:#667; font-size: 0.9rem;}
+/* ---------- UNIFIED THEME VARIABLES (Light Mode Only) ---------- */
+:root {
+/* Base Colors */
+--primary: #4f46e5; /* Indigo */
+--accent: #ec4899; /* Pink */
+--gradient: linear-gradient(135deg, var(--primary), var(--accent));
+/* Backgrounds & Surfaces */
+--bg-body: #f8fafc; /* Light Gray/Off-White */
+--bg-card: rgba(255, 255, 255, 0.95); /* Near-White (Glass effect on top) */
+--bg-glass: rgba(255, 255, 255, 0.9);
+/* Text & Borders */
+--text-main: #0f172a; /* Dark Slate */
+--text-muted: #64748b; /* Medium Gray */
+--border: 1px solid rgba(0, 0, 0, 0.1);
+--radius: 20px;
+--shadow: 0 10px 40px -10px rgba(0,0,0,0.08);
+--font: 'Outfit', sans-serif;
+/* Status Colors */
+--ok: #10b981; /* Green */
+--danger: #ef4444; /* Red */
+--warning: #f59e0b; /* Amber */
+--info: #3b82f6; /* Blue */
+/* Component-specific */
+--badge-bg: rgba(79, 70, 229, 0.05); /* Light Primary Tint */
+    }
+/* ---------- RESET & BASE ---------- */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+font-family: var(--font);
+background: var(--bg-body);
+color: var(--text-main);
+line-height: 1.6;
+min-height: 100vh;
+padding: 30px 5vw;
+/* Remove the dark gradient background */
+background-image: none;
+-webkit-font-smoothing:antialiased;
+    }
+/* ---------- HEADER & BRANDING ---------- */
+header{
+display:flex;
+gap:20px;
+align-items:center;
+justify-content:space-between;
+margin-bottom:30px;
+padding-bottom:20px;
+border-bottom: var(--border);
+flex-wrap:wrap;
+    }
+.brand{
+display:flex; gap:12px; align-items:center;
+    }
+.logo{
+width:46px; height:46px; border-radius:10px;
+background:var(--gradient);
+display:grid; place-items:center; color:white; font-weight:700;
+box-shadow: 0 4px 18px rgba(236, 72, 153, 0.3);
+font-size: 1.2rem;
+    }
+.user-info{
+background:var(--bg-card);
+backdrop-filter: blur(8px);
+padding:8px 14px;
+border-radius:12px;
+font-size:.9rem;
+color:var(--text-muted);
+border: var(--border);
+    }
+.page-title h1 { font-size: 1.8rem; background: var(--gradient); -webkit-background-clip: text; color: transparent; font-weight: 700; }
+.page-title p { color: var(--text-muted); font-size: 0.95rem; }
+/* ---------- LAYOUT & CARD ---------- */
+.container { max-width: 1200px; margin: 0 auto; }
+.wrap{
+display:grid;
+grid-template-columns:1fr 480px;
+gap:25px;
+    }
+.card{
+background:var(--bg-card);
+backdrop-filter: blur(12px);
+padding:24px;
+border-radius:var(--radius);
+border:var(--border);
+box-shadow: var(--shadow);
+    }
+h1{font-size: 1.75rem; font-weight: 700; margin:0 0 8px 0; color: var(--text-main);}
+h2{font-size: 1.25rem; font-weight: 600; margin:0; color:var(--text-main);}
+.muted{color:var(--text-muted);font-size:.95rem}
+/* ---------- FORM ELEMENTS ---------- */
+label{display:block;margin-top:15px;color:var(--text-main);font-size:.95rem;font-weight:500}
+input[type="text"], input[type="email"], input[type="tel"], input[type="date"], select, textarea{
+width:100%;
+padding:12px;
+border-radius:12px;
+border:1px solid rgba(0,0,0,.1); /* Light border */
+background:white;
+color:var(--text-main);
+margin-top:8px;
+transition: border-color 0.3s;
+    }
+input:focus, textarea:focus, select:focus { border-color: var(--primary); outline: none; background: #fff; }
+textarea{min-height:120px; resize:vertical}
+.row{display:flex;gap:15px; margin-top: 15px;}
+.row > *{flex:1}
+/* Checkbox Tags */
+.checkbox-tags{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+.checkbox-tags .tag{
+display: inline-flex;
+align-items: center;
+cursor: pointer;
+font-size: 0.9rem;
+padding: 8px 14px;
+border-radius: 50px;
+background: #fff;
+color: var(--text-muted);
+border: 1px solid var(--text-muted);
+transition: background 0.2s, border-color 0.2s, color 0.2s;
+    }
+.checkbox-tags input[type="checkbox"]{
+opacity: 0;
+position: absolute;
+    }
+.checkbox-tags input[type="checkbox"]:checked + span {
+background: var(--primary);
+color: white;
+border-color: var(--primary);
+padding: 8px 14px;
+    }
+/* ---------- BUTTONS (Unified Theme) ---------- */
+.btn-base {
+border: none;
+padding: 12px 24px;
+border-radius: 12px;
+font-weight: 600;
+cursor: pointer;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+gap: 8px;
+transition: 0.3s;
+font-size: 0.95rem;
+text-decoration: none; /* Ensure compatibility if used as anchor */
+    }
+.btn-primary {
+background: var(--gradient);
+color: white;
+box-shadow: 0 4px 15px rgba(236, 72, 153, 0.3);
+    }
+.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(236, 72, 153, 0.4); }
+.btn-ghost {
+background: transparent;
+border: 1px solid var(--text-muted);
+color: var(--text-muted);
+    }
+.btn-ghost:hover { border-color: var(--primary); color: var(--primary); background: rgba(79, 70, 229, 0.05); }
+.btn-ok {background: var(--ok); color: white;}
+.btn-warn {background: var(--danger); color: white;}
+.btn:disabled{opacity:0.6;cursor:not-allowed}
+.small{font-size:.9rem;color:var(--text-muted)}
+/* ---------- POST LISTING & STATUS ---------- */
+.posts{max-height: calc(100vh - 350px); overflow-y: auto; padding: 6px; margin-top: 15px;}
+.post{
+padding:15px;
+border-radius:12px;
+background:white; /* Pure white background for list items */
+margin-bottom:15px;
+border:var(--border);
+position:relative;
+transition: transform 0.2s;
+box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+.post:hover{transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.1);}
+.thumbs{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.thumbs .thumb-wrap{position:relative;display:inline-block}
+.thumbs img{height:60px;width:60px;border-radius:8px;object-fit:cover;border: 1px solid rgba(0, 0, 0, 0.1);}
+.thumbs .remove-photo{
+position:absolute;top:-6px;right:-6px;background:var(--danger);color:#fff;
+border:none;border-radius:50%;width:20px;height:20px;cursor:pointer;
+font-size:12px;display:grid;place-items:center;
+    }
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.badge{
+background:var(--badge-bg);
+color:var(--primary);
+padding:6px 12px;
+border-radius:50px;
+font-size:.8rem;
+font-weight: 500;
+    }
+.tag{ /* Accessibility Features Tag */
+background:rgba(236, 72, 153, 0.1); /* Accent tint */
+color:var(--accent);
+padding:6px 12px;
+border-radius:50px;
+font-size:.8rem;
+font-weight: 500;
+    }
+.actions{display:flex;gap:10px;margin-top:15px;flex-wrap:wrap}
+.note{background:rgba(239, 68, 68, 0.05);padding:10px;border-radius:8px;margin-top:10px;color:var(--danger);border: 1px solid rgba(239, 68, 68, 0.2);}
+.status-badge{
+position:absolute;top:15px;right:15px;padding:6px 12px;border-radius:6px;
+font-size:.85rem;font-weight:600;
+    }
+.status-pending{background:var(--warning);color:var(--text-main);}
+.status-approved{background:var(--ok);color:white;}
+.status-rejected{background:var(--danger);color:white;}
+/* ---------- ALERTS & LOADING (Unified Theme) ---------- */
+.alert{padding:12px;border-radius:8px;margin-bottom:12px; font-size: 0.9rem;}
+.alert-success{background:rgba(16, 185, 129, 0.1);color:var(--ok);border:1px solid var(--ok)}
+.alert-error{background:rgba(239, 68, 68, 0.1);color:var(--danger);border:1px solid var(--danger)}
+.alert-info{background:rgba(59, 130, 246, 0.1);color:var(--primary);border:1px solid var(--primary)}
+footer{margin-top:30px;color:var(--text-muted);font-size:.85rem;text-align:center}
+@media (max-width:1000px){
+.wrap{grid-template-columns:1fr}
+header{flex-direction:column;align-items:flex-start;gap:12px}
+    }
+.loading{text-align:center;padding:20px;color:var(--text-muted)}
+.spinner{
+border:4px solid rgba(0,0,0,.1);
+border-top:4px solid var(--primary);
+border-radius:50%;width:40px;height:40px;
+animation:spin 1s linear infinite;margin:0 auto;
+    }
+@keyframes spin{to{transform:rotate(360deg)}}
+/* Filter Buttons */
+.filter-btn{
+background:transparent;
+border:1px solid var(--text-muted);
+color:var(--text-muted);
+padding:8px 14px;
+border-radius:50px;
+cursor:pointer;
+font-size:.9rem;
+font-weight: 500;
+transition: all 0.2s;
+    }
+.filter-btn:hover{
+border-color: var(--primary);
+color: var(--primary);
+    }
+.filter-btn.active{
+background:var(--gradient);
+color:white;
+border:none;
+font-weight:600;
+box-shadow: 0 2px 8px rgba(236, 72, 153, 0.3);
+    }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <h1><i class="fa-solid fa-person-wheelchair"></i> Assistive Technology & Equipment Directory</h1>
-  <p class="text-muted">Find and inquire about NDIS-friendly mobility aids, communication devices, and home modification services.</p>
-
-  <div class="nav-tabs" id="mainTabs">
-    <button class="active" data-section="products">Assistive Technology & Equipment</button>
-    <button data-section="homemods">Home Modification Services</button>
-    <button data-section="providers">Provider Directory</button>
-  </div>
-
-  <div id="products-section" class="content-section">
-    <div class="filters">
-      <label>Category:
-        <select id="cat" onchange="applyFilters()">
-          <option value="all">All</option>
-          <option value="Mobility Aids">Mobility Aids</option>
-          <option value="Communication Devices">Communication Devices</option>
-          <option value="Daily Living Aids">Daily Living Aids</option>
-          <option value="Environmental Aids">Environmental Aids</option>
-        </select>
-      </label>
-      <label>Brand: <input id="brand" oninput="applyFilters()" placeholder="e.g., Drive, Sunrise Medical" /></label>
-      <button class="btn" style="background: #6b7280; margin-top:0;" onclick="resetFilters()"><i class="fa-solid fa-rotate-left"></i> Reset</button>
-    </div>
-
-    <div class="grid" id="items">
-      <div class="card" data-cat="Mobility Aids" data-brand="Drive" data-price="499" data-name="Manual Wheelchair">
-        <img src="placeholder-wheelchair.jpg" alt="Manual Wheelchair" style="width:100%; height:200px; object-fit:cover; border-radius:8px; margin-bottom:10px;">
-        <strong>Manual Wheelchair</strong>
-        <p class="text-muted">Lightweight aluminium frame with quick-release wheels, ideal for everyday use.</p>
-        <ul class="specs-list">
-          <li><i class="fa-solid fa-maximize"></i> Size: 18" (Seat Width)</li>
-          <li><i class="fa-solid fa-weight-hanging"></i> Weight: 14kg</li>
-          <li><i class="fa-solid fa-palette"></i> Colour: Black/Red</li>
-        </ul>
-        <div class="price">Price: $499 AUD</div>
-        <div class="contact-info">
-          Contact: 
-          <a href="tel:+61400111222"><i class="fa-solid fa-phone"></i> +61 400 111 222</a> | 
-          <a href="mailto:sales@mobility.com"><i class="fa-solid fa-envelope"></i> sales@mobility.com</a>
-        </div>
-        <button class="btn" onclick="inquire(this)"><i class="fa-solid fa-arrow-right"></i> Inquire Now</button>
-      </div>
-
-      <div class="card" data-cat="Communication Devices" data-brand="Saltus" data-price="2500" data-name="Eye-Gaze AAC Device">
-        <img src="placeholder-aac.jpg" alt="Eye-Gaze AAC Device" style="width:100%; height:200px; object-fit:cover; border-radius:8px; margin-bottom:10px;">
-        <strong>Eye-Gaze AAC Device</strong>
-        <p class="text-muted">High-resolution tablet for communication, controlled entirely by eye movements.</p>
-        <ul class="specs-list">
-          <li><i class="fa-solid fa-maximize"></i> Size: 15" Tablet</li>
-          <li><i class="fa-solid fa-weight-hanging"></i> Weight: 2kg</li>
-          <li><i class="fa-solid fa-palette"></i> Colour: Silver</li>
-        </ul>
-        <div class="price">Price: $2,500 AUD (NDIS High AT)</div>
-        <div class="contact-info">
-          Contact: 
-          <a href="tel:+61401333444"><i class="fa-solid fa-phone"></i> +61 401 333 444</a> | 
-          <a href="mailto:info@techassist.net"><i class="fa-solid fa-envelope"></i> info@techassist.net</a>
-        </div>
-        <button class="btn" onclick="inquire(this)"><i class="fa-solid fa-arrow-right"></i> Inquire Now</button>
-      </div>
-      
-      <div class="card" data-cat="Daily Living Aids" data-brand="AidCo" data-price="90" data-name="Long-Handle Reacher">
-        <img src="placeholder-reacher.jpg" alt="Long-Handle Reacher" style="width:100%; height:200px; object-fit:cover; border-radius:8px; margin-bottom:10px;">
-        <strong>Long-Handle Reacher</strong>
-        <p class="text-muted">Easy-grip tool for picking up objects without bending or straining.</p>
-        <ul class="specs-list">
-          <li><i class="fa-solid fa-maximize"></i> Size: 32" Length</li>
-          <li><i class="fa-solid fa-weight-hanging"></i> Weight: 0.5kg</li>
-          <li><i class="fa-solid fa-palette"></i> Colour: Blue</li>
-        </ul>
-        <div class="price">Price: $90 AUD</div>
-        <div class="contact-info">
-          Contact: 
-          <a href="tel:+61402555666"><i class="fa-solid fa-phone"></i> +61 402 555 666</a> | 
-          <a href="mailto:orders@aidaus.com"><i class="fa-solid fa-envelope"></i> orders@aidaus.com</a>
-        </div>
-        <button class="btn" onclick="inquire(this)"><i class="fa-solid fa-arrow-right"></i> Inquire Now</button>
-      </div>
-
-       <div class="card" data-cat="Environmental Aids" data-brand="SmartHome" data-price="450" data-name="Voice-Activated Door Opener">
-        <img src="placeholder-dooropener.jpg" alt="Voice-Activated Door Opener" style="width:100%; height:200px; object-fit:cover; border-radius:8px; margin-bottom:10px;">
-        <strong>Voice-Activated Door Opener</strong>
-        <p class="text-muted">Hands-free entry/exit system for internal doors.</p>
-        <ul class="specs-list">
-          <li><i class="fa-solid fa-maximize"></i> Size: Standard</li>
-          <li><i class="fa-solid fa-weight-hanging"></i> Weight: 1.2kg</li>
-          <li><i class="fa-solid fa-palette"></i> Colour: White</li>
-        </ul>
-        <div class="price">Price: $450 AUD (Installation separate)</div>
-        <div class="contact-info">
-          Contact: 
-          <a href="tel:+61403777888"><i class="fa-solid fa-phone"></i> +61 403 777 888</a> | 
-          <a href="mailto:support@smarthome.net"><i class="fa-solid fa-envelope"></i> support@smarthome.net</a>
-        </div>
-        <button class="btn" onclick="inquire(this)"><i class="fa-solid fa-arrow-right"></i> Inquire Now</button>
-      </div>
-
-    </div>
-  </div>
-
-  <div id="homemods-section" class="content-section hidden">
-    <h2><i class="fa-solid fa-house-chimney-crack"></i> Home Modification Services</h2>
-    <div class="home-mod-card">
-        <p class="text-muted" style="margin-bottom: 20px;">Browse professional services for adapting your home environment to meet accessibility requirements. These services are typically quoted per job.</p>
-        
-        <div class="mod-services-grid">
-            <div class="mod-card">
-                <i class="fa-solid fa-hand-holding-hand"></i>
-                <strong>Grab Rails & Support</strong>
-                <p class="text-muted">Installation of support rails in bathrooms, toilets, and hallways.</p>
-                <button class="btn btn-mod" onclick="openModInquiry('Grab Rails')">Inquire</button>
-            </div>
-            <div class="mod-card">
-                <i class="fa-solid fa-ramp"></i>
-                <strong>Access Ramps</strong>
-                <p class="text-muted">Custom built or modular ramps for property entry and interior steps.</p>
-                <button class="btn btn-mod" onclick="openModInquiry('Access Ramps')">Inquire</button>
-            </div>
-            <div class="mod-card">
-                <i class="fa-solid fa-door-open"></i>
-                <strong>Door Widening</strong>
-                <p class="text-muted">Structural modifications to widen doors for wheelchair access.</p>
-                <button class="btn btn-mod" onclick="openModInquiry('Door Widening')">Inquire</button>
-            </div>
-            <div class="mod-card">
-                <i class="fa-solid fa-bath"></i>
-                <strong>Bathroom Modifications</strong>
-                <p class="text-muted">Zero-threshold showers, adjustable vanity, and accessible toilet installation.</p>
-                <button class="btn btn-mod" onclick="openModInquiry('Bathroom Modifications')">Inquire</button>
-            </div>
-        </div>
-    </div>
-  </div>
-
-  <div id="providers-section" class="content-section hidden">
-    <h2><i class="fa-solid fa-address-card"></i> Provider Directory</h2>
-    <div class="grid">
-        <div class="card">
-            <strong>Mobility Solutions Pty Ltd</strong>
-            <p class="text-muted"><i class="fa-solid fa-location-dot"></i> **Service Area**: Sydney Metro & NSW Regional</p>
-            <p class="text-muted"><i class="fa-solid fa-phone"></i> **Contact**: (02) 9876 5432</p>
-            <p class="text-muted"><i class="fa-solid fa-envelope"></i> **Email**: info@mobilitysolutions.com.au</p>
-            <div style="margin-top: 10px;">
-                <span style="color:#facc15;"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star-half-stroke"></i> (12 Reviews)</span>
-            </div>
-            <button class="btn" style="background: #10b981;"><i class="fa-solid fa-list-check"></i> View All Listings</button>
-        </div>
-        <div class="card">
-            <strong>TechAssist NDIS Supplies</strong>
-            <p class="text-muted"><i class="fa-solid fa-location-dot"></i> **Service Area**: Victoria & Tasmania</p>
-            <p class="text-muted"><i class="fa-solid fa-phone"></i> **Contact**: 1300 555 444</p>
-            <p class="text-muted"><i class="fa-solid fa-envelope"></i> **Email**: sales@techassist.net</p>
-            <div style="margin-top: 10px;">
-                <span style="color:#facc15;"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i> (25 Reviews)</span>
-            </div>
-            <button class="btn" style="background: #10b981;"><i class="fa-solid fa-list-check"></i> View All Listings</button>
-        </div>
-    </div>
-  </div>
+<div class="container">
+<header>
+<div class="brand">
+<div class="logo"><i class="fa-solid fa-wheelchair"></i></div>
+<div class="page-title">
+<h1>Assistive Technology Post Hub</h1>
+<p>Post & Manage Your Assistive Technology & Equipment</p>
 </div>
-
+</div>
+<div class="user-info" id="userInfo">
+<i class="fa-solid fa-user" style="margin-right: 5px;"></i> <span id="userEmail">Loading...</span>
+</div>
+</header>
+<div class="wrap">
+<div class="card" id="formCard">
+<h1 id="formTitle">Create Assistive Post</h1>
+<div class="small">All posts require admin approval before going live.</div>
+<div id="formAlert"></div>
+<label for="providerName">Provider Name *</label>
+<input id="providerName" placeholder="e.g., Assistive Tech Solutions" type="text" required/>
+<label for="serviceArea">Service Area *</label>
+<input id="serviceArea" placeholder="Suburb, State" type="text" required/>
+<div class="row">
+<div>
+<label for="contactPhone">Contact Phone *</label>
+<input id="contactPhone" placeholder="e.g., 0412 345 678" type="tel" required/>
+</div>
+<div>
+<label for="contactEmail">Contact Email *</label>
+<input id="contactEmail" placeholder="e.g., info@assistivetech.com" type="email" required/>
+</div>
+</div>
+<label for="title">Item Title *</label>
+<input id="title" placeholder="e.g., Electric Wheelchair Model X" type="text" required/>
+<label for="category">Category *</label>
+<select id="category">
+<option>Mobility Aids</option>
+<option>Communication Devices</option>
+<option>Daily Living Aids</option>
+<option>Environmental Aids</option>
+<option>Home Modification Services</option>
+</select>
+<div id="subTypeWrapper" style="display:none;">
+<label for="subType">Home Modification Type *</label>
+<select id="subType">
+<option>Grab Rails</option>
+<option>Ramps</option>
+<option>Door Widening</option>
+<option>Bathroom Modifications</option>
+<option>Other</option>
+</select>
+</div>
+<label for="brand">Brand (Optional)</label>
+<input id="brand" placeholder="e.g., Invacare" type="text"/>
+<div class="row">
+<div>
+<label for="size">Size (Optional)</label>
+<input id="size" placeholder="e.g., 18 inches wide" type="text"/>
+</div>
+<div>
+<label for="weight">Weight (Optional)</label>
+<input id="weight" placeholder="e.g., 25 kg" type="text"/>
+</div>
+<div>
+<label for="colour">Colour (Optional)</label>
+<input id="colour" placeholder="e.g., Black" type="text"/>
+</div>
+</div>
+<label for="price">Price *</label>
+<input id="price" placeholder="e.g., $500" type="text" required/>
+<label for="description">Description *</label>
+<textarea id="description" placeholder="Describe the item, features, benefits..." required></textarea>
+<label style="margin-top:8px" for="photoFiles">Images (Max 6)</label>
+<input id="photoFiles" type="file" multiple accept="image/*" />
+<div id="photoPreview" class="thumbs" style="margin-top:8px"></div>
+<div style="display:flex;gap:10px;margin-top:20px;align-items:center;flex-wrap:wrap">
+<button id="createBtn" class="btn-base btn-primary"><i class="fa-solid fa-plus"></i> Create Post</button>
+<button id="updateBtn" class="btn-base btn-ok" style="display:none"><i class="fa-solid fa-floppy-disk"></i> Save Changes</button>
+<button id="resetBtn" class="btn-base btn-ghost"><i class="fa-solid fa-rotate-left"></i> Reset Form</button>
+</div>
+<div id="status" style="margin-top:10px"></div>
+</div>
+<div class="card">
+<div style="display:flex;gap:8px;align-items:center;justify-content:space-between">
+<h2 style="margin:0;"><i class="fa-solid fa-list-check" style="margin-right:5px; color: var(--primary);"></i> My Posts</h2>
+<button id="refreshBtn" class="btn-base btn-ghost" style="margin:0"><i class="fa-solid fa-rotate-right"></i> Refresh</button>
+</div>
+<div style="margin-top:15px;display:flex;gap:8px; flex-wrap: wrap;">
+<button class="filter-btn active" data-filter="all">All</button>
+<button class="filter-btn" data-filter="pending">Pending</button>
+<button class="filter-btn" data-filter="approved">Approved</button>
+<button class="filter-btn" data-filter="rejected">Rejected</button>
+</div>
+<div class="posts" id="postsList">
+<div class="loading">
+<div class="spinner"></div>
+<div style="margin-top:10px">Loading your posts...</div>
+</div>
+</div>
+</div>
+</div>
+<footer>
+      Your posts will be reviewed by admin before appearing publicly. You can edit or delete your posts anytime.
+</footer>
+</div>
 <script>
-  // Initial setup: Apply Mobility Aids filter on load
-  document.addEventListener('DOMContentLoaded', () => {
-    // Set default category filter
-    document.getElementById('cat').value = 'Mobility Aids';
-    applyFilters();
-    setupNavigation();
-  });
-
-  // --- Navigation Logic ---
-  function setupNavigation() {
-      const tabs = document.querySelectorAll('#mainTabs button');
-      const sections = document.querySelectorAll('.content-section');
-
-      tabs.forEach(tab => {
-          tab.addEventListener('click', () => {
-              const targetSection = tab.dataset.section + '-section';
-
-              // Deactivate all tabs and hide all sections
-              tabs.forEach(t => t.classList.remove('active'));
-              sections.forEach(s => s.classList.add('hidden'));
-
-              // Activate clicked tab and show target section
-              tab.classList.add('active');
-              document.getElementById(targetSection).classList.remove('hidden');
-          });
-      });
-      // Ensure the default section is visible
-      document.getElementById('products-section').classList.remove('hidden');
+const API_BASE = "/assistive";
+let userEmail = null;
+let editingId = null;
+let selectedFiles = [];
+let currentFilter = "all";
+// ---------- INIT ----------
+async function init(){
+// Get user email from session/cookie (you should implement proper auth)
+// For now, we'll prompt or use localStorage
+userEmail = localStorage.getItem("userEmail");
+if (!userEmail) {
+userEmail = prompt("Enter your email to continue:");
+if (!userEmail) {
+alert("Email is required to post assistive technology");
+window.location.href = "/index.html";
+return;
+    }
+localStorage.setItem("userEmail", userEmail);
   }
-
-
-  // --- Filtering Logic for Products ---
-  function applyFilters(){
-    const cat = document.getElementById('cat').value.toLowerCase();
-    const brand = document.getElementById('brand').value.toLowerCase().trim();
-    
-    // Select only product cards within the #items grid
-    const productCards = document.querySelectorAll('#items .card');
-
-    productCards.forEach(c => {
-      // Data-attributes must be consistent with the product card content
-      const ccat = c.dataset.cat.toLowerCase();
-      const cbrand = c.dataset.brand.toLowerCase();
-      
-      const categoryMatch = (cat === 'all' || ccat.includes(cat));
-      const brandMatch = (brand === '' || cbrand.includes(brand));
-      
-      const ok = categoryMatch && brandMatch;
-      
-      c.style.display = ok ? 'block' : 'none';
+document.getElementById("userEmail").textContent = userEmail;
+await loadMyPosts();
+}
+// ---------- DOM REFS ----------
+const els = {
+providerName: document.getElementById("providerName"),
+serviceArea: document.getElementById("serviceArea"),
+contactPhone: document.getElementById("contactPhone"),
+contactEmail: document.getElementById("contactEmail"),
+title: document.getElementById("title"),
+category: document.getElementById("category"),
+subType: document.getElementById("subType"),
+subTypeWrapper: document.getElementById("subTypeWrapper"),
+brand: document.getElementById("brand"),
+size: document.getElementById("size"),
+weight: document.getElementById("weight"),
+colour: document.getElementById("colour"),
+price: document.getElementById("price"),
+description: document.getElementById("description"),
+photoFiles: document.getElementById("photoFiles"),
+photoPreview: document.getElementById("photoPreview"),
+createBtn: document.getElementById("createBtn"),
+updateBtn: document.getElementById("updateBtn"),
+resetBtn: document.getElementById("resetBtn"),
+status: document.getElementById("status"),
+postsList: document.getElementById("postsList"),
+formAlert: document.getElementById("formAlert"),
+formTitle: document.getElementById("formTitle")
+};
+// ---------- CONDITIONAL FIELDS ----------
+els.category.addEventListener("change", (e) => {
+if (e.target.value === "Home Modification Services") {
+els.subTypeWrapper.style.display = "block";
+} else {
+els.subTypeWrapper.style.display = "none";
+els.subType.value = "";
+}
+});
+// ---------- HELPERS ----------
+function showStatus(msg, type="info"){
+els.status.innerHTML = `<div class="alert alert-${type}">${msg}</div>`;
+setTimeout(() => els.status.innerHTML = "", 5000);
+}
+function showFormAlert(msg, type="info"){
+els.formAlert.innerHTML = `<div class="alert alert-${type}">${msg}</div>`;
+setTimeout(() => els.formAlert.innerHTML = "", 5000);
+}
+function escapeHtml(s){
+if(!s) return "";
+return s.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
+}
+// ---------- FORM HANDLING ----------
+function collectForm(){
+const category = els.category.value;
+const subType = category === "Home Modification Services" ? els.subType.value : null;
+if (category === "Home Modification Services" && !subType) {
+showFormAlert("Home modification type is required", "error");
+return null;
+  }
+return {
+posterEmail: userEmail,
+providerName: els.providerName.value.trim(),
+serviceArea: els.serviceArea.value.trim(),
+contactPhone: els.contactPhone.value.trim(),
+contactEmail: els.contactEmail.value.trim(),
+title: els.title.value.trim(),
+category: category,
+subType: subType,
+brand: els.brand.value.trim() || null,
+size: els.size.value.trim() || null,
+weight: els.weight.value.trim() || null,
+colour: els.colour.value.trim() || null,
+price: els.price.value.trim(),
+description: els.description.value.trim()
+  };
+}
+function fillForm(post){
+els.providerName.value = post.providerName || "";
+els.serviceArea.value = post.serviceArea || "";
+els.contactPhone.value = post.contactPhone || "";
+els.contactEmail.value = post.contactEmail || "";
+els.title.value = post.title || "";
+els.category.value = post.category || "Mobility Aids";
+if (post.category === "Home Modification Services") {
+els.subTypeWrapper.style.display = "block";
+els.subType.value = post.subType || "";
+} else {
+els.subTypeWrapper.style.display = "none";
+els.subType.value = "";
+}
+els.brand.value = post.brand || "";
+els.size.value = post.size || "";
+els.weight.value = post.weight || "";
+els.colour.value = post.colour || "";
+els.price.value = post.price || "";
+els.description.value = post.description || "";
+renderPhotoPreview(post.photos || []);
+}
+function resetForm(){
+editingId = null;
+selectedFiles = [];
+els.providerName.value = "";
+els.serviceArea.value = "";
+els.contactPhone.value = "";
+els.contactEmail.value = "";
+els.title.value = "";
+els.category.value = "Mobility Aids";
+els.subTypeWrapper.style.display = "none";
+els.subType.value = "";
+els.brand.value = "";
+els.size.value = "";
+els.weight.value = "";
+els.colour.value = "";
+els.price.value = "";
+els.description.value = "";
+els.photoFiles.value = "";
+els.photoPreview.innerHTML = "";
+els.createBtn.style.display = "inline-flex";
+els.updateBtn.style.display = "none";
+els.formTitle.textContent = "Create Assistive Post";
+showFormAlert("Form reset", "info");
+}
+// ---------- PHOTO HANDLING ----------
+function renderPhotoPreview(existingPhotos = []){
+els.photoPreview.innerHTML = "";
+// Show existing photos (from server)
+for (const url of existingPhotos){
+const wrap = document.createElement("div");
+wrap.className = "thumb-wrap";
+wrap.innerHTML = `
+      <img src="${url}" />
+      <button class="remove-photo" data-url="${url}" title="Remove">×</button>
+    `;
+els.photoPreview.appendChild(wrap);
+  }
+// Show newly selected files
+for (let i = 0; i < selectedFiles.length; i++){
+const file = selectedFiles[i];
+const reader = new FileReader();
+reader.onload = (e) => {
+const wrap = document.createElement("div");
+wrap.className = "thumb-wrap";
+wrap.innerHTML = `
+        <img src="${e.target.result}" />
+        <button class="remove-photo" data-index="${i}" title="Remove">×</button>
+      `;
+els.photoPreview.appendChild(wrap);
+    };
+reader.readAsDataURL(file);
+  }
+}
+els.photoFiles.addEventListener("change", (e) => {
+const files = Array.from(e.target.files);
+selectedFiles = [...selectedFiles, ...files];
+if (selectedFiles.length > 6) {
+showFormAlert("Maximum 6 images allowed", "error");
+selectedFiles = selectedFiles.slice(0, 6);
+  }
+renderPhotoPreview(editingId ? [] : []);
+});
+// Delegate remove photo
+els.photoPreview.addEventListener("click", async (e) => {
+if (e.target.classList.contains("remove-photo")){
+const url = e.target.dataset.url;
+const index = e.target.dataset.index;
+if (url && editingId){
+// Remove from server
+if (!confirm("Delete this photo from server?")) return;
+try {
+const res = await fetch(`${API_BASE}/${editingId}/photo`, {
+method: "DELETE",
+headers: {"Content-Type": "application/json"},
+body: JSON.stringify({ photoUrl: url, posterEmail: userEmail })
+        });
+const data = await res.json();
+if (data.success){
+showFormAlert("Photo deleted", "success");
+// Reload post to update
+const postRes = await fetch(`${API_BASE}/${editingId}`);
+const postData = await postRes.json();
+if (postData.success) fillForm(postData.data);
+        } else {
+showFormAlert(data.message || "Failed to delete photo", "error");
+        }
+      } catch (err) {
+showFormAlert("Error deleting photo", "error");
+      }
+    } else if (index !== undefined){
+// Remove from selectedFiles
+selectedFiles.splice(parseInt(index), 1);
+renderPhotoPreview();
+    }
+  }
+});
+// ---------- CREATE POST ----------
+els.createBtn.addEventListener("click", async () => {
+const data = collectForm();
+if (!data) return;
+if (!data.providerName || !data.serviceArea || !data.contactPhone || !data.contactEmail || !data.title || !data.price || !data.description){
+showFormAlert("Provider name, service area, contact phone, email, item title, price, and description are required", "error");
+return;
+  }
+els.createBtn.disabled = true;
+els.createBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Creating...`;
+try {
+// Create post
+const res = await fetch(`${API_BASE}/post`, {
+method: "POST",
+headers: {"Content-Type": "application/json"},
+body: JSON.stringify(data)
     });
+const result = await res.json();
+if (!result.success){
+showFormAlert(result.message || "Failed to create post", "error");
+return;
+    }
+const postId = result.post._id;
+// Upload photos if any
+if (selectedFiles.length > 0){
+const formData = new FormData();
+for (const file of selectedFiles){
+formData.append("photos", file);
+      }
+const photoRes = await fetch(`${API_BASE}/${postId}/photo`, {
+method: "POST",
+body: formData
+      });
+const photoResult = await photoRes.json();
+if (!photoResult.success){
+showFormAlert("Post created but photo upload failed", "error");
+      }
+    }
+showFormAlert("Post created successfully! Awaiting admin approval.", "success");
+resetForm();
+await loadMyPosts();
+  } catch (err) {
+console.error(err);
+showFormAlert("Error creating post", "error");
+  } finally {
+els.createBtn.disabled = false;
+els.createBtn.innerHTML = `<i class="fa-solid fa-plus"></i> Create Post`;
   }
-
-  function resetFilters() {
-      document.getElementById('cat').value = 'all';
-      document.getElementById('brand').value = '';
-      applyFilters();
+});
+// ---------- UPDATE POST ----------
+els.updateBtn.addEventListener("click", async () => {
+if (!editingId) return;
+const data = collectForm();
+if (!data) return;
+if (!data.providerName || !data.serviceArea || !data.contactPhone || !data.contactEmail || !data.title || !data.price || !data.description){
+showFormAlert("Provider name, service area, contact phone, email, item title, price, and description are required", "error");
+return;
   }
-
-  // --- Product Inquiry Logic (Mailto for Contact) ---
-  function inquire(btn){
-    const card = btn.closest('.card');
-    const productName = card.dataset.name || 'Assistive Technology Product';
-    const contactEmail = card.querySelector('a[href^="mailto:"]')?.getAttribute('href')?.replace('mailto:','') || 'info@provider.com';
-    
-    const subject = encodeURIComponent(`Product Inquiry: ${productName}`);
-    const body = encodeURIComponent(`Hello,\n\nI am interested in the ${productName} (Brand: ${card.dataset.brand}).\n\nPlease provide me with information on pricing, NDIS funding options, and availability.\n\nThank you.`);
-    
-    window.location.href = `mailto:${contactEmail}?subject=${subject}&body=${body}`;
+els.updateBtn.disabled = true;
+els.updateBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Saving...`;
+try {
+// Update post data
+const res = await fetch(`${API_BASE}/${editingId}`, {
+method: "PATCH",
+headers: {"Content-Type": "application/json"},
+body: JSON.stringify(data)
+    });
+const result = await res.json();
+if (!result.success){
+showFormAlert(result.message || "Failed to update post", "error");
+return;
+    }
+// Upload new photos if any
+if (selectedFiles.length > 0){
+const formData = new FormData();
+for (const file of selectedFiles){
+formData.append("photos", file);
+      }
+const photoRes = await fetch(`${API_BASE}/${editingId}/photo`, {
+method: "POST",
+body: formData
+      });
+const photoResult = await photoRes.json();
+if (!photoResult.success){
+showFormAlert("Post updated but photo upload failed", "error");
+      }
+    }
+showFormAlert("Post updated successfully!", "success");
+resetForm();
+await loadMyPosts();
+  } catch (err) {
+console.error(err);
+showFormAlert("Error updating post", "error");
+  } finally {
+els.updateBtn.disabled = false;
+els.updateBtn.innerHTML = `<i class="fa-solid fa-floppy-disk"></i> Save Changes`;
   }
-
-  // --- Home Modification Inquiry Logic (Mailto for Contact) ---
-  function openModInquiry(modType) {
-      const subject = encodeURIComponent(`Home Modification Inquiry: ${modType}`);
-      const body = encodeURIComponent(`Hello,\n\nI am seeking a quote and information regarding ${modType} home modification services. Please contact me to discuss this project.\n\nThank you.`);
-
-      // Use a generic email for all home mod inquiries for this example
-      window.location.href = `mailto:homemods@unifiedsupport.com.au?subject=${subject}&body=${body}`;
+});
+els.resetBtn.addEventListener("click", resetForm);
+// ---------- LOAD MY POSTS ----------
+async function loadMyPosts(){
+try {
+const res = await fetch(`${API_BASE}/mine?email=${encodeURIComponent(userEmail)}`);
+const data = await res.json();
+if (!data.success){
+els.postsList.innerHTML = `<div class="alert alert-error">Failed to load posts</div>`;
+return;
+    }
+renderPosts(data.data || []);
+  } catch (err) {
+console.error(err);
+els.postsList.innerHTML = `<div class="alert alert-error">Error loading posts</div>`;
   }
+}
+function renderPosts(posts){
+// Filter by current filter
+let filtered = posts;
+if (currentFilter !== "all"){
+filtered = posts.filter(p => p.status === currentFilter);
+  }
+if (filtered.length === 0){
+els.postsList.innerHTML = `<div class="small muted" style="text-align:center;padding:20px"><i class="fa-solid fa-box-open" style="font-size: 2rem; opacity: 0.5; margin-bottom: 10px;"></i><br>No posts found in the '${currentFilter}' category.</div>`;
+return;
+  }
+els.postsList.innerHTML = "";
+for (const post of filtered){
+const el = document.createElement("div");
+el.className = "post";
+const statusClass = `status-${post.status}`;
+const statusText = post.status.charAt(0).toUpperCase() + post.status.slice(1);
+let categoryDisplay = escapeHtml(post.category || "");
+if (post.subType) {
+categoryDisplay += `: ${escapeHtml(post.subType)}`;
+}
+el.innerHTML = `
+      <div class="status-badge ${statusClass}">${statusText}</div>
+      <strong style="color:var(--text-main);font-size:1.05rem">${escapeHtml(post.title || "(no title)")}</strong>
+      <div class="muted" style="margin-top:4px"><i class="fa-solid fa-location-dot" style="margin-right: 5px;"></i>${escapeHtml(post.serviceArea||"")}</div>
+      <div class="meta">
+        <div class="badge">${categoryDisplay}</div>
+${post.brand ? `<div class="badge">Brand: ${escapeHtml(post.brand)}</div>` : ""}
+      </div>
+${post.size || post.weight || post.colour ? `<div class="meta">
+${post.size ? `<span class="tag">Size: ${escapeHtml(post.size)}</span>` : ""}
+${post.weight ? `<span class="tag">Weight: ${escapeHtml(post.weight)}</span>` : ""}
+${post.colour ? `<span class="tag">Colour: ${escapeHtml(post.colour)}</span>` : ""}
+</div>` : ""}
+      <div class="badge" style="margin-top:10px">Price: ${escapeHtml(post.price || "")}</div>
+      <div style="margin-top:10px;font-size:.9rem; color: var(--text-muted);">${escapeHtml((post.description || "").slice(0,150))}${(post.description||"").length>150?"...":""}</div>
+${post.photos && post.photos.length ? `<div class="thumbs" style="margin-top:8px">${post.photos.map(u=>`<img src="${u}" />`).join("")}</div>` : ""}
+${post.status === "rejected" && post.rejectionNote ? `<div class="note"><i class="fa-solid fa-triangle-exclamation" style="margin-right: 5px;"></i>Rejection reason: ${escapeHtml(post.rejectionNote)}</div>` : ""}
+      <div class="actions">
+        <button class="btn-base btn-ghost" data-edit="${post._id}"><i class="fa-solid fa-pen-to-square"></i> Edit</button>
+        <button class="btn-base btn-warn" data-delete="${post._id}"><i class="fa-solid fa-trash-can"></i> Delete</button>
+${post.status === "approved" ? `<a href="/assistive.html?id=${post._id}" target="_blank" class="btn-base btn-primary"><i class="fa-solid fa-eye"></i> View Public</a>` : ""}
+${post.interested && post.interested.length > 0 ? `<button class="btn-base btn-ok" data-interested="${post._id}"><i class="fa-solid fa-user-check"></i> Interested (${post.interested.length})</button>` : ""}
+      </div>
+      <div style="margin-top:8px;font-size:.8rem;color:var(--text-muted)">
+        <i class="fa-solid fa-calendar-days" style="margin-right: 3px;"></i> Created: ${new Date(post.createdAt).toLocaleString()} | Updated: ${new Date(post.updatedAt).toLocaleString()}
+      </div>
+    `;
+els.postsList.appendChild(el);
+  }
+// Attach event handlers
+els.postsList.querySelectorAll("[data-edit]").forEach(btn => {
+btn.addEventListener("click", async (e) => {
+const id = e.currentTarget.dataset.edit;
+await loadPostForEdit(id);
+    });
+  });
+els.postsList.querySelectorAll("[data-delete]").forEach(btn => {
+btn.addEventListener("click", async (e) => {
+const id = e.currentTarget.dataset.delete;
+await deletePost(id);
+    });
+  });
+els.postsList.querySelectorAll("[data-interested]").forEach(btn => {
+btn.addEventListener("click", async (e) => {
+const id = e.currentTarget.dataset.interested;
+await viewInterestedUsers(id);
+    });
+  });
+}
+// ---------- EDIT POST ----------
+async function loadPostForEdit(id){
+try {
+const res = await fetch(`${API_BASE}/${id}`);
+const data = await res.json();
+if (!data.success){
+showFormAlert("Failed to load post", "error");
+return;
+    }
+editingId = id;
+selectedFiles = [];
+fillForm(data.data);
+els.createBtn.style.display = "none";
+els.updateBtn.style.display = "inline-flex";
+els.formTitle.textContent = "Edit Assistive Post";
+// Scroll to form
+document.getElementById("formCard").scrollIntoView({behavior: "smooth"});
+showFormAlert("Post loaded for editing", "info");
+  } catch (err) {
+console.error(err);
+showFormAlert("Error loading post", "error");
+  }
+}
+// ---------- DELETE POST ----------
+async function deletePost(id){
+if (!confirm("Are you sure you want to delete this post? This cannot be undone.")){
+return;
+  }
+try {
+const res = await fetch(`${API_BASE}/${id}`, {
+method: "DELETE",
+headers: {"Content-Type": "application/json"},
+body: JSON.stringify({ posterEmail: userEmail })
+    });
+const data = await res.json();
+if (data.success){
+showStatus("Post deleted successfully", "success");
+await loadMyPosts();
+    } else {
+showStatus(data.message || "Failed to delete post", "error");
+    }
+  } catch (err) {
+console.error(err);
+showStatus("Error deleting post", "error");
+  }
+}
+// ---------- VIEW INTERESTED USERS ----------
+async function viewInterestedUsers(id){
+try {
+const res = await fetch(`${API_BASE}/${id}/interested?posterEmail=${encodeURIComponent(userEmail)}`);
+const data = await res.json();
+if (!data.success){
+alert("Failed to load interested users");
+return;
+    }
+const users = data.data || [];
+if (users.length === 0){
+alert("No interested users yet");
+return;
+    }
+let msg = "Interested Users:\n\n";
+users.forEach((u, i) => {
+msg += `${i+1}. ${u.name}\n`;
+msg += ` Email: ${u.email || "N/A"}\n`;
+msg += ` Phone: ${u.phone || "N/A"}\n`;
+msg += ` Message: ${u.message || "N/A"}\n`;
+msg += ` Date: ${new Date(u.createdAt).toLocaleString()}\n\n`;
+    });
+alert(msg);
+  } catch (err) {
+console.error(err);
+alert("Error loading interested users");
+  }
+}
+// ---------- FILTER BUTTONS ----------
+document.querySelectorAll(".filter-btn").forEach(btn => {
+btn.addEventListener("click", (e) => {
+document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+e.currentTarget.classList.add("active");
+currentFilter = e.currentTarget.dataset.filter;
+loadMyPosts();
+  });
+});
+// ---------- REFRESH ----------
+document.getElementById("refreshBtn").addEventListener("click", loadMyPosts);
+// ---------- INIT ----------
+init();
 </script>
 </body>
 </html>

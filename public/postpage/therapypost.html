@@ -1,953 +1,780 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
-  <meta charset="utf-8" />
-  <title>Post Therapy Provider • Therapy & Allied Health</title>
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
-  <style>
-    /* ---------- UNIFIED LIGHT THEME VARIABLES (Blue/Aqua Accent) ---------- */
-    :root{
-      --primary: #0088cc; /* Darker Aqua Blue for contrast */
-      --accent: #7d2ae8; /* Purple/Indigo */
-      --bg: #f0f2f5; /* Light Grey Background */
-      --card: #ffffff; /* White Card Background */
-      --muted: #6b7787; /* Dark Grey Muted Text */
-      --text-main: #1f2937; /* Dark Text */
-      --ok: #34a853; /* Green */
-      --danger: #d93025; /* Red */
-      --warning: #fbbc05; /* Yellow */
-      --glass: rgba(0,0,0,0.03);
-      --badge-bg: rgba(0,0,0,0.05);
-      --gradient: linear-gradient(135deg, var(--primary), var(--accent));
-      --text-header: #1f2937;
-      --input-bg: #ffffff;
-      --border-color: rgba(0,0,0,0.1);
-      --shadow-color: rgba(0,0,0,0.1);
+<meta charset="utf-8" />
+<title>Post Therapy Services • Unified Support</title>
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<style>
+/* ---------- UNIFIED THEME VARIABLES (Light Mode Only) ---------- */
+:root {
+/* Base Colors */
+--primary: #4f46e5; /* Indigo */
+--accent: #ec4899; /* Pink */
+--gradient: linear-gradient(135deg, var(--primary), var(--accent));
+/* Backgrounds & Surfaces */
+--bg-body: #f8fafc; /* Light Gray/Off-White */
+--bg-card: rgba(255, 255, 255, 0.95); /* Near-White (Glass effect on top) */
+--bg-glass: rgba(255, 255, 255, 0.9);
+/* Text & Borders */
+--text-main: #0f172a; /* Dark Slate */
+--text-muted: #64748b; /* Medium Gray */
+--border: 1px solid rgba(0, 0, 0, 0.1);
+--radius: 20px;
+--shadow: 0 10px 40px -10px rgba(0,0,0,0.08);
+--font: 'Outfit', sans-serif;
+/* Status Colors */
+--ok: #10b981; /* Green */
+--danger: #ef4444; /* Red */
+--warning: #f59e0b; /* Amber */
+--info: #3b82f6; /* Blue */
+/* Component-specific */
+--badge-bg: rgba(79, 70, 229, 0.05); /* Light Primary Tint */
     }
-    *{box-sizing:border-box}
-    body{
-      font-family: "Segoe UI", Arial, Helvetica, sans-serif;
-      background: var(--bg);
-      color: var(--text-main);
-      margin: 0;
-      min-height: 100vh;
-      padding: 30px 5vw; 
-      -webkit-font-smoothing:antialiased;
+/* ---------- RESET & BASE ---------- */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+font-family: var(--font);
+background: var(--bg-body);
+color: var(--text-main);
+line-height: 1.6;
+min-height: 100vh;
+padding: 30px 5vw;
+/* Remove the dark gradient background */
+background-image: none;
+-webkit-font-smoothing:antialiased;
     }
-
-    /* ---------- HEADER & BRANDING ---------- */
-    header{
-      display:flex;
-      gap:20px;
-      align-items:center;
-      justify-content:space-between;
-      margin-bottom:30px;
-      padding-bottom:15px;
-      border-bottom: 1px solid var(--border-color);
-      flex-wrap:wrap;
+/* ---------- HEADER & BRANDING ---------- */
+header{
+display:flex;
+gap:20px;
+align-items:center;
+justify-content:space-between;
+margin-bottom:30px;
+padding-bottom:20px;
+border-bottom: var(--border);
+flex-wrap:wrap;
     }
-    .brand{
-      display:flex; gap:12px; align-items:center;
+.brand{
+display:flex; gap:12px; align-items:center;
     }
-    .logo{
-      width:46px; height:46px; border-radius:12px; 
-      background:var(--gradient);
-      display:grid; place-items:center; color:#fff; font-weight:800; 
-      box-shadow: 0 4px 18px rgba(0,0,0,0.2); /* Lighter shadow */
-      font-size: 1.2rem;
+.logo{
+width:46px; height:46px; border-radius:10px;
+background:var(--gradient);
+display:grid; place-items:center; color:white; font-weight:700;
+box-shadow: 0 4px 18px rgba(236, 72, 153, 0.3);
+font-size: 1.2rem;
     }
-    .user-info{
-      background:var(--card);padding:10px 16px;border-radius:10px; 
-      font-size:.9rem;color:var(--muted);
-      border: 1px solid var(--border-color);
-      box-shadow: 0 2px 4px var(--shadow-color);
+.user-info{
+background:var(--bg-card);
+backdrop-filter: blur(8px);
+padding:8px 14px;
+border-radius:12px;
+font-size:.9rem;
+color:var(--text-muted);
+border: var(--border);
     }
-
-    /* ---------- LAYOUT & CARDS ---------- */
-    .wrap{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:1fr 480px;gap:25px} 
-    .card{
-        background:var(--card);padding:25px;border-radius:15px;
-        border:1px solid var(--border-color);
-        box-shadow: 0 4px 12px var(--shadow-color);
-    } 
-    
-    h1{color:var(--text-header);font-size:1.6rem;margin:0 0 8px 0}
-    h2{color:var(--text-header);font-size:1.25rem;margin:0}
-    .muted{color:var(--muted);font-size:.95rem}
-    label{display:block;margin-top:15px;color:var(--text-main);font-size:.95rem;font-weight:600} 
-    
-    input[type="text"], input[type="email"], input[type="tel"], input[type="date"], select, textarea{
-      width:100%; padding:12px;border-radius:10px;border:1px solid rgba(0,0,0,0.2); 
-      background:var(--input-bg);color:var(--text-main);margin-top:8px;
-      transition: border-color 0.3s;
+.page-title h1 { font-size: 1.8rem; background: var(--gradient); -webkit-background-clip: text; color: transparent; font-weight: 700; }
+.page-title p { color: var(--text-muted); font-size: 0.95rem; }
+/* ---------- LAYOUT & CARD ---------- */
+.container { max-width: 1200px; margin: 0 auto; }
+.wrap{
+display:grid;
+grid-template-columns:1fr 480px;
+gap:25px;
     }
-    input:focus, textarea:focus, select:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 2px rgba(0, 136, 204, 0.2); }
-    textarea{min-height:96px; resize:vertical}
-    
-    .row{display:flex;gap:12px; margin-top: 15px;} 
-    .row > *{flex:1}
-
-    /* ---------- BUTTONS ---------- */
-    .btn{
-      background:var(--gradient);border:none;padding:12px 18px;border-radius:12px;
-      color:#fff;cursor:pointer;margin-top:15px;font-weight:700;
-      display: inline-flex; align-items: center; gap: 8px; transition: 0.3s;
-      box-shadow: 0 4px 10px rgba(125, 42, 232, 0.2);
+.card{
+background:var(--bg-card);
+backdrop-filter: blur(12px);
+padding:24px;
+border-radius:var(--radius);
+border:var(--border);
+box-shadow: var(--shadow);
     }
-    .btn:hover{transform: translateY(-1px); box-shadow: 0 6px 15px rgba(125, 42, 232, 0.3);}
-
-    .btn:disabled{opacity:0.5;cursor:not-allowed;box-shadow:none;transform:none;}
-    .btn.ghost{
-      background:transparent;
-      border:1px solid var(--muted);
-      color:var(--muted);
-      box-shadow:none;
+h1{font-size: 1.75rem; font-weight: 700; margin:0 0 8px 0; color: var(--text-main);}
+h2{font-size: 1.25rem; font-weight: 600; margin:0; color:var(--text-main);}
+.muted{color:var(--text-muted);font-size:.95rem}
+/* ---------- FORM ELEMENTS ---------- */
+label{display:block;margin-top:15px;color:var(--text-main);font-size:.95rem;font-weight:500}
+input[type="text"], input[type="email"], input[type="tel"], input[type="date"], select, textarea{
+width:100%;
+padding:12px;
+border-radius:12px;
+border:1px solid rgba(0,0,0,.1); /* Light border */
+background:white;
+color:var(--text-main);
+margin-top:8px;
+transition: border-color 0.3s;
     }
-    .btn.ghost:hover{border-color:var(--primary);color:var(--primary); background:rgba(0, 136, 204, 0.05); transform:none}
-    
-    .btn.warn{background:var(--danger);color:#fff;box-shadow: 0 4px 10px rgba(217, 48, 37, 0.2);}
-    .btn.warn:hover{transform: translateY(-1px); box-shadow: 0 6px 15px rgba(217, 48, 37, 0.3);}
-
-    .btn.ok{background:var(--ok);color:#fff;box-shadow: 0 4px 10px rgba(52, 168, 83, 0.2);}
-    .btn.ok:hover{transform: translateY(-1px); box-shadow: 0 6px 15px rgba(52, 168, 83, 0.3);}
-
-    /* ---------- LISTINGS & PREVIEWS ---------- */
-    .small{font-size:.9rem;color:var(--muted)}
-    .posts{max-height:72vh;overflow-y:auto;padding:6px; margin-top: 15px;} 
-    .post{padding:18px;border-radius:12px;background:#fcfcfc;margin-bottom:15px;border:1px solid var(--border-color);position:relative; box-shadow: 0 2px 8px var(--shadow-color);}
-    
-    .thumbs{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap} 
-    .thumbs .thumb-wrap{position:relative;display:inline-block}
-    .thumbs img{height:70px;width:70px;border-radius:10px;object-fit:cover; border: 1px solid var(--border-color)} 
-    
-    .thumbs .remove-photo{
-      position:absolute;top:-8px;right:-8px;background:var(--danger);color:#fff;
-      border:2px solid var(--card);border-radius:50%;width:22px;height:22px;cursor:pointer;
-      font-size:12px;display:grid;place-items:center;
+input:focus, textarea:focus, select:focus { border-color: var(--primary); outline: none; background: #fff; }
+textarea{min-height:120px; resize:vertical}
+.row{display:flex;gap:15px; margin-top: 15px;}
+.row > *{flex:1}
+/* Checkbox Tags */
+.checkbox-tags{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+.checkbox-tags .tag{
+display: inline-flex;
+align-items: center;
+cursor: pointer;
+font-size: 0.9rem;
+padding: 8px 14px;
+border-radius: 50px;
+background: #fff;
+color: var(--text-muted);
+border: 1px solid var(--text-muted);
+transition: background 0.2s, border-color 0.2s, color 0.2s;
     }
-
-    .meta{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}
-    .badge{background:var(--badge-bg);color:var(--text-main);padding:6px 12px;border-radius:999px;font-size:.85rem;font-weight:500;} 
-    .tag{background:rgba(0,0,0,0.08);padding:6px 10px;border-radius:8px;color:var(--text-main);font-size:.85rem; margin-right: 4px; display: inline-block; margin-bottom: 4px;} 
-
-    .actions{display:flex;gap:10px;margin-top:15px;flex-wrap:wrap} 
-    .actions .btn{margin-top:0; padding: 8px 14px; font-size: .9rem; border-radius: 8px; font-weight: 600;}
-
-    .note{background:rgba(217, 48, 37, 0.1);padding:10px;border-radius:10px;margin-top:10px;color:var(--danger);border: 1px solid rgba(217, 48, 37, 0.3);}
-
-    .status-badge{
-      position:absolute;top:15px;right:15px;padding:8px 14px;border-radius:8px; 
-      font-size:.85rem;font-weight:700;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+.checkbox-tags input[type="checkbox"]{
+opacity: 0;
+position: absolute;
     }
-    .status-pending{background:var(--warning);color:var(--text-main)}
-    .status-approved{background:var(--ok);color:#fff}
-    .status-rejected{background:var(--danger);color:#fff}
-
-    .alert{padding:12px;border-radius:10px;margin-bottom:15px; border: 1px solid;}
-    .alert-success{background:rgba(52, 168, 83, 0.1);color:var(--ok);border-color:var(--ok)}
-    .alert-error{background:rgba(217, 48, 37, 0.1);color:var(--danger);border-color:var(--danger)}
-    .alert-info{background:rgba(0, 136, 204, 0.1);color:var(--primary);border-color:var(--primary)}
-
-    footer{margin-top:30px;color:var(--muted);font-size:.85rem;text-align:center}
-    
-    /* Filter Buttons */
-    .filter-btn-group{margin-top:10px;display:flex;gap:8px}
-    .filter-btn{
-      background:var(--card);
-      border:1px solid var(--border-color);
-      color:var(--muted);
-      padding:8px 14px;
-      border-radius:8px;
-      cursor:pointer;
-      font-size:.9rem;
-      transition: all 0.2s;
+.checkbox-tags input[type="checkbox"]:checked + span {
+background: var(--primary);
+color: white;
+border-color: var(--primary);
+padding: 8px 14px;
     }
-    .filter-btn:hover:not(.active) {
-        border-color: var(--primary);
-        color: var(--primary);
+/* ---------- BUTTONS (Unified Theme) ---------- */
+.btn-base {
+border: none;
+padding: 12px 24px;
+border-radius: 12px;
+font-weight: 600;
+cursor: pointer;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+gap: 8px;
+transition: 0.3s;
+font-size: 0.95rem;
+text-decoration: none; /* Ensure compatibility if used as anchor */
     }
-    .filter-btn.active{
-      background:linear-gradient(45deg,var(--primary),var(--accent));
-      color:#fff;
-      border:none;
-      font-weight:700;
+.btn-primary {
+background: var(--gradient);
+color: white;
+box-shadow: 0 4px 15px rgba(236, 72, 153, 0.3);
     }
-
-    @media (max-width:1000px){
-      .wrap{grid-template-columns:1fr; gap: 30px;}
-      header{flex-direction:column;align-items:flex-start;gap:12px}
-      body { padding: 20px; }
-      .posts{max-height: unset;}
+.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(236, 72, 153, 0.4); }
+.btn-ghost {
+background: transparent;
+border: 1px solid var(--text-muted);
+color: var(--text-muted);
     }
-
-    .loading{text-align:center;padding:20px;color:var(--muted)}
-    .spinner{
-      border:3px solid var(--border-color);
-      border-top:3px solid var(--primary);
-      border-radius:50%;width:40px;height:40px;
-      animation:spin 1s linear infinite;margin:0 auto;
+.btn-ghost:hover { border-color: var(--primary); color: var(--primary); background: rgba(79, 70, 229, 0.05); }
+.btn-ok {background: var(--ok); color: white;}
+.btn-warn {background: var(--danger); color: white;}
+.btn:disabled{opacity:0.6;cursor:not-allowed}
+.small{font-size:.9rem;color:var(--text-muted)}
+/* ---------- POST LISTING & STATUS ---------- */
+.posts{max-height: calc(100vh - 350px); overflow-y: auto; padding: 6px; margin-top: 15px;}
+.post{
+padding:15px;
+border-radius:12px;
+background:white; /* Pure white background for list items */
+margin-bottom:15px;
+border:var(--border);
+position:relative;
+transition: transform 0.2s;
+box-shadow: 0 2px 10px rgba(0,0,0,0.05);
     }
-    @keyframes spin{to{transform:rotate(360deg)}}
-  </style>
+.post:hover{transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.1);}
+.thumbs{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.thumbs .thumb-wrap{position:relative;display:inline-block}
+.thumbs img{height:60px;width:60px;border-radius:8px;object-fit:cover;border: 1px solid rgba(0, 0, 0, 0.1);}
+.thumbs .remove-photo{
+position:absolute;top:-6px;right:-6px;background:var(--danger);color:#fff;
+border:none;border-radius:50%;width:20px;height:20px;cursor:pointer;
+font-size:12px;display:grid;place-items:center;
+    }
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.badge{
+background:var(--badge-bg);
+color:var(--primary);
+padding:6px 12px;
+border-radius:50px;
+font-size:.8rem;
+font-weight: 500;
+    }
+.tag{ /* Accessibility Features Tag */
+background:rgba(236, 72, 153, 0.1); /* Accent tint */
+color:var(--accent);
+padding:6px 12px;
+border-radius:50px;
+font-size:.8rem;
+font-weight: 500;
+    }
+.actions{display:flex;gap:10px;margin-top:15px;flex-wrap:wrap}
+.note{background:rgba(239, 68, 68, 0.05);padding:10px;border-radius:8px;margin-top:10px;color:var(--danger);border: 1px solid rgba(239, 68, 68, 0.2);}
+.status-badge{
+position:absolute;top:15px;right:15px;padding:6px 12px;border-radius:6px;
+font-size:.85rem;font-weight:600;
+    }
+.status-pending{background:var(--warning);color:var(--text-main);}
+.status-approved{background:var(--ok);color:white;}
+.status-rejected{background:var(--danger);color:white;}
+/* ---------- ALERTS & LOADING (Unified Theme) ---------- */
+.alert{padding:12px;border-radius:8px;margin-bottom:12px; font-size: 0.9rem;}
+.alert-success{background:rgba(16, 185, 129, 0.1);color:var(--ok);border:1px solid var(--ok)}
+.alert-error{background:rgba(239, 68, 68, 0.1);color:var(--danger);border:1px solid var(--danger)}
+.alert-info{background:rgba(59, 130, 246, 0.1);color:var(--primary);border:1px solid var(--primary)}
+footer{margin-top:30px;color:var(--text-muted);font-size:.85rem;text-align:center}
+@media (max-width:1000px){
+.wrap{grid-template-columns:1fr}
+header{flex-direction:column;align-items:flex-start;gap:12px}
+    }
+.loading{text-align:center;padding:20px;color:var(--text-muted)}
+.spinner{
+border:4px solid rgba(0,0,0,.1);
+border-top:4px solid var(--primary);
+border-radius:50%;width:40px;height:40px;
+animation:spin 1s linear infinite;margin:0 auto;
+    }
+@keyframes spin{to{transform:rotate(360deg)}}
+/* Filter Buttons */
+.filter-btn{
+background:transparent;
+border:1px solid var(--text-muted);
+color:var(--text-muted);
+padding:8px 14px;
+border-radius:50px;
+cursor:pointer;
+font-size:.9rem;
+font-weight: 500;
+transition: all 0.2s;
+    }
+.filter-btn:hover{
+border-color: var(--primary);
+color: var(--primary);
+    }
+.filter-btn.active{
+background:var(--gradient);
+color:white;
+border:none;
+font-weight:600;
+box-shadow: 0 2px 8px rgba(236, 72, 153, 0.3);
+    }
+</style>
 </head>
 <body>
-  <header>
-    <div class="brand">
-      <div class="logo"><i class="fa-solid fa-notes-medical"></i></div>
-      <div>
-        <div style="font-size:1.4rem;font-weight:700; color: var(--text-header);">Therapy Hub</div>
-        <div style="font-size:14px;color:var(--muted)">Post & Manage Your Therapy & Allied Health Services</div>
-      </div>
-    </div>
-    <div class="user-info" id="userInfo">
-      <i class="fa-solid fa-user-circle" style="margin-right: 5px;"></i> <span id="userEmail">Loading...</span>
-    </div>
-  </header>
-
-  <div class="wrap">
-    <div class="card" id="formCard">
-      <h1 id="formTitle"><i class="fa-solid fa-hand-holding-medical" style="margin-right: 8px; color: var(--primary);"></i> Create Therapy Provider Post</h1>
-      <div class="small">All posts require admin approval before going live.</div>
-
-      <div id="formAlert"></div>
-
-      <label for="fullName">Full Name *</label>
-      <input id="fullName" placeholder="Your full name" type="text" required/>
-
-      <label for="locationServed">Location Served *</label>
-      <input id="locationServed" placeholder="City, State" type="text" required/>
-
-      <div class="row">
-        <div>
-          <label for="contactEmail">Contact Email *</label>
-          <input id="contactEmail" type="email" placeholder="your@email.com" required/>
-        </div>
-        <div>
-          <label for="contactNumber">Contact Number</label>
-          <input id="contactNumber" type="tel" placeholder="+61 4XX XXX XXX" />
-        </div>
-      </div>
-
-      <label for="qualifications">Qualifications</label>
-      <input id="qualifications" placeholder="MSc Occupational Therapy, B.S. Psychology, etc." type="text" />
-
-      <label style="margin-top:18px">Services Offered</label>
-      <div style="display:flex;gap:10px;margin-top:8px;flex-wrap:wrap">
-        <label class="tag"><input id="svcOccupational" type="checkbox" style="margin-right:6px"/> Occupational Therapy</label>
-        <label class="tag"><input id="svcSpeech" type="checkbox" style="margin-right:6px"/> Speech Therapy</label>
-        <label class="tag"><input id="svcPhysio" type="checkbox" style="margin-right:6px"/> Physiotherapy</label>
-        <label class="tag"><input id="svcPsychology" type="checkbox" style="margin-right:6px"/> Psychology</label>
-        <label class="tag"><input id="svcCounselling" type="checkbox" style="margin-right:6px"/> Counselling</label>
-        <label class="tag"><input id="svcBehavioural" type="checkbox" style="margin-right:6px"/> Behavioural Support</label>
-      </div>
-
-      <label style="margin-top:18px">Languages Spoken</label>
-      <div style="display:flex;gap:10px;margin-top:8px;flex-wrap:wrap">
-        <label class="tag"><input id="langEnglish" type="checkbox" style="margin-right:6px"/> English</label>
-        <label class="tag"><input id="langSinhala" type="checkbox" style="margin-right:6px"/> Sinhala</label>
-        <label class="tag"><input id="langTamil" type="checkbox" style="margin-right:6px"/> Tamil</label>
-        <label class="tag"><input id="langArabic" type="checkbox" style="margin-right:6px"/> Arabic</label>
-        <label class="tag"><input id="langHindi" type="checkbox" style="margin-right:6px"/> Hindi</label>
-        <label class="tag"><input id="langMandarin" type="checkbox" style="margin-right:6px"/> Mandarin</label>
-      </div>
-
-      <div class="row">
-        <div>
-          <label for="ndis">NDIS Registered</label>
-          <select id="ndis"><option value="no">No</option><option value="yes">Yes</option></select>
-        </div>
-        <div style="flex: 1;">
-            </div>
-      </div>
-
-      <label for="description">Description *</label>
-      <textarea id="description" placeholder="Describe your services, experience, and any additional information..." required></textarea>
-
-      <label style="margin-top:15px">Profile Picture</label>
-      <input id="profileFile" type="file" accept="image/*" />
-      <div id="profilePreview" class="thumbs" style="margin-top:10px"></div>
-
-      <label style="margin-top:15px">Additional Photos (Max 6)</label>
-      <input id="photoFiles" type="file" multiple accept="image/*" />
-      <div id="photoPreview" class="thumbs" style="margin-top:10px"></div>
-
-      <div style="display:flex;gap:10px;margin-top:20px;align-items:center;flex-wrap:wrap">
-        <button id="createBtn" class="btn">
-            <i class="fa-solid fa-plus-circle"></i> Create Post
-        </button>
-        <button id="updateBtn" class="btn ok" style="display:none">
-            <i class="fa-solid fa-save"></i> Save Changes
-        </button>
-        <button id="resetBtn" class="btn ghost">
-            <i class="fa-solid fa-eraser"></i> Reset Form
-        </button>
-      </div>
-
-      <div id="status" style="margin-top:15px"></div>
-    </div>
-
-    <div class="card">
-      <div style="display:flex;gap:10px;align-items:center;justify-content:space-between">
-        <h2 style="margin:0;"><i class="fa-solid fa-list-check" style="margin-right: 5px; color: var(--primary);"></i> My Posts</h2>
-        <button id="refreshBtn" class="btn ghost" style="margin:0; padding: 8px 14px;">
-            <i class="fa-solid fa-sync-alt"></i> Refresh
-        </button>
-      </div>
-
-      <div class="filter-btn-group">
-        <button class="filter-btn active" data-filter="all">All</button>
-        <button class="filter-btn" data-filter="pending">Pending</button>
-        <button class="filter-btn" data-filter="approved">Approved</button>
-        <button class="filter-btn" data-filter="rejected">Rejected</button>
-      </div>
-
-      <div class="posts" id="postsList">
-        <div class="loading">
-          <div class="spinner"></div>
-          <div style="margin-top:10px">Loading your posts...</div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <footer>
-    Your posts will be reviewed by admin before appearing publicly. You can edit or delete your posts anytime.
-  </footer>
-
+<div class="container">
+<header>
+<div class="brand">
+<div class="logo"><i class="fa-solid fa-user-doctor"></i></div>
+<div class="page-title">
+<h1>Therapy Post Hub</h1>
+<p>Post & Manage Your Therapy Services</p>
+</div>
+</div>
+<div class="user-info" id="userInfo">
+<i class="fa-solid fa-user" style="margin-right: 5px;"></i> <span id="userEmail">Loading...</span>
+</div>
+</header>
+<div class="wrap">
+<div class="card" id="formCard">
+<h1 id="formTitle">Create Therapy Post</h1>
+<div class="small">All posts require admin approval before going live.</div>
+<div id="formAlert"></div>
+<label for="fullName">Full Name *</label>
+<input id="fullName" placeholder="e.g., Dr. Jane Smith" type="text" required/>
+<label for="qualifications">Qualifications *</label>
+<textarea id="qualifications" placeholder="e.g., Bachelor of Occupational Therapy, Registered with AHPRA..." required></textarea>
+<label for="locationServed">Location Served *</label>
+<input id="locationServed" placeholder="Suburb, State" type="text" required/>
+<div class="row">
+<div>
+<label for="contactPhone">Contact Phone *</label>
+<input id="contactPhone" placeholder="e.g., 0412 345 678" type="tel" required/>
+</div>
+<div>
+<label for="contactEmail">Contact Email *</label>
+<input id="contactEmail" placeholder="e.g., jane@therapy.com" type="email" required/>
+</div>
+</div>
+<label for="languages">Languages Spoken (Optional, comma-separated)</label>
+<input id="languages" placeholder="e.g., English, Spanish, Mandarin" type="text"/>
+<label style="margin-top:12px">Services Offered *</label>
+<div class="checkbox-tags">
+<label class="tag">
+<input id="servOccupational" type="checkbox" style="margin-right:6px"/>
+<span><i class="fa-solid fa-hands"></i> Occupational Therapy</span>
+</label>
+<label class="tag">
+<input id="servSpeech" type="checkbox" style="margin-right:6px"/>
+<span><i class="fa-solid fa-comment-medical"></i> Speech Therapy</span>
+</label>
+<label class="tag">
+<input id="servPhysio" type="checkbox" style="margin-right:6px"/>
+<span><i class="fa-solid fa-running"></i> Physiotherapy</span>
+</label>
+<label class="tag">
+<input id="servPsychology" type="checkbox" style="margin-right:6px"/>
+<span><i class="fa-solid fa-brain"></i> Psychology</span>
+</label>
+<label class="tag">
+<input id="servCounselling" type="checkbox" style="margin-right:6px"/>
+<span><i class="fa-solid fa-comments"></i> Counselling</span>
+</label>
+<label class="tag">
+<input id="servBehavioural" type="checkbox" style="margin-right:6px"/>
+<span><i class="fa-solid fa-user-check"></i> Behavioural Support</span>
+</label>
+</div>
+<label for="description">Description *</label>
+<textarea id="description" placeholder="Describe your services, experience, etc..." required></textarea>
+<label style="margin-top:8px" for="photoFiles">Profile Picture (Optional)</label>
+<input id="photoFiles" type="file" accept="image/*" />
+<div id="photoPreview" class="thumbs" style="margin-top:8px"></div>
+<div style="display:flex;gap:10px;margin-top:20px;align-items:center;flex-wrap:wrap">
+<button id="createBtn" class="btn-base btn-primary"><i class="fa-solid fa-plus"></i> Create Post</button>
+<button id="updateBtn" class="btn-base btn-ok" style="display:none"><i class="fa-solid fa-floppy-disk"></i> Save Changes</button>
+<button id="resetBtn" class="btn-base btn-ghost"><i class="fa-solid fa-rotate-left"></i> Reset Form</button>
+</div>
+<div id="status" style="margin-top:10px"></div>
+</div>
+<div class="card">
+<div style="display:flex;gap:8px;align-items:center;justify-content:space-between">
+<h2 style="margin:0;"><i class="fa-solid fa-list-check" style="margin-right:5px; color: var(--primary);"></i> My Posts</h2>
+<button id="refreshBtn" class="btn-base btn-ghost" style="margin:0"><i class="fa-solid fa-rotate-right"></i> Refresh</button>
+</div>
+<div style="margin-top:15px;display:flex;gap:8px; flex-wrap: wrap;">
+<button class="filter-btn active" data-filter="all">All</button>
+<button class="filter-btn" data-filter="pending">Pending</button>
+<button class="filter-btn" data-filter="approved">Approved</button>
+<button class="filter-btn" data-filter="rejected">Rejected</button>
+</div>
+<div class="posts" id="postsList">
+<div class="loading">
+<div class="spinner"></div>
+<div style="margin-top:10px">Loading your posts...</div>
+</div>
+</div>
+</div>
+</div>
+<footer>
+      Your posts will be reviewed by admin before appearing publicly. You can edit or delete your posts anytime.
+</footer>
+</div>
 <script>
 const API_BASE = "/therapy";
 let userEmail = null;
 let editingId = null;
 let selectedFiles = [];
-let profileFile = null;
 let currentFilter = "all";
-
 // ---------- INIT ----------
 async function init(){
-  userEmail = localStorage.getItem("userEmail");
-  if (!userEmail) {
-    userEmail = prompt("Enter your email to continue:");
-    if (!userEmail) {
-      alert("Email is required to post therapy services");
-      window.location.href = "/index.html";
-      return;
+// Get user email from session/cookie (you should implement proper auth)
+// For now, we'll prompt or use localStorage
+userEmail = localStorage.getItem("userEmail");
+if (!userEmail) {
+userEmail = prompt("Enter your email to continue:");
+if (!userEmail) {
+alert("Email is required to post therapy services");
+window.location.href = "/index.html";
+return;
     }
-    localStorage.setItem("userEmail", userEmail);
+localStorage.setItem("userEmail", userEmail);
   }
-  document.getElementById("userEmail").textContent = userEmail;
-  await loadMyPosts();
+document.getElementById("userEmail").textContent = userEmail;
+await loadMyPosts();
 }
-
 // ---------- DOM REFS ----------
 const els = {
-  fullName: document.getElementById("fullName"),
-  locationServed: document.getElementById("locationServed"),
-  contactEmail: document.getElementById("contactEmail"),
-  contactNumber: document.getElementById("contactNumber"),
-  qualifications: document.getElementById("qualifications"),
-  svcOccupational: document.getElementById("svcOccupational"),
-  svcSpeech: document.getElementById("svcSpeech"),
-  svcPhysio: document.getElementById("svcPhysio"),
-  svcPsychology: document.getElementById("svcPsychology"),
-  svcCounselling: document.getElementById("svcCounselling"),
-  svcBehavioural: document.getElementById("svcBehavioural"),
-  langEnglish: document.getElementById("langEnglish"),
-  langSinhala: document.getElementById("langSinhala"),
-  langTamil: document.getElementById("langTamil"),
-  langArabic: document.getElementById("langArabic"),
-  langHindi: document.getElementById("langHindi"),
-  langMandarin: document.getElementById("langMandarin"),
-  ndis: document.getElementById("ndis"),
-  description: document.getElementById("description"),
-  profileFile: document.getElementById("profileFile"),
-  profilePreview: document.getElementById("profilePreview"),
-  photoFiles: document.getElementById("photoFiles"),
-  photoPreview: document.getElementById("photoPreview"),
-  createBtn: document.getElementById("createBtn"),
-  updateBtn: document.getElementById("updateBtn"),
-  resetBtn: document.getElementById("resetBtn"),
-  status: document.getElementById("status"),
-  postsList: document.getElementById("postsList"),
-  formAlert: document.getElementById("formAlert"),
-  formTitle: document.getElementById("formTitle")
+fullName: document.getElementById("fullName"),
+qualifications: document.getElementById("qualifications"),
+locationServed: document.getElementById("locationServed"),
+contactPhone: document.getElementById("contactPhone"),
+contactEmail: document.getElementById("contactEmail"),
+languages: document.getElementById("languages"),
+servOccupational: document.getElementById("servOccupational"),
+servSpeech: document.getElementById("servSpeech"),
+servPhysio: document.getElementById("servPhysio"),
+servPsychology: document.getElementById("servPsychology"),
+servCounselling: document.getElementById("servCounselling"),
+servBehavioural: document.getElementById("servBehavioural"),
+description: document.getElementById("description"),
+photoFiles: document.getElementById("photoFiles"),
+photoPreview: document.getElementById("photoPreview"),
+createBtn: document.getElementById("createBtn"),
+updateBtn: document.getElementById("updateBtn"),
+resetBtn: document.getElementById("resetBtn"),
+status: document.getElementById("status"),
+postsList: document.getElementById("postsList"),
+formAlert: document.getElementById("formAlert"),
+formTitle: document.getElementById("formTitle")
 };
-
 // ---------- HELPERS ----------
 function showStatus(msg, type="info"){
-  els.status.innerHTML = `<div class="alert alert-${type}">${msg}</div>`;
-  setTimeout(() => els.status.innerHTML = "", 5000);
+els.status.innerHTML = `<div class="alert alert-${type}">${msg}</div>`;
+setTimeout(() => els.status.innerHTML = "", 5000);
 }
-
 function showFormAlert(msg, type="info"){
-  els.formAlert.innerHTML = `<div class="alert alert-${type}">${msg}</div>`;
-  setTimeout(() => els.formAlert.innerHTML = "", 5000);
+els.formAlert.innerHTML = `<div class="alert alert-${type}">${msg}</div>`;
+setTimeout(() => els.formAlert.innerHTML = "", 5000);
 }
-
 function escapeHtml(s){
-  if(!s) return "";
-  return s.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
+if(!s) return "";
+return s.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
 }
-
 // ---------- FORM HANDLING ----------
 function collectForm(){
-  return {
-    posterEmail: userEmail,
-    fullName: els.fullName.value.trim(),
-    locationServed: els.locationServed.value.trim(),
-    contactEmail: els.contactEmail.value.trim(),
-    contactNumber: els.contactNumber.value.trim(),
-    qualifications: els.qualifications.value.trim(),
-    servicesOffered: [
-      els.svcOccupational.checked ? "Occupational Therapy" : null,
-      els.svcSpeech.checked ? "Speech Therapy" : null,
-      els.svcPhysio.checked ? "Physiotherapy" : null,
-      els.svcPsychology.checked ? "Psychology" : null,
-      els.svcCounselling.checked ? "Counselling" : null,
-      els.svcBehavioural.checked ? "Behavioural Support" : null
-    ].filter(Boolean),
-    languagesSpoken: [
-      els.langEnglish.checked ? "English" : null,
-      els.langSinhala.checked ? "Sinhala" : null,
-      els.langTamil.checked ? "Tamil" : null,
-      els.langArabic.checked ? "Arabic" : null,
-      els.langHindi.checked ? "Hindi" : null,
-      els.langMandarin.checked ? "Mandarin" : null
-    ].filter(Boolean),
-    ndis: els.ndis.value,
-    description: els.description.value.trim()
+const services = [
+els.servOccupational.checked ? "Occupational Therapy" : null,
+els.servSpeech.checked ? "Speech Therapy" : null,
+els.servPhysio.checked ? "Physiotherapy" : null,
+els.servPsychology.checked ? "Psychology" : null,
+els.servCounselling.checked ? "Counselling" : null,
+els.servBehavioural.checked ? "Behavioural Support" : null
+    ].filter(Boolean);
+if (services.length === 0) {
+showFormAlert("At least one service must be selected", "error");
+return null;
+  }
+const languages = els.languages.value.trim().split(',').map(l => l.trim()).filter(Boolean);
+return {
+posterEmail: userEmail,
+fullName: els.fullName.value.trim(),
+qualifications: els.qualifications.value.trim(),
+locationServed: els.locationServed.value.trim(),
+contactPhone: els.contactPhone.value.trim(),
+contactEmail: els.contactEmail.value.trim(),
+languages: languages.length > 0 ? languages : null,
+services: services,
+description: els.description.value.trim()
   };
 }
-
 function fillForm(post){
-  els.fullName.value = post.fullName || "";
-  els.locationServed.value = post.locationServed || "";
-  els.contactEmail.value = post.contactEmail || "";
-  els.contactNumber.value = post.contactNumber || "";
-  els.qualifications.value = post.qualifications || "";
-  els.svcOccupational.checked = (post.servicesOffered || []).includes("Occupational Therapy");
-  els.svcSpeech.checked = (post.servicesOffered || []).includes("Speech Therapy");
-  els.svcPhysio.checked = (post.servicesOffered || []).includes("Physiotherapy");
-  els.svcPsychology.checked = (post.servicesOffered || []).includes("Psychology");
-  els.svcCounselling.checked = (post.servicesOffered || []).includes("Counselling");
-  els.svcBehavioural.checked = (post.servicesOffered || []).includes("Behavioural Support");
-  els.langEnglish.checked = (post.languagesSpoken || []).includes("English");
-  els.langSinhala.checked = (post.languagesSpoken || []).includes("Sinhala");
-  els.langTamil.checked = (post.languagesSpoken || []).includes("Tamil");
-  els.langArabic.checked = (post.languagesSpoken || []).includes("Arabic");
-  els.langHindi.checked = (post.languagesSpoken || []).includes("Hindi");
-  els.langMandarin.checked = (post.languagesSpoken || []).includes("Mandarin");
-  els.ndis.value = post.ndis || "no";
-  els.description.value = post.description || "";
-  renderProfilePreview(post.profilePicture);
-  renderPhotoPreview(post.photos || []);
+els.fullName.value = post.fullName || "";
+els.qualifications.value = post.qualifications || "";
+els.locationServed.value = post.locationServed || "";
+els.contactPhone.value = post.contactPhone || "";
+els.contactEmail.value = post.contactEmail || "";
+els.languages.value = (post.languages || []).join(", ");
+els.servOccupational.checked = (post.services || []).includes("Occupational Therapy");
+els.servSpeech.checked = (post.services || []).includes("Speech Therapy");
+els.servPhysio.checked = (post.services || []).includes("Physiotherapy");
+els.servPsychology.checked = (post.services || []).includes("Psychology");
+els.servCounselling.checked = (post.services || []).includes("Counselling");
+els.servBehavioural.checked = (post.services || []).includes("Behavioural Support");
+els.description.value = post.description || "";
+renderPhotoPreview(post.photos || []);
 }
-
 function resetForm(){
-  editingId = null;
-  selectedFiles = [];
-  profileFile = null;
-  els.fullName.value = "";
-  els.locationServed.value = "";
-  els.contactEmail.value = "";
-  els.contactNumber.value = "";
-  els.qualifications.value = "";
-  els.svcOccupational.checked = false;
-  els.svcSpeech.checked = false;
-  els.svcPhysio.checked = false;
-  els.svcPsychology.checked = false;
-  els.svcCounselling.checked = false;
-  els.svcBehavioural.checked = false;
-  els.langEnglish.checked = false;
-  els.langSinhala.checked = false;
-  els.langTamil.checked = false;
-  els.langArabic.checked = false;
-  els.langHindi.checked = false;
-  els.langMandarin.checked = false;
-  els.ndis.value = "no";
-  els.description.value = "";
-  els.profileFile.value = "";
-  els.photoFiles.value = "";
-  els.profilePreview.innerHTML = "";
-  els.photoPreview.innerHTML = "";
-  els.createBtn.style.display = "inline-flex";
-  els.updateBtn.style.display = "none";
-  els.formTitle.innerHTML = `<i class="fa-solid fa-hand-holding-medical" style="margin-right: 8px; color: var(--primary);"></i> Create Therapy Provider Post`;
-  showFormAlert("Form reset", "info");
+editingId = null;
+selectedFiles = [];
+els.fullName.value = "";
+els.qualifications.value = "";
+els.locationServed.value = "";
+els.contactPhone.value = "";
+els.contactEmail.value = "";
+els.languages.value = "";
+els.servOccupational.checked = false;
+els.servSpeech.checked = false;
+els.servPhysio.checked = false;
+els.servPsychology.checked = false;
+els.servCounselling.checked = false;
+els.servBehavioural.checked = false;
+els.description.value = "";
+els.photoFiles.value = "";
+els.photoPreview.innerHTML = "";
+els.createBtn.style.display = "inline-flex";
+els.updateBtn.style.display = "none";
+els.formTitle.textContent = "Create Therapy Post";
+showFormAlert("Form reset", "info");
 }
-
-// ---------- PROFILE PICTURE HANDLING ----------
-function renderProfilePreview(profileUrl){
-  els.profilePreview.innerHTML = "";
-  if (profileUrl) {
-    const wrap = document.createElement("div");
-    wrap.className = "thumb-wrap";
-    wrap.innerHTML = `
-      <img src="${profileUrl}" />
-      <button class="remove-photo" data-profile="true" title="Remove"><i class="fa-solid fa-times"></i></button>
-    `;
-    els.profilePreview.appendChild(wrap);
-  }
-}
-
-els.profileFile.addEventListener("change", (e) => {
-  const file = e.target.files[0];
-  if (file) {
-    profileFile = file;
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const wrap = document.createElement("div");
-      wrap.className = "thumb-wrap";
-      wrap.innerHTML = `
-        <img src="${e.target.result}" />
-        <button class="remove-photo" data-new-profile="true" title="Remove"><i class="fa-solid fa-times"></i></button>
-      `;
-      els.profilePreview.innerHTML = "";
-      els.profilePreview.appendChild(wrap);
-    };
-    reader.readAsDataURL(file);
-  }
-});
-
 // ---------- PHOTO HANDLING ----------
 function renderPhotoPreview(existingPhotos = []){
-  els.photoPreview.innerHTML = "";
-  
-  // Render existing photos
-  for (const url of existingPhotos){
-    const wrap = document.createElement("div");
-    wrap.className = "thumb-wrap";
-    wrap.innerHTML = `
+els.photoPreview.innerHTML = "";
+// Show existing photos (from server)
+for (const url of existingPhotos){
+const wrap = document.createElement("div");
+wrap.className = "thumb-wrap";
+wrap.innerHTML = `
       <img src="${url}" />
-      <button class="remove-photo" data-url="${url}" title="Remove"><i class="fa-solid fa-times"></i></button>
+      <button class="remove-photo" data-url="${url}" title="Remove">×</button>
     `;
-    els.photoPreview.appendChild(wrap);
+els.photoPreview.appendChild(wrap);
   }
-
-  // Render new selected files
-  for (let i = 0; i < selectedFiles.length; i++){
-    const file = selectedFiles[i];
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const wrap = document.createElement("div");
-      wrap.className = "thumb-wrap";
-      wrap.innerHTML = `
+// Show newly selected files
+for (let i = 0; i < selectedFiles.length; i++){
+const file = selectedFiles[i];
+const reader = new FileReader();
+reader.onload = (e) => {
+const wrap = document.createElement("div");
+wrap.className = "thumb-wrap";
+wrap.innerHTML = `
         <img src="${e.target.result}" />
-        <button class="remove-photo" data-index="${i}" title="Remove"><i class="fa-solid fa-times"></i></button>
+        <button class="remove-photo" data-index="${i}" title="Remove">×</button>
       `;
-      els.photoPreview.appendChild(wrap);
+els.photoPreview.appendChild(wrap);
     };
-    reader.readAsDataURL(file);
+reader.readAsDataURL(file);
   }
 }
-
 els.photoFiles.addEventListener("change", (e) => {
-  const files = Array.from(e.target.files);
-  
-  // Get current total photos (existing on server + new selections)
-  const existingCount = editingId ? (document.querySelectorAll('#photoPreview img').length - selectedFiles.length) : 0;
-  
-  // Check limit including existing photos
-  if (existingCount + selectedFiles.length + files.length > 6) {
-    showFormAlert("Maximum 6 photos allowed in total (existing + new)", "error");
-    // Only take files up to the limit of 6
-    const availableSlots = 6 - (existingCount + selectedFiles.length);
-    selectedFiles = [...selectedFiles, ...files.slice(0, availableSlots)];
-  } else {
-    selectedFiles = [...selectedFiles, ...files];
+const files = Array.from(e.target.files);
+selectedFiles = [...selectedFiles, ...files];
+if (selectedFiles.length > 1) {
+showFormAlert("Only one profile picture allowed", "error");
+selectedFiles = selectedFiles.slice(0, 1);
   }
-  
-  // Re-render to show new selections. If editing, we rely on the existing photos already rendered.
-  // This is a bit complex in a simplified client-side demo; for simplicity here, we re-render the files.
-  renderPhotoPreview(editingId ? [] : []);
+renderPhotoPreview(editingId ? [] : []);
 });
-
 // Delegate remove photo
-document.addEventListener("click", async (e) => {
-  if (e.target.closest(".remove-photo")){
-    const btn = e.target.closest(".remove-photo");
-    const url = btn.dataset.url;
-    const index = btn.dataset.index;
-    const isProfile = btn.dataset.profile;
-    const isNewProfile = btn.dataset.newProfile;
-    
-    if (isProfile && editingId){
-      // Remove profile from server
-      if (!confirm("Delete profile picture from server?")) return;
-      // Note: Need to implement profile deletion endpoint if required
-      showFormAlert("Profile picture deletion not implemented yet in this demo", "error");
-    } else if (isNewProfile){
-      profileFile = null;
-      els.profilePreview.innerHTML = "";
-      els.profileFile.value = ""; // Clear file input
-    } else if (url && editingId){
-      // Remove photo from server
-      if (!confirm("Delete this photo from server?")) return;
-      try {
-        const res = await fetch(`${API_BASE}/${editingId}/photo`, {
-          method: "DELETE",
-          headers: {"Content-Type": "application/json"},
-          body: JSON.stringify({ photoUrl: url, posterEmail: userEmail })
+els.photoPreview.addEventListener("click", async (e) => {
+if (e.target.classList.contains("remove-photo")){
+const url = e.target.dataset.url;
+const index = e.target.dataset.index;
+if (url && editingId){
+// Remove from server
+if (!confirm("Delete this photo from server?")) return;
+try {
+const res = await fetch(`${API_BASE}/${editingId}/photo`, {
+method: "DELETE",
+headers: {"Content-Type": "application/json"},
+body: JSON.stringify({ photoUrl: url, posterEmail: userEmail })
         });
-        const data = await res.json();
-        if (data.success){
-          showFormAlert("Photo deleted", "success");
-          // Re-load the post to refresh the photo list from the server
-          const postRes = await fetch(`${API_BASE}/${editingId}`);
-          const postData = await postRes.json();
-          if (postData.success) fillForm(postData.data);
+const data = await res.json();
+if (data.success){
+showFormAlert("Photo deleted", "success");
+// Reload post to update
+const postRes = await fetch(`${API_BASE}/${editingId}`);
+const postData = await postRes.json();
+if (postData.success) fillForm(postData.data);
         } else {
-          showFormAlert(data.message || "Failed to delete photo", "error");
+showFormAlert(data.message || "Failed to delete photo", "error");
         }
       } catch (err) {
-        showFormAlert("Error deleting photo", "error");
+showFormAlert("Error deleting photo", "error");
       }
     } else if (index !== undefined){
-      // Remove newly selected file
-      selectedFiles.splice(parseInt(index), 1);
-      // Re-render the new files
-      renderPhotoPreview(editingId ? [] : []);
-      els.photoFiles.value = ""; // Clear file input
+// Remove from selectedFiles
+selectedFiles.splice(parseInt(index), 1);
+renderPhotoPreview();
     }
   }
 });
-
 // ---------- CREATE POST ----------
 els.createBtn.addEventListener("click", async () => {
-  const data = collectForm();
-  if (!data.fullName || !data.locationServed || !data.contactEmail || !data.description){
-    showFormAlert("Full Name, Location Served, Contact Email, and Description are required", "error");
-    return;
+const data = collectForm();
+if (!data) return;
+if (!data.fullName || !data.qualifications || !data.locationServed || !data.contactPhone || !data.contactEmail || !data.description){
+showFormAlert("Full name, qualifications, location served, contact phone, email, and description are required", "error");
+return;
   }
-
-  els.createBtn.disabled = true;
-  els.createBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Creating...`;
-
-  try {
-    // 1. Create Post
-    const res = await fetch(`${API_BASE}/post`, {
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify(data)
+els.createBtn.disabled = true;
+els.createBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Creating...`;
+try {
+// Create post
+const res = await fetch(`${API_BASE}/post`, {
+method: "POST",
+headers: {"Content-Type": "application/json"},
+body: JSON.stringify(data)
     });
-    const result = await res.json();
-    
-    if (!result.success){
-      showFormAlert(result.message || "Failed to create post", "error");
-      return;
+const result = await res.json();
+if (!result.success){
+showFormAlert(result.message || "Failed to create post", "error");
+return;
     }
-
-    const postId = result.post._id;
-
-    // 2. Upload profile if any
-    if (profileFile){
-      const formData = new FormData();
-      formData.append("profile", profileFile);
-      await fetch(`${API_BASE}/${postId}/profile`, {
-        method: "POST",
-        body: formData
-      });
-    }
-
-    // 3. Upload photos if any
-    if (selectedFiles.length > 0){
-      const formData = new FormData();
-      for (const file of selectedFiles){
-        formData.append("photos", file);
+const postId = result.post._id;
+// Upload photos if any
+if (selectedFiles.length > 0){
+const formData = new FormData();
+for (const file of selectedFiles){
+formData.append("photos", file);
       }
-      
-      await fetch(`${API_BASE}/${postId}/photo`, {
-        method: "POST",
-        body: formData
+const photoRes = await fetch(`${API_BASE}/${postId}/photo`, {
+method: "POST",
+body: formData
       });
+const photoResult = await photoRes.json();
+if (!photoResult.success){
+showFormAlert("Post created but photo upload failed", "error");
+      }
     }
-
-    showFormAlert("Post created successfully! Awaiting admin approval.", "success");
-    resetForm();
-    await loadMyPosts();
+showFormAlert("Post created successfully! Awaiting admin approval.", "success");
+resetForm();
+await loadMyPosts();
   } catch (err) {
-    console.error(err);
-    showFormAlert("Error creating post", "error");
+console.error(err);
+showFormAlert("Error creating post", "error");
   } finally {
-    els.createBtn.disabled = false;
-    els.createBtn.innerHTML = `<i class="fa-solid fa-plus-circle"></i> Create Post`;
+els.createBtn.disabled = false;
+els.createBtn.innerHTML = `<i class="fa-solid fa-plus"></i> Create Post`;
   }
 });
-
 // ---------- UPDATE POST ----------
 els.updateBtn.addEventListener("click", async () => {
-  if (!editingId) return;
-  
-  const data = collectForm();
-  if (!data.fullName || !data.locationServed || !data.contactEmail || !data.description){
-    showFormAlert("Full Name, Location Served, Contact Email, and Description are required", "error");
-    return;
+if (!editingId) return;
+const data = collectForm();
+if (!data) return;
+if (!data.fullName || !data.qualifications || !data.locationServed || !data.contactPhone || !data.contactEmail || !data.description){
+showFormAlert("Full name, qualifications, location served, contact phone, email, and description are required", "error");
+return;
   }
-
-  els.updateBtn.disabled = true;
-  els.updateBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Saving...`;
-
-  try {
-    // 1. Update text data
-    const res = await fetch(`${API_BASE}/${editingId}`, {
-      method: "PATCH",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify(data)
+els.updateBtn.disabled = true;
+els.updateBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Saving...`;
+try {
+// Update post data
+const res = await fetch(`${API_BASE}/${editingId}`, {
+method: "PATCH",
+headers: {"Content-Type": "application/json"},
+body: JSON.stringify(data)
     });
-    const result = await res.json();
-    
-    if (!result.success){
-      showFormAlert(result.message || "Failed to update post", "error");
-      return;
+const result = await res.json();
+if (!result.success){
+showFormAlert(result.message || "Failed to update post", "error");
+return;
     }
-
-    // 2. Upload new profile if any
-    if (profileFile){
-      const formData = new FormData();
-      formData.append("profile", profileFile);
-      await fetch(`${API_BASE}/${editingId}/profile`, {
-        method: "POST",
-        body: formData
-      });
-    }
-
-    // 3. Upload new photos if any
-    if (selectedFiles.length > 0){
-      const formData = new FormData();
-      for (const file of selectedFiles){
-        formData.append("photos", file);
+// Upload new photos if any
+if (selectedFiles.length > 0){
+const formData = new FormData();
+for (const file of selectedFiles){
+formData.append("photos", file);
       }
-      
-      await fetch(`${API_BASE}/${editingId}/photo`, {
-        method: "POST",
-        body: formData
+const photoRes = await fetch(`${API_BASE}/${editingId}/photo`, {
+method: "POST",
+body: formData
       });
+const photoResult = await photoRes.json();
+if (!photoResult.success){
+showFormAlert("Post updated but photo upload failed", "error");
+      }
     }
-
-    showFormAlert("Post updated successfully! (Will be re-reviewed if major changes detected)", "success");
-    resetForm();
-    await loadMyPosts();
+showFormAlert("Post updated successfully!", "success");
+resetForm();
+await loadMyPosts();
   } catch (err) {
-    console.error(err);
-    showFormAlert("Error updating post", "error");
+console.error(err);
+showFormAlert("Error updating post", "error");
   } finally {
-    els.updateBtn.disabled = false;
-    els.updateBtn.innerHTML = `<i class="fa-solid fa-save"></i> Save Changes`;
+els.updateBtn.disabled = false;
+els.updateBtn.innerHTML = `<i class="fa-solid fa-floppy-disk"></i> Save Changes`;
   }
 });
-
 els.resetBtn.addEventListener("click", resetForm);
-
 // ---------- LOAD MY POSTS ----------
 async function loadMyPosts(){
-  els.postsList.innerHTML = `<div class="loading"><div class="spinner"></div><div style="margin-top:10px">Loading your posts...</div></div>`;
-
-  try {
-    const res = await fetch(`${API_BASE}/mine?email=${encodeURIComponent(userEmail)}`);
-    const data = await res.json();
-    
-    if (!data.success){
-      els.postsList.innerHTML = `<div class="alert alert-error">Failed to load posts: ${data.message || 'Server error'}</div>`;
-      return;
+try {
+const res = await fetch(`${API_BASE}/mine?email=${encodeURIComponent(userEmail)}`);
+const data = await res.json();
+if (!data.success){
+els.postsList.innerHTML = `<div class="alert alert-error">Failed to load posts</div>`;
+return;
     }
-
-    renderPosts(data.data || []);
+renderPosts(data.data || []);
   } catch (err) {
-    console.error(err);
-    els.postsList.innerHTML = `<div class="alert alert-error">Error loading posts (Check network)</div>`;
+console.error(err);
+els.postsList.innerHTML = `<div class="alert alert-error">Error loading posts</div>`;
   }
 }
-
 function renderPosts(posts){
-  let filtered = posts;
-  if (currentFilter !== "all"){
-    filtered = posts.filter(p => p.status === currentFilter);
+// Filter by current filter
+let filtered = posts;
+if (currentFilter !== "all"){
+filtered = posts.filter(p => p.status === currentFilter);
   }
-
-  if (filtered.length === 0){
-    els.postsList.innerHTML = `<div class="small muted" style="text-align:center;padding:20px">No ${currentFilter} posts found</div>`;
-    return;
+if (filtered.length === 0){
+els.postsList.innerHTML = `<div class="small muted" style="text-align:center;padding:20px"><i class="fa-solid fa-box-open" style="font-size: 2rem; opacity: 0.5; margin-bottom: 10px;"></i><br>No posts found in the '${currentFilter}' category.</div>`;
+return;
   }
-
-  els.postsList.innerHTML = "";
-  
-  for (const post of filtered){
-    const el = document.createElement("div");
-    el.className = "post";
-    
-    const statusClass = `status-${post.status}`;
-    const statusText = post.status.charAt(0).toUpperCase() + post.status.slice(1);
-    
-    el.innerHTML = `
+els.postsList.innerHTML = "";
+for (const post of filtered){
+const el = document.createElement("div");
+el.className = "post";
+const statusClass = `status-${post.status}`;
+const statusText = post.status.charAt(0).toUpperCase() + post.status.slice(1);
+el.innerHTML = `
       <div class="status-badge ${statusClass}">${statusText}</div>
-      <strong style="color:var(--text-header);font-size:1.05rem"><i class="fa-solid fa-user-tie"></i> ${escapeHtml(post.fullName || "(no name)")}</strong>
-      <div class="muted" style="margin-top:4px"><i class="fa-solid fa-map-marker-alt"></i> ${escapeHtml(post.locationServed||"")}</div>
-      <div class="meta">
-        <div class="badge"><i class="fa-solid fa-wheelchair"></i> NDIS: ${post.ndis === 'yes' ? 'Yes' : 'No'}</div>
-        ${post.languagesSpoken && post.languagesSpoken.length ? `<div class="badge"><i class="fa-solid fa-language"></i> ${post.languagesSpoken.join(', ')}</div>` : ''}
-      </div>
-      ${post.servicesOffered && post.servicesOffered.length ? `<div style="margin-top:12px">${post.servicesOffered.map(s=>`<span class="tag">${escapeHtml(s)}</span>`).join(" ")}</div>` : ""}
-      
-      <div class="thumbs" style="margin-top:12px">
-        ${post.profilePicture ? `<img src="${post.profilePicture}" alt="Profile" />` : ""}
-        ${post.photos && post.photos.length ? post.photos.map(u=>`<img src="${u}" alt="Service Photo" />`).join("") : ""}
-      </div>
-      
-      ${post.status === "rejected" && post.rejectionNote ? `<div class="note"><i class="fa-solid fa-ban"></i> Rejection reason: ${escapeHtml(post.rejectionNote)}</div>` : ""}
-      
+      <strong style="color:var(--text-main);font-size:1.05rem">${escapeHtml(post.fullName || "(no name)")}</strong>
+      <div class="muted" style="margin-top:4px"><i class="fa-solid fa-location-dot" style="margin-right: 5px;"></i>${escapeHtml(post.locationServed||"")}</div>
+${post.services && post.services.length ? `<div class="meta">${post.services.map(a=>`<span class="tag">${escapeHtml(a)}</span>`).join(" ")}</div>` : ""}
+      <div style="margin-top:10px;font-size:.9rem; color: var(--text-muted);">${escapeHtml((post.description || "").slice(0,150))}${(post.description||"").length>150?"...":""}</div>
+${post.languages && post.languages.length ? `<div style="margin-top:10px;font-size:.9rem; color: var(--text-muted);">Languages: ${post.languages.map(l => escapeHtml(l)).join(", ")}</div>` : ""}
+${post.photos && post.photos.length ? `<div class="thumbs" style="margin-top:8px">${post.photos.map(u=>`<img src="${u}" />`).join("")}</div>` : ""}
+${post.status === "rejected" && post.rejectionNote ? `<div class="note"><i class="fa-solid fa-triangle-exclamation" style="margin-right: 5px;"></i>Rejection reason: ${escapeHtml(post.rejectionNote)}</div>` : ""}
       <div class="actions">
-        <button class="btn ghost" data-edit="${post._id}">
-            <i class="fa-solid fa-edit"></i> Edit
-        </button>
-        <button class="btn warn" data-delete="${post._id}">
-            <i class="fa-solid fa-trash-alt"></i> Delete
-        </button>
-        ${post.status === "approved" ? `<button class="btn" data-view="${post._id}">
-            <i class="fa-solid fa-eye"></i> View Public
-        </button>` : ""}
-        ${post.interested && post.interested.length > 0 ? `<button class="btn ok" data-interested="${post._id}">
-            <i class="fa-solid fa-heart"></i> Interested (${post.interested.length})
-        </button>` : ""}
+        <button class="btn-base btn-ghost" data-edit="${post._id}"><i class="fa-solid fa-pen-to-square"></i> Edit</button>
+        <button class="btn-base btn-warn" data-delete="${post._id}"><i class="fa-solid fa-trash-can"></i> Delete</button>
+${post.status === "approved" ? `<a href="/therapy.html?id=${post._id}" target="_blank" class="btn-base btn-primary"><i class="fa-solid fa-eye"></i> View Public</a>` : ""}
       </div>
-      <div style="margin-top:8px;font-size:.8rem;color:var(--muted)">
-        <i class="fa-solid fa-calendar-alt"></i> Created: ${new Date(post.createdAt).toLocaleDateString()} | Updated: ${new Date(post.updatedAt).toLocaleDateString()}
+      <div style="margin-top:8px;font-size:.8rem;color:var(--text-muted)">
+        <i class="fa-solid fa-calendar-days" style="margin-right: 3px;"></i> Created: ${new Date(post.createdAt).toLocaleString()} | Updated: ${new Date(post.updatedAt).toLocaleString()}
       </div>
     `;
-    
-    els.postsList.appendChild(el);
+els.postsList.appendChild(el);
   }
-
-  // Attach event handlers
-  els.postsList.querySelectorAll("[data-edit]").forEach(btn => {
-    btn.addEventListener("click", async (e) => {
-      const id = e.currentTarget.dataset.edit;
-      await loadPostForEdit(id);
+// Attach event handlers
+els.postsList.querySelectorAll("[data-edit]").forEach(btn => {
+btn.addEventListener("click", async (e) => {
+const id = e.currentTarget.dataset.edit;
+await loadPostForEdit(id);
     });
   });
-
-  els.postsList.querySelectorAll("[data-delete]").forEach(btn => {
-    btn.addEventListener("click", async (e) => {
-      const id = e.currentTarget.dataset.delete;
-      await deletePost(id);
-    });
-  });
-
-  els.postsList.querySelectorAll("[data-view]").forEach(btn => {
-    btn.addEventListener("click", (e) => {
-      const id = e.currentTarget.dataset.view;
-      // Replace with actual public URL route
-      window.open(`/therapy.html?id=${id}`, "_blank"); 
-    });
-  });
-
-  els.postsList.querySelectorAll("[data-interested]").forEach(btn => {
-    btn.addEventListener("click", async (e) => {
-      const id = e.currentTarget.dataset.interested;
-      await viewInterestedUsers(id);
+els.postsList.querySelectorAll("[data-delete]").forEach(btn => {
+btn.addEventListener("click", async (e) => {
+const id = e.currentTarget.dataset.delete;
+await deletePost(id);
     });
   });
 }
-
 // ---------- EDIT POST ----------
 async function loadPostForEdit(id){
-  try {
-    const res = await fetch(`${API_BASE}/${id}`);
-    const data = await res.json();
-    
-    if (!data.success){
-      showFormAlert("Failed to load post", "error");
-      return;
+try {
+const res = await fetch(`${API_BASE}/${id}`);
+const data = await res.json();
+if (!data.success){
+showFormAlert("Failed to load post", "error");
+return;
     }
-
-    editingId = id;
-    selectedFiles = []; // Clear new files when loading for edit
-    profileFile = null; // Clear new profile file when loading for edit
-    fillForm(data.data);
-    els.createBtn.style.display = "none";
-    els.updateBtn.style.display = "inline-flex";
-    els.formTitle.innerHTML = `<i class="fa-solid fa-edit" style="margin-right: 8px; color: var(--primary);"></i> Edit Therapy Provider Post`;
-    
-    document.getElementById("formCard").scrollIntoView({behavior: "smooth"});
-    showFormAlert("Post loaded for editing", "info");
+editingId = id;
+selectedFiles = [];
+fillForm(data.data);
+els.createBtn.style.display = "none";
+els.updateBtn.style.display = "inline-flex";
+els.formTitle.textContent = "Edit Therapy Post";
+// Scroll to form
+document.getElementById("formCard").scrollIntoView({behavior: "smooth"});
+showFormAlert("Post loaded for editing", "info");
   } catch (err) {
-    console.error(err);
-    showFormAlert("Error loading post", "error");
+console.error(err);
+showFormAlert("Error loading post", "error");
   }
 }
-
 // ---------- DELETE POST ----------
 async function deletePost(id){
-  if (!confirm("Are you sure you want to delete this post? This cannot be undone.")){
-    return;
+if (!confirm("Are you sure you want to delete this post? This cannot be undone.")){
+return;
   }
-
-  try {
-    const res = await fetch(`${API_BASE}/${id}`, {
-      method: "DELETE",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({ posterEmail: userEmail })
+try {
+const res = await fetch(`${API_BASE}/${id}`, {
+method: "DELETE",
+headers: {"Content-Type": "application/json"},
+body: JSON.stringify({ posterEmail: userEmail })
     });
-    const data = await res.json();
-    
-    if (data.success){
-      showStatus("Post deleted successfully", "success");
-      await loadMyPosts();
+const data = await res.json();
+if (data.success){
+showStatus("Post deleted successfully", "success");
+await loadMyPosts();
     } else {
-      showStatus(data.message || "Failed to delete post", "error");
+showStatus(data.message || "Failed to delete post", "error");
     }
   } catch (err) {
-    console.error(err);
-    showStatus("Error deleting post", "error");
+console.error(err);
+showStatus("Error deleting post", "error");
   }
 }
-
-// ---------- VIEW INTERESTED USERS ----------
-async function viewInterestedUsers(id){
-  try {
-    const res = await fetch(`${API_BASE}/${id}/interested?posterEmail=${encodeURIComponent(userEmail)}`);
-    const data = await res.json();
-    
-    if (!data.success){
-      alert("Failed to load interested users");
-      return;
-    }
-
-    const users = data.data || [];
-    if (users.length === 0){
-      alert("No interested users yet");
-      return;
-    }
-
-    let msg = "Interested Users:\n\n";
-    users.forEach((u, i) => {
-      msg += `${i+1}. ${u.name}\n`;
-      msg += `   Email: ${u.email || "N/A"}\n`;
-      msg += `   Phone: ${u.phone || "N/A"}\n`;
-      msg += `   Message: ${u.message || "N/A"}\n`;
-      msg += `   Date: ${new Date(u.createdAt).toLocaleString()}\n\n`;
-    });
-
-    alert(msg);
-  } catch (err) {
-    console.error(err);
-    alert("Error loading interested users");
-  }
-}
-
 // ---------- FILTER BUTTONS ----------
 document.querySelectorAll(".filter-btn").forEach(btn => {
-  btn.addEventListener("click", (e) => {
-    document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
-    e.currentTarget.classList.add("active");
-    currentFilter = e.currentTarget.dataset.filter;
-    loadMyPosts();
+btn.addEventListener("click", (e) => {
+document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+e.currentTarget.classList.add("active");
+currentFilter = e.currentTarget.dataset.filter;
+loadMyPosts();
   });
 });
-
 // ---------- REFRESH ----------
 document.getElementById("refreshBtn").addEventListener("click", loadMyPosts);
-
 // ---------- INIT ----------
 init();
 </script>
