@@ -1,0 +1,192 @@
+// subservers/transport.js
+import express from "express";
+import mongoose from "mongoose";
+import multer from "multer";
+import path from "path";
+import { fileURLToPath } from "url";
+import fs from "fs/promises";
+import nodemailer from "nodemailer";
+
+const router = express.Router();
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const UPLOAD_DIR = path.join(__dirname, "..", "public", "uploads");
+await fs.mkdir(UPLOAD_DIR, { recursive: true });
+
+const storage = multer.diskStorage({
+  destination: (_req, _file, cb) => cb(null, UPLOAD_DIR),
+  filename: (_req, file, cb) => {
+    const safe = `transport-${Date.now()}-${Math.random().toString(36).substr(2, 9)}${path.extname(file.originalname)}`;
+    cb(null, safe);
+  }
+});
+
+const upload = multer({
+  storage,
+  limits: { fileSize: 10 * 1024 * 1024 }, // 10MB per file
+  fileFilter: (_req, file, cb) => {
+    if (/image\/(jpeg|jpg|png|webp|gif)/i.test(file.mimetype)) cb(null, true);
+    else cb(new Error("Only images allowed"));
+  }
+});
+
+const transporter = nodemailer.createTransport({
+  service: "gmail",
+  auth: { user: "orangecoreteam@gmail.com", pass: "apmdxhyeqozxtmsv" }
+});
+
+const TransportSchema = new mongoose.Schema({
+  posterEmail: { type: String, required: true },
+  name: { type: String, required: true },
+  type: { type: String, enum: ["Accessible Transport", "Community Transport", "Vehicle Modifications"], required: true },
+  description: { type: String, required: true },
+  features: { type: String, required: true },
+  serviceArea: { type: String, required: true },
+  contactPhone: { type: String, required: true },
+  contactEmail: { type: String, required: true },
+  photos: [String], // up to 6 photos
+  status: { type: String, enum: ["pending", "approved", "rejected"], default: "pending" },
+  rejectionNote: String,
+  createdAt: { type: Date, default: Date.now },
+  updatedAt: { type: Date, default: Date.now }
+});
+
+const Transport = mongoose.models.Transport || mongoose.model("Transport", TransportSchema);
+
+// ---------- ROUTES ----------
+router.get("/data", (req, res) => res.json({ message: "Transport Services backend ready" }));
+
+// Create post
+router.post("/post", async (req, res) => {
+  try {
+    const data = req.body;
+    const required = ["posterEmail", "name", "type", "description", "features", "serviceArea", "contactPhone", "contactEmail"];
+    for (const f of required) if (!data[f]) return res.status(400).json({ success: false, message: `Missing ${f}` });
+
+    const doc = await Transport.create({ ...data, photos: [] });
+    res.json({ success: true, post: doc });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false, message: "Server error" });
+  }
+});
+
+// Upload up to 6 photos
+router.post("/:id/photo", upload.array("photos", 6), async (req, res) => {
+  try {
+    if (!req.files || req.files.length === 0) return res.status(400).json({ success: false, message: "No files uploaded" });
+    const doc = await Transport.findById(req.params.id);
+    if (!doc) return res.status(404).json({ success: false });
+
+    const newUrls = req.files.map(f => `/uploads/${f.filename}`);
+    doc.photos = [...doc.photos, ...newUrls].slice(0, 6); // enforce max 6
+    doc.updatedAt = new Date();
+    await doc.save();
+
+    res.json({ success: true, photos: doc.photos });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false });
+  }
+});
+
+// Get user's posts
+router.get("/mine", async (req, res) => {
+  const { email } = req.query;
+  if (!email) return res.status(400).json({ success: false });
+  const list = await Transport.find({ posterEmail: email }).sort({ createdAt: -1 });
+  res.json({ success: true, data: list });
+});
+
+// Get single post
+router.get("/:id", async (req, res) => {
+  const doc = await Transport.findById(req.params.id);
+  if (!doc) return res.status(404).json({ success: false });
+  res.json({ success: true, data: doc });
+});
+
+// Update post
+router.patch("/:id", async (req, res) => {
+  const doc = await Transport.findById(req.params.id);
+  if (!doc) return res.status(404).json({ success: false });
+  if (req.body.posterEmail !== doc.posterEmail) return res.status(401).json({ success: false });
+
+  Object.assign(doc, req.body);
+  if (doc.status === "rejected") doc.status = "pending";
+  doc.updatedAt = new Date();
+  await doc.save();
+  res.json({ success: true, post: doc });
+});
+
+// Delete post
+router.delete("/:id", async (req, res) => {
+  const doc = await Transport.findById(req.params.id);
+  if (!doc) return res.status(404).json({ success: false });
+  if (req.body.posterEmail !== doc.posterEmail && !req.body.adminOverride)
+    return res.status(401).json({ success: false });
+
+  for (const url of doc.photos) {
+    try { await fs.unlink(path.join(UPLOAD_DIR, path.basename(url))); } catch (_) {}
+  }
+  await Transport.findByIdAndDelete(req.params.id);
+  res.json({ success: true });
+});
+
+// Delete single photo
+router.delete("/:id/photo", async (req, res) => {
+  const { photoUrl, posterEmail } = req.body;
+  const doc = await Transport.findById(req.params.id);
+  if (!doc || posterEmail !== doc.posterEmail) return res.status(401).json({ success: false });
+
+  doc.photos = doc.photos.filter(p => p !== photoUrl);
+  try { await fs.unlink(path.join(UPLOAD_DIR, path.basename(photoUrl))); } catch (_) {}
+  await doc.save();
+  res.json({ success: true, photos: doc.photos });
+});
+
+// Admin: Get all
+router.get("/admin/all", async (req, res) => {
+  const list = await Transport.find({}).sort({ createdAt: -1 });
+  res.json({ success: true, data: list });
+});
+
+// Admin: Approve
+router.patch("/:id/approve", async (req, res) => {
+  const doc = await Transport.findByIdAndUpdate(req.params.id, { status: "approved", rejectionNote: null }, { new: true });
+  if (!doc) return res.status(404).json({ success: false });
+
+  try {
+    await transporter.sendMail({
+      from: "orangecoreteam@gmail.com",
+      to: doc.posterEmail,
+      subject: "Your Transport Service is LIVE!",
+      text: `Hi ${doc.name},\n\nGreat news! Your transport service in ${doc.serviceArea} has been approved and is now visible to the public.\n\nThank you for helping the community move!`
+    });
+  } catch (e) { console.log("Email failed:", e); }
+
+  res.json({ success: true });
+});
+
+// Admin: Reject
+router.patch("/:id/reject", async (req, res) => {
+  const { note } = req.body;
+  const doc = await Transport.findByIdAndUpdate(req.params.id, {
+    status: "rejected",
+    rejectionNote: note || "No reason provided"
+  }, { new: true });
+  if (!doc) return res.status(404).json({ success: false });
+
+  try {
+    await transporter.sendMail({
+      from: "orangecoreteam@gmail.com",
+      to: doc.posterEmail,
+      subject: "Your Transport Service Post Was Rejected",
+      text: `Reason: ${note || "No reason provided"}\n\nYou may edit and resubmit your listing.`
+    });
+  } catch (e) {}
+
+  res.json({ success: true });
+});
+
+export default router;
