@@ -33,7 +33,7 @@ const upload = multer({
 
 const transporter = nodemailer.createTransport({
   service: "gmail",
-  auth: { user: "orangecoreteam@gmail.com", pass: "apmdxhyeqozxtmsv" }
+  auth: { user: "onsolve.com.au@gmail.com", pass: "cgrayiylfrprbjgh" }
 });
 
 const TherapySchema = new mongoose.Schema({
@@ -166,7 +166,7 @@ router.patch("/:id/approve", async (req, res) => {
 
   try {
     await transporter.sendMail({
-      from: "orangecoreteam@gmail.com",
+      from: "onsolve.com.au@gmail.com",
       to: doc.posterEmail,
       subject: "Your Therapy Services Profile is LIVE!",
       text: `Hi ${doc.fullName},\n\nWonderful news! Your therapy services in ${doc.locationServed} have been approved and are now visible to the public.\n\nThank you for being part of Unified Support!`
@@ -187,7 +187,7 @@ router.patch("/:id/reject", async (req, res) => {
 
   try {
     await transporter.sendMail({
-      from: "orangecoreteam@gmail.com",
+      from: "onsolve.com.au@gmail.com",
       to: doc.posterEmail,
       subject: "Your Therapy Services Post Was Rejected",
       text: `Reason: ${note || "No reason provided"}\n\nYou may edit and resubmit your profile.`

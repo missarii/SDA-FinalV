@@ -34,7 +34,7 @@ const upload = multer({
 // ---------- EMAIL ----------
 const transporter = nodemailer.createTransport({
   service: "gmail",
-  auth: { user: "orangecoreteam@gmail.com", pass: "apmdxhyeqozxtmsv" }
+  auth: { user: "onsolve.com.au@gmail.com", pass: "cgrayiylfrprbjgh" }
 });
 
 // ---------- MONGOOSE MODEL ----------
@@ -117,7 +117,7 @@ router.patch("/:id/approve", async (req, res) => {
 
   try {
     await transporter.sendMail({
-      from: "orangecoreteam@gmail.com",
+      from: "onsolve.com.au@gmail.com",
       to: doc.posterEmail,
       subject: "Your Cleaning Service is LIVE!",
       text: `Great news! "${doc.providerName}" has been approved and is now visible to the public.`
@@ -135,7 +135,7 @@ router.patch("/:id/reject", async (req, res) => {
 
   try {
     await transporter.sendMail({
-      from: "orangecoreteam@gmail.com",
+      from: "onsolve.com.au@gmail.com",
       to: doc.posterEmail,
       subject: "Your Cleaning Service Post Was Rejected",
       text: `Reason: ${note || "No reason provided"}`

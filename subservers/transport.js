@@ -33,7 +33,7 @@ const upload = multer({
 
 const transporter = nodemailer.createTransport({
   service: "gmail",
-  auth: { user: "orangecoreteam@gmail.com", pass: "apmdxhyeqozxtmsv" }
+  auth: { user: "onsolve.com.au@gmail.com", pass: "cgrayiylfrprbjgh" }
 });
 
 const TransportSchema = new mongoose.Schema({
@@ -158,7 +158,7 @@ router.patch("/:id/approve", async (req, res) => {
 
   try {
     await transporter.sendMail({
-      from: "orangecoreteam@gmail.com",
+      from: "onsolve.com.au@gmail.com",
       to: doc.posterEmail,
       subject: "Your Transport Service is LIVE!",
       text: `Hi ${doc.name},\n\nGreat news! Your transport service in ${doc.serviceArea} has been approved and is now visible to the public.\n\nThank you for helping the community move!`
@@ -179,7 +179,7 @@ router.patch("/:id/reject", async (req, res) => {
 
   try {
     await transporter.sendMail({
-      from: "orangecoreteam@gmail.com",
+      from: "onsolve.com.au@gmail.com",
       to: doc.posterEmail,
       subject: "Your Transport Service Post Was Rejected",
       text: `Reason: ${note || "No reason provided"}\n\nYou may edit and resubmit your listing.`

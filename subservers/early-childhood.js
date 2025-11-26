@@ -27,7 +27,7 @@ const upload = multer({ storage });
 // ---------- EMAIL ----------
 const transporter = nodemailer.createTransport({
   service: "gmail",
-  auth: { user: "orangecoreteam@gmail.com", pass: "apmdxhyeqozxtmsv" }
+  auth: { user: "onsolve.com.au@gmail.com", pass: "cgrayiylfrprbjgh" }
 });
 
 // ---------- MONGOOSE MODEL ----------
@@ -115,7 +115,7 @@ router.patch("/:id/approve", async (req, res) => {
   if (!doc) return res.status(404).json({ success: false });
   try {
     await transporter.sendMail({
-      from: "orangecoreteam@gmail.com",
+      from: "onsolve.com.au@gmail.com",
       to: doc.posterEmail,
       subject: "Your ECI listing was approved!",
       text: `Great news! "${doc.name}" is now live.`
@@ -131,7 +131,7 @@ router.patch("/:id/reject", async (req, res) => {
   if (!doc) return res.status(404).json({ success: false });
   try {
     await transporter.sendMail({
-      from: "orangecoreteam@gmail.com",
+      from: "onsolve.com.au@gmail.com",
       to: doc.posterEmail,
       subject: "Your ECI listing was rejected",
       text: `Reason: ${note || "No reason provided"}`

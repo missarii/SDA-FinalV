@@ -58,8 +58,8 @@ const User = mongoose.models.User || mongoose.model("User", UserSchema);
 const transporter = nodemailer.createTransport({
 service: "gmail",
 auth: {
-user: process.env.EMAIL_USER || "orangecoreteam@gmail.com",
-pass: process.env.EMAIL_PASS || "apmdxhyeqozxtmsv"
+user: process.env.EMAIL_USER || "onsolve.com.au@gmail.com",
+pass: process.env.EMAIL_PASS || "cgrayiylfrprbjgh"
   }
 });
 let OTP_STORE = {}; // simple in-memory store (reset on restart)
@@ -71,7 +71,7 @@ if (!email) return res.status(400).json({ success: false, message: "Email requir
 const otp = Math.floor(100000 + Math.random() * 900000).toString();
 OTP_STORE[email] = { otp, createdAt: Date.now() };
 await transporter.sendMail({
-from: process.env.EMAIL_USER || "orangecoreteam@gmail.com",
+from: process.env.EMAIL_USER || "onsolve.com.au@gmail.com",
 to: email,
 subject: "Your OTP",
 text: `Your OTP is ${otp}. It expires in 10 minutes.`

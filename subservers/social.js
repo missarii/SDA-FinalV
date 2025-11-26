@@ -33,7 +33,7 @@ const upload = multer({
 
 const transporter = nodemailer.createTransport({
   service: "gmail",
-  auth: { user: "orangecoreteam@gmail.com", pass: "apmdxhyeqozxtmsv" }
+  auth: { user: "onsolve.com.au@gmail.com", pass: "cgrayiylfrprbjgh" }
 });
 
 const SocialSchema = new mongoose.Schema({
@@ -157,7 +157,7 @@ router.patch("/:id/approve", async (req, res) => {
 
   try {
     await transporter.sendMail({
-      from: "orangecoreteam@gmail.com",
+      from: "onsolve.com.au@gmail.com",
       to: doc.posterEmail,
       subject: "Your Social Program is LIVE!",
       text: `"${doc.activityName}" on ${new Date(doc.date).toLocaleDateString()} at ${doc.location} has been approved and is now public!`
@@ -178,7 +178,7 @@ router.patch("/:id/reject", async (req, res) => {
 
   try {
     await transporter.sendMail({
-      from: "orangecoreteam@gmail.com",
+      from: "onsolve.com.au@gmail.com",
       to: doc.posterEmail,
       subject: "Your Social Program Post Was Rejected",
       text: `Reason: ${note || "No reason provided"}`

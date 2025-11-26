@@ -29,8 +29,8 @@ const upload = multer({ storage });
 const transporter = nodemailer.createTransport({
   service: "gmail",
   auth: {
-    user: "orangecoreteam@gmail.com",
-    pass: "apmdxhyeqozxtmsv"
+    user: "onsolve.com.au@gmail.com",
+    pass: "cgrayiylfrprbjgh"
   }
 });
 
@@ -136,7 +136,7 @@ router.patch("/:id/approve", async (req, res) => {
   if (!doc) return res.status(404).json({ success: false });
   try {
     await transporter.sendMail({
-      from: "orangecoreteam@gmail.com",
+      from: "onsolve.com.au@gmail.com",
       to: doc.posterEmail,
       subject: "Your Assistive Tech post was approved!",
       text: `Your listing "${doc.title}" is now live.`
@@ -153,7 +153,7 @@ router.patch("/:id/reject", authenticate, async (req, res) => {
   if (!doc) return res.status(404).json({ success: false });
   try {
     await transporter.sendMail({
-      from: "orangecoreteam@gmail.com",
+      from: "onsolve.com.au@gmail.com",
       to: doc.posterEmail,
       subject: "Your Assistive Tech post was rejected",
       text: `Reason: ${note || "No reason provided"}`
@@ -238,7 +238,7 @@ router.post("/:id/interest", async (req, res) => {
   await doc.save();
   try {
     await transporter.sendMail({
-      from: "orangecoreteam@gmail.com",
+      from: "onsolve.com.au@gmail.com",
       to: doc.posterEmail,
       subject: `Interest in "${doc.title}"`,
       text: `Name: ${name}\nEmail: ${email}\nPhone: ${phone}\nMessage: ${message}`

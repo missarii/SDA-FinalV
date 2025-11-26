@@ -20,8 +20,8 @@ const router = express.Router();
 const transporter = nodemailer.createTransport({
   service: "gmail",
   auth: {
-    user: "orangecoreteam@gmail.com",
-    pass: "apmdxhyeqozxtmsv"
+    user: "onsolve.com.au@gmail.com",
+    pass: "cgrayiylfrprbjgh"
   }
 });
 
@@ -188,7 +188,7 @@ router.patch("/:id/approve", async (req, res) => {
     // optional email notify
     try {
       await transporter.sendMail({
-        from: "orangecoreteam@gmail.com",
+        from: "onsolve.com.au@gmail.com",
         to: doc.posterEmail,
         subject: "Your accommodation was approved",
         text: `Your listing "${doc.title || "untitled"}" has been approved and is now public.`
@@ -221,7 +221,7 @@ router.patch("/:id/reject", authenticate, async (req, res) => {
     // optional email
     try {
       await transporter.sendMail({
-        from: "orangecoreteam@gmail.com",
+        from: "onsolve.com.au@gmail.com",
         to: doc.posterEmail,
         subject: "Your accommodation was rejected",
         text: `Your listing "${doc.title || "untitled"}" has been rejected. Note from admin: ${doc.rejectionNote}`
@@ -401,7 +401,7 @@ router.post("/:id/interest", async (req, res) => {
     try {
       const mailText = `Someone is interested in your listing "${doc.title || "untitled"}"\n\nName: ${name}\nEmail: ${email || "N/A"}\nPhone: ${phone || "N/A"}\nMessage: ${message || ""}`;
       await transporter.sendMail({
-        from: "orangecoreteam@gmail.com",
+        from: "onsolve.com.au@gmail.com",
         to: doc.posterEmail,
         subject: `Interest in your listing "${doc.title || "untitled"}"`,
         text: mailText
