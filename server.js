@@ -6,20 +6,45 @@ import cors from "cors";
 import bcrypt from "bcrypt";
 import nodemailer from "nodemailer";
 import cookieParser from "cookie-parser";
+import jsonwebtoken from "jsonwebtoken";
 import path from "path";
 import { fileURLToPath } from "url";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key-change-in-production";
 const app = express();
 app.use(cors());
 app.use(bodyParser.json());
 app.use(cookieParser());
 // serve static public folder
 app.use(express.static(path.join(__dirname, "public")));
+
+// ----------------- JWT MIDDLEWARE -----------------
+const authenticateToken = (req, res, next) => {
+  const authHeader = req.headers['authorization'];
+  const token = authHeader && authHeader.split(' ')[1]; // Bearer TOKEN
+  if (!token) return res.status(401).json({ success: false, message: "Access token required" });
+
+  jsonwebtoken.verify(token, JWT_SECRET, (err, user) => {
+    if (err) return res.status(403).json({ success: false, message: "Invalid token" });
+    req.user = user;
+    next();
+  });
+};
 // ----------------- DB -----------------
 const MONGO_URL = process.env.MONGO_URL || "mongodb+srv://missari:missari123@cluster0.2uqs2.mongodb.net/sda_revamp";
 mongoose.connect(MONGO_URL, { autoIndex: true })
-  .then(() => console.log("MongoDB Connected"))
+  .then(async () => {
+    console.log("MongoDB Connected");
+    // Create admin user if not exists
+    const adminEmail = "admin@onsolve.au";
+    const adminExists = await User.findOne({ email: adminEmail });
+    if (!adminExists) {
+      const hashed = await bcrypt.hash("OnSolve@621126", 10);
+      await User.create({ name: "Admin", email: adminEmail, password: hashed });
+      console.log("Admin user created");
+    }
+  })
   .catch(err => console.error("MongoDB connection error:", err));
 // ----------------- MODEL -----------------
 const UserSchema = new mongoose.Schema({
@@ -89,16 +114,28 @@ app.post("/login", async (req, res) => {
 try {
 const { email, password } = req.body;
 if (!email || !password) return res.status(400).json({ success: false, message: "Email & password required" });
+
+// Special case for admin
+if (email === "admin@onsolve.au" && password === "OnSolve@621126") {
+  const token = jsonwebtoken.sign({ email: "admin@onsolve.au", name: "Admin", isAdmin: true }, JWT_SECRET, { expiresIn: '24h' });
+  return res.json({ success: true, message: "Admin Login Success", name: "Admin", token });
+}
+
 const user = await User.findOne({ email });
 if (!user) return res.json({ success: false, message: "User not found" });
 const match = await bcrypt.compare(password, user.password);
 if (!match) return res.json({ success: false, message: "Wrong password" });
-// NOTE: You can sign a JWT here if you want
-return res.json({ success: true, message: "Login Success", name: user.name });
+
+const token = jsonwebtoken.sign({ email: user.email, name: user.name, isAdmin: false }, JWT_SECRET, { expiresIn: '24h' });
+return res.json({ success: true, message: "Login Success", name: user.name, token });
   } catch (err) {
 console.error("login error:", err);
 return res.status(500).json({ success: false, message: "Login failed" });
   }
+});
+// ----------------- ME -----------------
+app.get("/me", authenticateToken, (req, res) => {
+  res.json({ success: true, name: req.user.name, email: req.user.email, isAdmin: req.user.isAdmin });
 });
 // ----------------- SUBSERVERS (defensive) -----------------
 const subservers = ["accommodation", "support", "therapy", "employment", "social"];

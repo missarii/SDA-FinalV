@@ -6,6 +6,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import fs from "fs/promises";
 import nodemailer from "nodemailer";
+import jsonwebtoken from "jsonwebtoken";
 
 const router = express.Router();
 
@@ -76,8 +77,23 @@ const Accommodation = mongoose.models.Accommodation || mongoose.model("Accommoda
 // health
 router.get("/data", (req, res) => res.json({ message: "Accommodation backend working" }));
 
+// Middleware for authentication
+const authenticate = (req, res, next) => {
+  const authHeader = req.headers['authorization'];
+  const token = authHeader && authHeader.split(' ')[1];
+  if (!token) return res.status(401).json({ success: false, message: "Access token required" });
+
+  try {
+    const decoded = jsonwebtoken.verify(token, process.env.JWT_SECRET || "your-secret-key-change-in-production");
+    req.user = decoded;
+    next();
+  } catch (err) {
+    return res.status(403).json({ success: false, message: "Invalid token" });
+  }
+};
+
 // create a new post (JSON). Poster must include posterEmail in body.
-router.post("/post", async (req, res) => {
+router.post("/post", authenticate, async (req, res) => {
   try {
     const data = req.body;
     if (!data.posterEmail) return res.status(400).json({ success: false, message: "posterEmail required" });
@@ -123,8 +139,9 @@ router.post("/:id/photo", upload.array("photos", 6), async (req, res) => {
 });
 
 // get pending posts (admin)
-router.get("/pending", async (req, res) => {
+router.get("/pending", authenticate, async (req, res) => {
   try {
+    if (req.user.email !== "admin@onsolve.au") return res.status(403).json({ success: false, message: "Admin access required" });
     const list = await Accommodation.find({ status: "pending" }).sort({ createdAt: -1 });
     res.json({ success: true, data: list });
   } catch (err) {
@@ -221,7 +238,7 @@ router.patch("/:id/reject", async (req, res) => {
 });
 
 // edit a post (poster can edit their own post) - send posterEmail for verification
-router.patch("/:id", async (req, res) => {
+router.patch("/:id", authenticate, async (req, res) => {
   try {
     const { id } = req.params;
     const body = req.body;
@@ -251,7 +268,7 @@ router.patch("/:id", async (req, res) => {
 });
 
 // delete a post (poster or admin)
-router.delete("/:id", async (req, res) => {
+router.delete("/:id", authenticate, async (req, res) => {
   try {
     const { id } = req.params;
     const { posterEmail, isAdmin } = req.body;
@@ -310,7 +327,7 @@ router.delete("/:id/photo", async (req, res) => {
 });
 
 // admin edit post (full edit capability)
-router.patch("/:id/admin-edit", async (req, res) => {
+router.patch("/:id/admin-edit", authenticate, async (req, res) => {
   try {
     const { id } = req.params;
     const body = req.body;

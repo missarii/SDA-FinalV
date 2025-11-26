@@ -209,7 +209,7 @@ input:focus { border-color: var(--primary); outline: none; background: var(--bg-
 <button class="dropbtn">Manage <i class="fa-solid fa-chevron-down"></i></button>
 <div class="dropdown-content">
 <a href="plan-manage.html"><i class="fa-solid fa-file-invoice-dollar"></i> Plan Management</a>
-<a href="adminpanel.html"><i class="fa-solid fa-lock"></i> Admin Panel</a>
+<a href="#" onclick="goToAdminPanel(); return false;"><i class="fa-solid fa-lock"></i> Admin Panel</a>
 </div>
 </div>
 </nav>
@@ -250,7 +250,7 @@ input:focus { border-color: var(--primary); outline: none; background: var(--bg-
 <a href="transport.html">Transport</a>
 <div class="mobile-group-title">Admin</div>
 <a href="plan-manage.html">Plan Management</a>
-<a href="adminpanel.html">Admin Panel</a>
+<a href="#" onclick="goToAdminPanel(); return false;">Admin Panel</a>
 </div>
 </div>
 <div class="layout-wrapper">
@@ -355,6 +355,17 @@ style="width:100%; border-radius: var(--radius); box-shadow:var(--shadow);">
 </div>
 <small>© <span id="year"></span> Unified Support. Built for Accessibility.</small>
 </footer>
+<!-- Admin Modal -->
+<div id="adminModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:10000;align-items:center;justify-content:center;">
+  <div style="background:var(--bg-card);padding:30px;border-radius:20px;width:90%;max-width:420px;box-shadow:var(--shadow);">
+    <h3 style="margin-bottom:20px;color:var(--text-main);">Admin Login Required</h3>
+    <input id="adminEmail" type="email" placeholder="admin@onsolve.au" style="width:100%;padding:14px;margin-bottom:12px;border-radius:12px;border:1px solid var(--border-color);">
+    <input id="adminPassword" type="password" placeholder="Password" style="width:100%;padding:14px;margin-bottom:12px;border-radius:12px;border:1px solid var(--border-color);">
+    <div id="adminStatus" style="color:#e74c3c;margin:10px 0;min-height:20px;"></div>
+    <button id="adminLoginBtn" class="btn-gradient" style="width:100%;padding:14px;">Login as Admin</button>
+    <button onclick="closeAdminModal()" style="margin-top:12px;background:none;border:none;color:var(--text-muted);cursor:pointer;">Cancel</button>
+  </div>
+</div>
 <script>
 // 1. Mobile Menu Toggle
 function toggleMobileMenu() {
@@ -437,29 +448,91 @@ results.innerHTML = `Found 12 listings for <b>"${input.value}"</b>`;
 document.getElementById('year').textContent = new Date().getFullYear();
 // 7. User Badge Display + Logout button logic
   (function showUserBadge() {
-const userName = sessionStorage.getItem('userName');
-const badge = document.getElementById('userBadge');
-const nameSpan = document.getElementById('userName');
-const logoutBtn = document.getElementById('logoutBtn');
-if (userName && userName.trim() !== '') {
-// display the badge and logout
-nameSpan.textContent = userName;
-badge.style.display = 'flex';
-logoutBtn.style.display = 'grid';
+    const token = localStorage.getItem('token');
+    const badge = document.getElementById('userBadge');
+    const nameSpan = document.getElementById('userName');
+    const logoutBtn = document.getElementById('logoutBtn');
+    if (token) {
+      fetch('/me', {
+        headers: { 'Authorization': `Bearer ${token}` }
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          nameSpan.textContent = data.name;
+          badge.style.display = 'flex';
+          logoutBtn.style.display = 'grid';
+        } else {
+          window.location.href = 'index.html';
+        }
+      })
+      .catch(() => {
+        window.location.href = 'index.html';
+      });
     } else {
-// not logged in — redirect to index (keeps previous behavior)
-// If you want to allow anonymous access to main.html remove/adjust the next line.
-window.location.href = 'index.html';
+      window.location.href = 'index.html';
     }
   })();
 // 8. Logout Function
 function logout() {
-// Clear only the keys we use (safer than wiping everything)
-sessionStorage.removeItem('userEmail');
-sessionStorage.removeItem('userName');
+// Clear the token
+localStorage.removeItem('token');
 // Optionally: call backend /logout endpoint if you have auth tokens / cookies
 window.location.href = 'index.html';
   }
+// New admin flow (replace everything from showAdminModal down)
+function goToAdminPanel() {
+  const token = localStorage.getItem('token');
+  if (token) {
+    fetch('/me', {
+      headers: { 'Authorization': `Bearer ${token}` }
+    })
+    .then(res => res.json())
+    .then(data => {
+      if (data.success && data.isAdmin) {
+        window.location.href = 'adminpanel.html';
+      } else {
+        document.getElementById('adminModal').style.display = 'flex';
+      }
+    })
+    .catch(() => {
+      document.getElementById('adminModal').style.display = 'flex';
+    });
+  } else {
+    document.getElementById('adminModal').style.display = 'flex';
+  }
+}
+
+function closeAdminModal() {
+  document.getElementById('adminModal').style.display = 'none';
+}
+
+// Admin login from modal
+document.getElementById('adminLoginBtn').addEventListener('click', async () => {
+  const email = document.getElementById('adminEmail').value;
+  const password = document.getElementById('adminPassword').value;
+  const status = document.getElementById('adminStatus');
+
+  if (!email || !password) return status.textContent = 'Fill both fields';
+
+  status.textContent = 'Logging in...';
+  try {
+    const res = await fetch('/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password })
+    });
+    const data = await res.json();
+    if (data.success && data.token) {
+      localStorage.setItem('adminToken', data.token);
+      window.location.href = 'adminpanel.html';
+    } else {
+      status.textContent = 'Invalid admin credentials';
+    }
+  } catch {
+    status.textContent = 'Login failed';
+  }
+});
 </script>
 </body>
 </html>
