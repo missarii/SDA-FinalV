@@ -138,7 +138,8 @@ app.get("/me", authenticateToken, (req, res) => {
   res.json({ success: true, name: req.user.name, email: req.user.email, isAdmin: req.user.isAdmin });
 });
 // ----------------- SUBSERVERS (defensive) -----------------
-const subservers = ["accommodation", "support", "therapy", "employment", "social"];
+const subservers = ["accommodation", "assistive", "cleaning", "early-childhood",
+   "support", "gardening", "transport", "plan-manage", "therapy", "employment", "social"];
 for (const name of subservers) {
 try {
 // dynamic import so missing files don't crash the entire server
