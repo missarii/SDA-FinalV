@@ -6,8 +6,24 @@ import path from "path";
 import { fileURLToPath } from "url";
 import fs from "fs/promises";
 import nodemailer from "nodemailer";
+import jsonwebtoken from "jsonwebtoken";
 
 const router = express.Router();
+
+// ---------- AUTH MIDDLEWARE ----------
+const authenticate = (req, res, next) => {
+  const authHeader = req.headers['authorization'];
+  const token = authHeader && authHeader.split(' ')[1];
+  if (!token) return res.status(401).json({ success: false, message: "Access token required" });
+
+  try {
+    const decoded = jsonwebtoken.verify(token, process.env.JWT_SECRET || "your-secret-key-change-in-production");
+    req.user = decoded;
+    next();
+  } catch (err) {
+    return res.status(403).json({ success: false, message: "Invalid token" });
+  }
+};
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -58,11 +74,23 @@ const Therapy = mongoose.models.Therapy || mongoose.model("Therapy", TherapySche
 // ---------- ROUTES ----------
 router.get("/data", (req, res) => res.json({ message: "Therapy Services backend ready" }));
 
+// Get public approved posts
+router.get("/public", async (req, res) => {
+  try {
+    const list = await Therapy.find({ status: "approved" }).sort({ createdAt: -1 });
+    res.json({ success: true, data: list });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false, message: "Server error" });
+  }
+});
+
 // Create post
-router.post("/post", async (req, res) => {
+router.post("/post", authenticate, async (req, res) => {
   try {
     const data = req.body;
-    const required = ["posterEmail", "fullName", "qualifications", "locationServed", "contactPhone", "contactEmail", "services", "description"];
+    data.posterEmail = req.user.email; // Override with authenticated user's email
+    const required = ["fullName", "qualifications", "locationServed", "contactPhone", "contactEmail", "services", "description"];
     for (const field of required) if (!data[field] || (Array.isArray(data[field]) && data[field].length === 0))
       return res.status(400).json({ success: false, message: `Missing or empty ${field}` });
 
@@ -75,11 +103,12 @@ router.post("/post", async (req, res) => {
 });
 
 // Upload single profile photo
-router.post("/:id/photo", upload.single("photos"), async (req, res) => {
+router.post("/:id/photo", authenticate, upload.single("photos"), async (req, res) => {
   try {
     if (!req.file) return res.status(400).json({ success: false, message: "No file uploaded" });
     const doc = await Therapy.findById(req.params.id);
     if (!doc) return res.status(404).json({ success: false });
+    if (doc.posterEmail !== req.user.email) return res.status(403).json({ success: false, message: "Unauthorized" });
 
     // Delete old photo if exists
     if (doc.photo) {
@@ -98,10 +127,8 @@ router.post("/:id/photo", upload.single("photos"), async (req, res) => {
 });
 
 // Get user's posts
-router.get("/mine", async (req, res) => {
-  const { email } = req.query;
-  if (!email) return res.status(400).json({ success: false });
-  const list = await Therapy.find({ posterEmail: email }).sort({ createdAt: -1 });
+router.get("/mine", authenticate, async (req, res) => {
+  const list = await Therapy.find({ posterEmail: req.user.email }).sort({ createdAt: -1 });
   res.json({ success: true, data: list });
 });
 
@@ -113,10 +140,10 @@ router.get("/:id", async (req, res) => {
 });
 
 // Update post
-router.patch("/:id", async (req, res) => {
+router.patch("/:id", authenticate, async (req, res) => {
   const doc = await Therapy.findById(req.params.id);
   if (!doc) return res.status(404).json({ success: false });
-  if (req.body.posterEmail !== doc.posterEmail) return res.status(401).json({ success: false });
+  if (doc.posterEmail !== req.user.email) return res.status(403).json({ success: false, message: "Unauthorized" });
 
   Object.assign(doc, req.body);
   if (doc.status === "rejected") doc.status = "pending";
@@ -126,11 +153,11 @@ router.patch("/:id", async (req, res) => {
 });
 
 // Delete post
-router.delete("/:id", async (req, res) => {
+router.delete("/:id", authenticate, async (req, res) => {
   const doc = await Therapy.findById(req.params.id);
   if (!doc) return res.status(404).json({ success: false });
-  if (req.body.posterEmail !== doc.posterEmail && !req.body.adminOverride)
-    return res.status(401).json({ success: false });
+  if (req.user.email !== doc.posterEmail)
+    return res.status(403).json({ success: false, message: "Unauthorized" });
 
   if (doc.photo) {
     try { await fs.unlink(path.join(UPLOAD_DIR, path.basename(doc.photo))); } catch (_) {}
@@ -140,10 +167,10 @@ router.delete("/:id", async (req, res) => {
 });
 
 // Delete photo only
-router.delete("/:id/photo", async (req, res) => {
-  const { photoUrl, posterEmail } = req.body;
+router.delete("/:id/photo", authenticate, async (req, res) => {
+  const { photoUrl } = req.body;
   const doc = await Therapy.findById(req.params.id);
-  if (!doc || posterEmail !== doc.posterEmail) return res.status(401).json({ success: false });
+  if (!doc || doc.posterEmail !== req.user.email) return res.status(403).json({ success: false, message: "Unauthorized" });
 
   if (doc.photo === photoUrl) {
     try { await fs.unlink(path.join(UPLOAD_DIR, path.basename(photoUrl))); } catch (_) {}

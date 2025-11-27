@@ -366,22 +366,35 @@ let userEmail = null;
 let editingId = null;
 let selectedFiles = [];
 let currentFilter = "all";
+let token = null;
 // ---------- INIT ----------
 async function init(){
-// Get user email from session/cookie (you should implement proper auth)
-// For now, we'll prompt or use localStorage
-userEmail = localStorage.getItem("userEmail");
-if (!userEmail) {
-userEmail = prompt("Enter your email to continue:");
-if (!userEmail) {
-alert("Email is required to post employment & training");
-window.location.href = "/index.html";
-return;
-    }
-localStorage.setItem("userEmail", userEmail);
+  // Check if logged in
+  token = localStorage.getItem("token");
+
+  if (!token) {
+    // This is a protected page, redirect if not logged in.
+    window.location.href = "index.html";
+    return;
   }
-document.getElementById("userEmail").textContent = userEmail;
-await loadMyPosts();
+
+  // Fetch user info from /me
+  try {
+    const res = await fetch('/me', {
+      headers: { 'Authorization': `Bearer ${token}` }
+    });
+    const data = await res.json();
+    if (data.success) {
+      userEmail = data.email;
+      document.getElementById("userEmail").textContent = userEmail;
+      await loadMyPosts();
+    } else {
+      window.location.href = "index.html";
+    }
+  } catch (err) {
+    console.error(err);
+    window.location.href = "index.html";
+  }
 }
 // ---------- DOM REFS ----------
 const els = {
@@ -583,8 +596,8 @@ if (!confirm("Delete this photo from server?")) return;
 try {
 const res = await fetch(`${API_BASE}/${editingId}/photo`, {
 method: "DELETE",
-headers: {"Content-Type": "application/json"},
-body: JSON.stringify({ photoUrl: url, posterEmail: userEmail })
+headers: {"Content-Type": "application/json", "Authorization": `Bearer ${token}`},
+body: JSON.stringify({ photoUrl: url })
         });
 const data = await res.json();
 if (data.success){
@@ -616,7 +629,7 @@ try {
 // Create post
 const res = await fetch(`${API_BASE}/post`, {
 method: "POST",
-headers: {"Content-Type": "application/json"},
+headers: {"Content-Type": "application/json", "Authorization": `Bearer ${token}`},
 body: JSON.stringify(data)
     });
 const result = await res.json();
@@ -633,6 +646,7 @@ formData.append("photos", file);
       }
 const photoRes = await fetch(`${API_BASE}/${postId}/photo`, {
 method: "POST",
+headers: { "Authorization": `Bearer ${token}` },
 body: formData
       });
 const photoResult = await photoRes.json();
@@ -700,7 +714,9 @@ els.resetBtn.addEventListener("click", resetForm);
 // ---------- LOAD MY POSTS ----------
 async function loadMyPosts(){
 try {
-const res = await fetch(`${API_BASE}/mine?email=${encodeURIComponent(userEmail)}`);
+const res = await fetch(`${API_BASE}/mine`, {
+  headers: { "Authorization": `Bearer ${token}` }
+});
 const data = await res.json();
 if (!data.success){
 els.postsList.innerHTML = `<div class="alert alert-error">Failed to load posts</div>`;
@@ -812,8 +828,8 @@ return;
 try {
 const res = await fetch(`${API_BASE}/${id}`, {
 method: "DELETE",
-headers: {"Content-Type": "application/json"},
-body: JSON.stringify({ posterEmail: userEmail })
+headers: {"Content-Type": "application/json", "Authorization": `Bearer ${token}`},
+body: JSON.stringify({})
     });
 const data = await res.json();
 if (data.success){

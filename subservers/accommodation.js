@@ -154,10 +154,28 @@ router.get("/pending", authenticate, async (req, res) => {
   }
 });
 
-// get public (approved) posts
+// get public (approved) posts with optional filters
 router.get("/public", async (req, res) => {
   try {
-    const list = await Accommodation.find({ status: "approved" }).sort({ createdAt: -1 });
+    const { search, designCategory, silAvailability, location } = req.query;
+    let query = { status: "approved" };
+
+    // Text search on title, location, description
+    if (search) {
+      const regex = new RegExp(search, 'i');
+      query.$or = [
+        { title: regex },
+        { location: regex },
+        { description: regex }
+      ];
+    }
+
+    // Exact match filters
+    if (designCategory) query.designCategory = designCategory;
+    if (silAvailability) query.silAvailability = silAvailability;
+    if (location) query.location = new RegExp(location, 'i'); // Case-insensitive for location
+
+    const list = await Accommodation.find(query).sort({ createdAt: -1 });
     res.json({ success: true, data: list });
   } catch (err) {
     console.error(err);

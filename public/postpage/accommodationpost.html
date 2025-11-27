@@ -873,7 +873,7 @@ async function deletePost(id){
     const res = await fetch(`${API_BASE}/${id}`, {
       method: "DELETE",
       headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({ posterEmail: userEmail })
+      body: JSON.stringify({})
     });
     const data = await res.json();
     

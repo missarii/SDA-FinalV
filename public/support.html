@@ -155,6 +155,33 @@ input:focus, textarea:focus { border-color: var(--primary); outline: none; backg
     </div>
   </header>
 
+  <!-- Search and Filter Section -->
+  <div class="filters-section" style="background: var(--bg-glass); backdrop-filter: blur(12px); border: var(--border); border-radius: var(--radius); padding: 24px; margin-bottom: 30px; box-shadow: var(--shadow);">
+    <h3 style="margin-bottom: 20px; font-size: 1.25rem; font-weight: 600; color: var(--text-main);">Search & Filter Coordinators</h3>
+    <div class="filters-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; align-items: end;">
+      <div class="filter-group">
+        <label for="searchInput" style="display: block; font-size: 0.9rem; font-weight: 500; margin-bottom: 6px; color: var(--text-main);">Search</label>
+        <input type="text" id="searchInput" placeholder="Search name, location, specialities..." style="width: 100%; padding: 12px; border-radius: 12px; border: 1px solid rgba(0,0,0,0.1); background: rgba(255,255,255,0.5); font-family: var(--font); transition: 0.3s;">
+      </div>
+      <div class="filter-group">
+        <label for="locationFilter" style="display: block; font-size: 0.9rem; font-weight: 500; margin-bottom: 6px; color: var(--text-main);">Location</label>
+        <input type="text" id="locationFilter" placeholder="e.g., Sydney, Melbourne..." style="width: 100%; padding: 12px; border-radius: 12px; border: 1px solid rgba(0,0,0,0.1); background: rgba(255,255,255,0.5); font-family: var(--font); transition: 0.3s;">
+      </div>
+      <div class="filter-group">
+        <label for="ndisFilter" style="display: block; font-size: 0.9rem; font-weight: 500; margin-bottom: 6px; color: var(--text-main);">NDIS Registered</label>
+        <select id="ndisFilter" style="width: 100%; padding: 12px; border-radius: 12px; border: 1px solid rgba(0,0,0,0.1); background: rgba(255,255,255,0.5); font-family: var(--font); transition: 0.3s;">
+          <option value="">All</option>
+          <option value="Yes">Yes</option>
+          <option value="No">No</option>
+        </select>
+      </div>
+      <div class="filter-group" style="display: flex; gap: 8px; align-items: end;">
+        <button id="applyFilters" class="btn-primary" style="flex: 1; padding: 12px 16px; font-size: 0.9rem;">Apply Filters</button>
+        <button id="clearFilters" class="btn-ghost" style="padding: 12px 16px; font-size: 0.9rem;">Clear</button>
+      </div>
+    </div>
+  </div>
+
   <div id="loadingState" class="loading-state">
     <div class="spinner"><i class="fa-solid fa-hands-helping"></i></div>
     <p>Finding trusted Support Coordinators in your area...</p>
@@ -204,7 +231,7 @@ input:focus, textarea:focus { border-color: var(--primary); outline: none; backg
 const API_BASE = "/support";
 let currentCoordinatorId = null;
 
-async function loadCoordinators() {
+async function loadCoordinators(filters = {}) {
   const loading = document.getElementById("loadingState");
   const empty = document.getElementById("emptyState");
   const grid = document.getElementById("grid");
@@ -213,7 +240,16 @@ async function loadCoordinators() {
   grid.innerHTML = "";
 
   try {
-    const res = await fetch(`${API_BASE}/public`);
+    // Build query string from filters
+    const queryParams = new URLSearchParams();
+    if (filters.search) queryParams.append('search', filters.search);
+    if (filters.location) queryParams.append('location', filters.location);
+    if (filters.ndisRegistered) queryParams.append('ndisRegistered', filters.ndisRegistered);
+
+    const queryString = queryParams.toString();
+    const url = queryString ? `${API_BASE}/public?${queryString}` : `${API_BASE}/public`;
+
+    const res = await fetch(url);
     const { success, data } = await res.json();
 
     loading.style.display = "none";
@@ -333,7 +369,30 @@ function escapeHtml(text) {
     .replace(/'/g, "&#039;");
 }
 
-document.getElementById("refreshBtn").addEventListener("click", loadCoordinators);
+document.getElementById("refreshBtn").addEventListener("click", () => loadCoordinators(getCurrentFilters()));
+
+// Filter event listeners
+document.getElementById("applyFilters").addEventListener("click", () => {
+  const filters = getCurrentFilters();
+  loadCoordinators(filters);
+});
+
+document.getElementById("clearFilters").addEventListener("click", () => {
+  document.getElementById("searchInput").value = "";
+  document.getElementById("locationFilter").value = "";
+  document.getElementById("ndisFilter").value = "";
+  loadCoordinators();
+});
+
+// Helper to get current filter values
+function getCurrentFilters() {
+  return {
+    search: document.getElementById("searchInput").value.trim(),
+    location: document.getElementById("locationFilter").value.trim(),
+    ndisRegistered: document.getElementById("ndisFilter").value
+  };
+}
+
 loadCoordinators();
 </script>
 </body>

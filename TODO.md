@@ -1,30 +1,20 @@
-# TODO: Update Public Pages and Subservers
+# Social Section Upgrade Plan
 
-## Subserver Updates
-- [ ] Add /public and /:id/interest routes to subservers/employment.js
-- [ ] Add /public and /:id/interest routes to subservers/social.js
-- [ ] Add /public and /:id/interest routes to subservers/gardening.js
-- [ ] Add /public and /:id/interest routes to subservers/support.js
-- [ ] Add /public and /:id/interest routes to subservers/therapy.js
-- [ ] Add /public and /:id/interest routes to subservers/assistive.js
-- [ ] Add /public and /:id/interest routes to subservers/transport.js
-- [ ] Add /public and /:id/interest routes to subservers/cleaning.js
-- [ ] Add /public and /:id/interest routes to subservers/plan-manage.js
-- [ ] Add /public and /:id/interest routes to subservers/early-childhood.js
+## Backend Updates (subservers/social.js)
+- [ ] Add JWT authentication middleware
+- [ ] Add 'interested' array to Social schema
+- [ ] Secure post creation with authentication
+- [ ] Secure photo upload with authentication
+- [ ] Add admin routes: pending, approve, reject, admin/all, admin-edit
+- [ ] Add interested management: get interested, express interest
+- [ ] Add filters to public route (search, type, location)
+- [ ] Update edit and delete to require authentication
 
-## Public Page Updates
-- [ ] Update public/early-childhood.html to match accommodation.html structure
-- [ ] Update public/employment.html to match accommodation.html structure
-- [ ] Update public/social.html to match accommodation.html structure
-- [ ] Update public/gardening.html to match accommodation.html structure
-- [ ] Update public/support.html to match accommodation.html structure
-- [ ] Update public/therapy.html to match accommodation.html structure
-- [ ] Update public/assistive.html to match accommodation.html structure
-- [ ] Update public/transport.html to match accommodation.html structure
-- [ ] Update public/cleaning.html to match accommodation.html structure
-- [ ] Update public/plan-manage.html to match accommodation.html structure
-- [ ] Update public/accommodation.html to add nav-next
+## Frontend Updates
+- [ ] Update public/social.html to add search and filter options
+- [ ] Update public/adminpanel/soc.html to add "View Interested" button
+- [ ] Update public/postpage/socialpost.html to use authentication
 
 ## Testing
-- [ ] Test each updated page for loading posts and interest functionality
-- [ ] Verify adminpanels work with updated subservers
+- [ ] Test authentication and admin features
+- [ ] Verify interested users functionality

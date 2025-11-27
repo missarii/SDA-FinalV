@@ -120,7 +120,27 @@ input:focus, textarea:focus { border-color: var(--primary); outline: none; backg
 .loading-state { text-align: center; padding: 120px; color: var(--text-muted); }
 .spinner { font-size: 3.4rem; color: var(--primary); margin-bottom: 24px; animation: spin 1s linear infinite; }
 @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-.nav-back { 
+.filter-btn {
+  background: transparent;
+  border: 2px solid var(--text-muted);
+  color: var(--text-muted);
+  padding: 10px 20px;
+  border-radius: 25px;
+  cursor: pointer;
+  font-size: 0.95rem;
+  font-weight: 500;
+  transition: all 0.3s;
+}
+.filter-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+.filter-btn.active {
+  background: var(--gradient);
+  color: white;
+  border-color: transparent;
+}
+.nav-back {
   position: absolute; top: 20px; left: 5vw; display: flex; align-items: center; gap: 12px; 
   color: var(--text-muted); font-size: 1.02rem; font-weight: 500; text-decoration: none;
 }
@@ -335,7 +355,24 @@ function escapeHtml(text) {
     .replace(/'/g, "&#039;");
 }
 
-document.getElementById("refreshBtn").addEventListener("click", loadActivities);
+document.getElementById("refreshBtn").addEventListener("click", () => loadActivities(currentSearch, currentType));
+
+// Search functionality
+document.getElementById("searchInput").addEventListener("input", (e) => {
+  currentSearch = e.target.value.trim();
+  loadActivities(currentSearch, currentType);
+});
+
+// Filter buttons
+document.querySelectorAll(".filter-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    currentType = btn.dataset.filter === "all" ? "" : btn.dataset.filter;
+    loadActivities(currentSearch, currentType);
+  });
+});
+
 loadActivities();
 </script>
 </body>

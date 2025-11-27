@@ -7,151 +7,222 @@
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
 <style>
-:root {
-  --bg: #f8fafc; --card: #ffffff; --border: rgba(0,0,0,0.08);
-  --text: #1e293b; --muted: #64748b; --primary: #3b82f6; --accent: #ec4899;
-  --success: #10b981; --danger: #ef4444; --warning: #f59e0b;
-  --radius: 26px; --shadow: 0 16px 60px rgba(0,0,0,0.12);
-}
-* { margin:0; padding:0; box-sizing:border-box; }
-body { font-family: 'Outfit', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; padding: 36px; line-height: 1.8; }
-.container { max-width: 1400px; margin: 0 auto; }
-header { display: flex; justify-content: space-between; align-items: center; padding: 32px 0; margin-bottom: 48px; border-bottom: 1px solid var(--border); }
-h1 { font-size: 3rem; background: linear-gradient(135deg, var(--primary), var(--accent)); -webkit-background-clip: text; color: transparent; font-weight: 700; }
-.btn { padding: 16px 34px; border: none; border-radius: 20px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 12px; transition: all 0.3s; box-shadow: 0 8px 28px rgba(0,0,0,0.14); }
-.btn-primary { background: linear-gradient(135deg, var(--primary), var(--accent)); color: white; }
-.btn-success { background: var(--success); color: white; }
-.btn-danger { background: var(--danger); color: white; }
-.btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--muted); }
-.btn:hover { transform: translateY(-6px); box-shadow: 0 16px 40px rgba(0,0,0,0.2); }
-.filters { display: flex; gap: 18px; flex-wrap: wrap; margin: 36px 0; }
-.filter-btn { padding: 14px 30px; border-radius: 50px; background: white; border: 1px solid var(--border); color: var(--muted); cursor: pointer; font-weight: 500; transition: all 0.3s; }
-.filter-btn.active { background: linear-gradient(135deg, var(--primary), var(--accent)); color: white; border: none; font-weight: 600; }
-.card { background: var(--card); border-radius: var(--radius); padding: 40px; margin-bottom: 34px; border: 1px solid var(--border); box-shadow: var(--shadow); transition: transform 0.3s; }
-.card:hover { transform: translateY(-12px); }
-.profile-header { display: flex; align-items: center; gap: 28px; margin-bottom: 28px; }
-.profile-photo { width: 120px; height: 120px; border-radius: 50%; object-fit: cover; border: 5px solid var(--border); }
-.name { font-size: 2.2rem; font-weight: 700; color: var(--primary); }
-.location { font-size: 1.3rem; color: var(--muted); margin-top: 8px; }
-.info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 22px; margin: 28px 0; padding: 26px; background: rgba(59,130,246,0.06); border-radius: 20px; }
-.info-item { display: flex; align-items: center; gap: 16px; font-size: 1.1rem; }
-.info-item i { color: var(--primary); width: 26px; font-size: 1.3rem; }
-.status { padding: 12px 26px; border-radius: 50px; font-weight: 600; color: white; font-size: 1rem; }
-.status-pending { background: var(--warning); }
-.status-approved { background: var(--success); }
-.status-rejected { background: var(--danger); }
-.description { margin: 28px 0; line-height: 1.9; color: #475569; font-size: 1.1rem; }
-.specialities { background: rgba(236,72,153,0.1); padding: 22px; border-radius: 18px; margin: 22px 0; color: var(--accent); font-weight: 500; font-size: 1.05rem; }
-.availability { background: rgba(16,185,129,0.1); padding: 18px; border-radius: 16px; margin: 20px 0; color: #065f46; }
-.actions { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 32px; }
-.note { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); padding: 24px; border-radius: 18px; color: var(--danger); margin-top: 24px; font-size: 1.1rem; }
-.empty { text-align: center; padding: 180px 20px; color: var(--muted); font-size: 1.8rem; }
-.empty i { font-size: 9rem; opacity: 0.15; margin-bottom: 32px; display: block; }
+:root{--font:'Outfit',sans-serif;--bg:#f7f8fb;--card:#fff;--text:#0f172a;--muted:#64748b;--primary:#4f46e5}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--text);padding:28px}
+.container{max-width:1200px;margin:0 auto}
+.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.header h1{font-size:1.8rem}
+.controls{display:flex;gap:8px}
+.btn{padding:10px 14px;border-radius:10px;border:none;cursor:pointer;font-weight:600}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-ghost{background:transparent;border:1px solid #e6e9f2}
+.table{width:100%;border-collapse:collapse;margin-top:16px}
+.table th,.table td{padding:12px;border-bottom:1px solid #eef2ff;text-align:left}
+.tag{display:inline-block;padding:6px 10px;border-radius:10px;font-size:0.85rem}
+.tag-pending{background:#fff7d6;color:#b45309}
+.tag-approved{background:#dcfce7;color:#15803d}
+.tag-rejected{background:#fee2e2;color:#b91c1c}
+.loading{text-align:center;padding:40px;color:var(--muted)}
 </style>
 </head>
 <body>
 <div class="container">
-  <header>
+  <div class="header">
     <div>
-      <h1>Support Coordination Admin</h1>
-      <p style="color:var(--muted); margin-top:16px; font-size:1.25rem;">Review & approve Support Coordinators</p>
+      <h1>Admin • Support Coordination</h1>
+      <div style="color:var(--muted);font-size:0.95rem">Approve or reject posted support coordination providers.</div>
     </div>
-    <div style="display:flex; align-items:center; gap:30px;">
-      <div style="background:white; padding:20px 36px; border-radius:24px; border:1px solid var(--border); font-weight:600; font-size:1.2rem;">
-        admin@onsolve.au
-      </div>
-      <button id="refreshBtn" class="btn btn-primary">Refresh List</button>
+    <div class="controls">
+      <button id="refreshBtn" class="btn btn-ghost"><i class="fas fa-sync"></i>&nbsp; Refresh</button>
+      <button id="logoutBtn" class="btn btn-ghost">Logout</button>
     </div>
-  </header>
-
-  <div class="filters">
-    <button class="filter-btn active" data-filter="all">All</button>
-    <button class="filter-btn" data-filter="pending">Pending</button>
-    <button class="filter-btn" data-filter="approved">Approved</button>
-    <button class="filter-btn" data-filter="rejected">Rejected</button>
   </div>
 
-  <div id="posts"></div>
+  <div id="loadingState" class="loading">Loading posts...</div>
+  <table id="postsTable" class="table" style="display:none">
+    <thead>
+      <tr><th>Provider</th><th>Details</th><th>Status</th><th>Actions</th></tr>
+    </thead>
+    <tbody id="postsBody"></tbody>
+  </table>
+</div>
+
+<!-- Reject note prompt -->
+<div id="rejectPrompt" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.45);align-items:center;justify-content:center">
+  <div style="background:#fff;padding:16px;border-radius:10px;max-width:540px;margin:40px auto">
+    <h3>Reject listing</h3>
+    <div style="margin-top:8px"><textarea id="rejectNote" placeholder="Reason for rejection" style="width:100%;min-height:120px;padding:8px;border:1px solid #e6e9f2;border-radius:8px"></textarea></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px">
+      <button onclick="closeReject()" class="btn">Cancel</button>
+      <button id="confirmReject" class="btn btn-primary">Reject</button>
+    </div>
+  </div>
 </div>
 
 <script>
-const API = "/support";
-let filter = "all";
+const API_BASE = "/support";
+let token = localStorage.getItem("adminToken") || localStorage.getItem("token");
+let currentFilter = "all";
 
-async function load() {
-  document.getElementById("posts").innerHTML = `<div style="text-align:center;padding:180px;"><i class="fas fa-spinner fa-spin fa-7x" style="color:var(--primary);"></i></div>`;
+async function loadPosts() {
+  if (!token) {
+    alert("Please log in as admin");
+    window.location.href = "/login.html";
+    return;
+  }
+
+  document.getElementById("postsContainer").innerHTML = '<div class="loading"><i class="fas fa-spinner"></i><br><br>Loading...</div>';
+
   try {
-    const res = await fetch(`${API}/admin/all`);
-    const { data = [] } = res.ok ? await res.json() : {};
+    let posts = [];
+    try {
+      const res = await fetch(`${API_BASE}/admin/all`, { headers: { Authorization: `Bearer ${token}` } });
+      if (res.ok) {
+        const json = await res.json();
+        posts = json.data || [];
+      }
+    } catch(e) {
+      const [pending, approved] = await Promise.all([
+        fetch(`${API_BASE}/pending`, { headers: { Authorization: `Bearer ${token}` } }).then(r => r.json()),
+        fetch(`${API_BASE}/public`).then(r => r.json())
+      ]);
+      posts = [...(pending.data || []), ...(approved.data || [])];
+    }
 
-    const filtered = filter === "all" ? data : data.filter(p => p.status === filter);
+    const filtered = currentFilter === "all" ? posts : posts.filter(p => p.status === currentFilter);
+    document.getElementById("totalCount").textContent = posts.length;
 
     if (filtered.length === 0) {
-      document.getElementById("posts").innerHTML = `<div class="empty"><i class="fa-solid fa-hand-holding-hand"></i>No ${filter} coordinators</div>`;
+      document.getElementById("postsContainer").innerHTML = `
+        <div class="empty">
+          <i class="fas fa-inbox"></i>
+          No ${currentFilter === "all" ? "" : currentFilter} posts found
+        </div>`;
       return;
     }
 
-    document.getElementById("posts").innerHTML = filtered.map(p => `
-      <div class="card">
-        <div class="profile-header">
-          ${p.photo ? `<img src="${p.photo}" class="profile-photo" alt="${escape(p.name)}" />` : `<div style="width:120px;height:120px;border-radius:50%;background:#e2e8f0;display:grid;place-items:center;"><i class="fa-solid fa-user fa-4x" style="color:#94a3b8"></i></div>`}
-          <div>
-            <div class="name">${escape(p.name)}</div>
-            <div class="location"><i class="fa-solid fa-location-dot"></i> ${escape(p.location)}</div>
-            <div style="margin-top:12px;">
-              <span class="badge" style="background:rgba(16,185,129,0.15);color:#065f46;padding:8px 16px;border-radius:50px;font-weight:600;">
-                NDIS Registered: ${p.ndisRegistered}
-              </span>
+    document.getElementById("postsContainer").innerHTML = filtered.map(post => {
+      const isApproved = post.status === "approved";
+      const isRejected = post.status === "rejected";
+
+      return `
+        <div class="card">
+          <div class="post-header">
+            <div>
+              <div class="post-title">${escape(post.name || "Coordinator")}</div>
+              <div style="color:var(--text-muted); margin-top:6px; font-size:0.95rem;">
+                <i class="fas fa-envelope"></i> ${escape(post.posterEmail)} 
+                • <i class="fas fa-calendar-alt"></i> ${new Date(post.createdAt).toLocaleDateString()}
+              </div>
+            </div>
+            <div class="status-badge status-${post.status}">
+              ${post.status.charAt(0).toUpperCase() + post.status.slice(1)}
             </div>
           </div>
-          <div class="status status-${p.status}" style="margin-left:auto;">${p.status.toUpperCase()}</div>
+
+          <div style="margin:16px 0; line-height:1.7;">
+            <strong>Location:</strong> ${escape(post.location || "Not specified")}<br>
+            <strong>Specialities:</strong> ${escape(post.specialities || "Not specified")}<br>
+            <strong>Description:</strong> ${escape(post.description?.substring(0, 300) || "No description")}${post.description?.length > 300 ? "..." : ""}
+          </div>
+
+          <div class="meta">
+            <span class="badge">NDIS: ${post.ndisRegistered || "No"}</span>
+            <span class="badge">${post.languages?.length ? post.languages.join(', ') : "No languages specified"}</span>
+          </div>
+
+          ${post.photos?.length ? `<div class="photos">${post.photos.map(p => `<img src="${p}" loading="lazy" />`).join("")}</div>` : ""}
+
+          ${isRejected && post.rejectionNote ? `
+            <div class="rejection-note">
+              <strong>Rejection Note Sent:</strong><br>
+              ${escape(post.rejectionNote)}
+            </div>` : ""}
+
+          <div class="actions">
+            ${!isApproved ? `<button class="btn btn-success" onclick="approve('${post._id}')">Approve</button>` : ""}
+            ${!isRejected ? `<button class="btn btn-danger" onclick="openReject('${post._id}')">Reject</button>` : ""}
+            <button class="btn btn-ghost" onclick="openEdit('${post._id}')">Edit Title & Description</button>
+            <button class="btn btn-danger" onclick="deletePost('${post._id}')">Delete Post</button>
+            ${isApproved ? `<a href="/support.html?id=${post._id}" target="_blank" class="btn btn-primary">View Live</a>` : ""}
+          </div>
         </div>
+      `;
+    }).join("");
 
-        <div class="info-grid">
-          <div class="info-item"><i class="fa-solid fa-phone"></i>${escape(p.contactPhone)}</div>
-          <div class="info-item"><i class="fa-solid fa-envelope"></i>${escape(p.contactEmail)}</div>
-          ${p.languages?.length ? `<div class="info-item"><i class="fa-solid fa-language"></i>${p.languages.join(", ")}</div>` : ""}
-        </div>
-
-        <div class="specialities"><i class="fa-solid fa-heart-pulse"></i> Specialities:<br>${escape(p.specialities).replace(/\n/g, "<br>")}</div>
-
-        ${p.availability ? `<div class="availability"><i class="fa-solid fa-clock"></i> Availability:<br>${escape(p.availability)}</div>` : ""}
-
-        <div class="description">${escape(p.description).replace(/\n/g, "<br>")}</div>
-
-        ${p.status === "rejected" && p.rejectionNote ? `<div class="note">Rejection Reason: ${escape(p.rejectionNote)}</div>` : ""}
-
-        <div class="actions">
-          ${p.status !== "approved" ? `<button class="btn btn-success" onclick="approve('${p._id}')">Approve</button>` : ""}
-          ${p.status !== "rejected" ? `<button class="btn btn-danger" onclick="reject('${p._id}')">Reject</button>` : ""}
-          <button class="btn btn-ghost" onclick="del('${p._id}')">Delete</button>
-          ${p.status === "approved" ? `<a href="/support.html?id=${p._id}" target="_blank" class="btn btn-primary">View Live</a>` : ""}
-        </div>
-      </div>
-    `).join("");
-
-  } catch (e) {
-    console.error(e);
-    document.getElementById("posts").innerHTML = `<div class="card" style="background:#fee2e2;color:#dc2626;padding:70px;text-align:center;font-size:1.4rem;">Failed to load coordinators</div>`;
+  } catch (err) {
+    console.error(err);
+    document.getElementById("postsContainer").innerHTML = `<div class="card" style="background:#fee2e2; color:#dc2626; padding:20px;">Failed to load posts. Please check your login.</div>`;
   }
 }
 
-function escape(s) { return String(s||"").replace(/[&<>"']/g, c => "&#"+c.charCodeAt(0)+";"); }
+function escape(str) {
+  return String(str || "").replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[m]);
+}
 
-function approve(id) { if(confirm("Approve this Support Coordinator?")) fetch(`${API}/${id}/approve`, {method:"PATCH"}).then(load); }
-function reject(id) { const note = prompt("Reason for rejection (optional):"); if(note !== null) fetch(`${API}/${id}/reject`, {method:"PATCH", headers:{"Content-Type":"application/json"}, body:JSON.stringify({note})}).then(load); }
-function del(id) { if(confirm("Delete this coordinator permanently?")) fetch(`${API}/${id}`, {method:"DELETE", headers:{"Content-Type":"application/json"}, body:JSON.stringify({adminOverride:true})}).then(load); }
+async function approve(id) {
+  if (!confirm("Approve this listing? It will appear publicly.")) return;
+  await fetch(`${API_BASE}/${id}/approve`, { method: "PATCH", headers: { Authorization: `Bearer ${token}` } });
+  loadPosts();
+}
 
-document.querySelectorAll(".filter-btn").forEach(b => b.onclick = () => {
-  document.querySelectorAll(".filter-btn").forEach(x => x.classList.remove("active"));
-  b.classList.add("active");
-  filter = b.dataset.filter;
-  load();
+function openReject(id) {
+  const note = prompt("Why are you rejecting this post?\n(This message will be emailed to the user)", "");
+  if (!note || !note.trim()) return alert("Please provide a reason");
+  fetch(`${API_BASE}/${id}/reject`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ note: note.trim() })
+  }).then(() => loadPosts());
+}
+
+async function openEdit(id) {
+  const post = (await fetch(`${API_BASE}/${id}`).then(r => r.json())).data;
+  const newName = prompt("Edit Name:", post.name || "");
+  if (newName === null) return;
+  const newDesc = prompt("Edit Description:", post.description || "");
+  if (newDesc === null) return;
+
+  await fetch(`${API_BASE}/${id}/admin-edit`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ name: newName.trim(), description: newDesc.trim() })
+  });
+  loadPosts();
+}
+
+async function deletePost(id) {
+  if (!confirm("Permanently delete this post and all photos?")) return;
+  await fetch(`${API_BASE}/${id}`, {
+    method: "DELETE",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ adminOverride: true })
+  });
+  loadPosts();
+}
+
+// Filters
+document.querySelectorAll(".filter-btn").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    currentFilter = btn.dataset.filter;
+    loadPosts();
+  };
 });
 
-document.getElementById("refreshBtn").onclick = load;
-setInterval(load, 60000);
-load();
+document.getElementById("refreshBtn").onclick = loadPosts;
+document.getElementById("logoutBtn").onclick = () => {
+  localStorage.clear();
+  location.href = "/login.html";
+};
+
+// Auto refresh every 20 seconds
+setInterval(loadPosts, 20000);
+
+// Start
+loadPosts();
 </script>
 </body>
 </html>

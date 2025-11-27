@@ -1,241 +1,511 @@
 // subservers/support.js
 import express from "express";
-import mongoose from "mongoose";
 import multer from "multer";
 import path from "path";
 import { fileURLToPath } from "url";
 import fs from "fs/promises";
 import nodemailer from "nodemailer";
+import mongoose from "mongoose";
 
 const router = express.Router();
 
+// ---------- FILE PATH HELPERS ----------
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const UPLOAD_DIR = path.join(__dirname, "..", "public", "uploads");
 await fs.mkdir(UPLOAD_DIR, { recursive: true });
 
+// ---------- MULTER (file uploads) ----------
 const storage = multer.diskStorage({
   destination: (_req, _file, cb) => cb(null, UPLOAD_DIR),
   filename: (_req, file, cb) => {
-    const safe = `profile-${Date.now()}-${Math.random().toString(36).substr(2, 9)}${path.extname(file.originalname)}`;
-    cb(null, safe);
+    // sanitize filename
+    const safeName = file.originalname.replace(/[^a-zA-Z0-9.\-_]/g, "_");
+    cb(null, `${Date.now()}-${Math.round(Math.random()*1e6)}-${safeName}`);
   }
 });
 
-const upload = multer({
-  storage,
-  limits: { fileSize: 8 * 1024 * 1024 },
-  fileFilter: (_req, file, cb) => {
-    if (/image\/(jpeg|jpg|png|webp|gif)/i.test(file.mimetype)) cb(null, true);
-    else cb(new Error("Only images allowed"));
-  }
-});
+const fileFilter = (_req, file, cb) => {
+  // allow common image types and pdf
+  const allowed = /jpeg|jpg|png|gif|webp|pdf/;
+  const ok = allowed.test((file.mimetype || '').toLowerCase());
+  if (ok) cb(null, true); else cb(new Error("Only image/pdf uploads allowed"), false);
+};
 
+const upload = multer({ storage, limits: { fileSize: 12 * 1024 * 1024 }, fileFilter });
+
+// ---------- EMAIL TRANSPORTER ----------
 const transporter = nodemailer.createTransport({
   service: "gmail",
-  auth: { user: "onsolve.com.au@gmail.com", pass: "cgrayiylfrprbjgh" }
+  auth: {
+    user: process.env.EMAIL_USER || "onsolve.com.au@gmail.com",
+    pass: process.env.EMAIL_PASS || "cgrayiylfrprbjgh"
+  }
 });
 
+// ---------- MONGOOSE MODEL ----------
 const SupportSchema = new mongoose.Schema({
   posterEmail: { type: String, required: true },
-  name: { type: String, required: true },
-  location: { type: String, required: true },
-  ndisRegistered: { type: String, enum: ["Yes", "No"], required: true },
-  languages: [String],
-  contactPhone: { type: String, required: true },
-  contactEmail: { type: String, required: true },
-  specialities: { type: String, required: true },
+  title: String,
+  name: String,
+  location: String,
+  address: String,
+  serviceArea: String,
+  availableHours: String,
   availability: String,
-  description: { type: String, required: true },
-  photo: String, // single profile photo
+  contactPhone: String,
+  contactEmail: String,
+  ndisRegistered: String,
+  languages: [String],
+  types: [String],
+  specialities: String,
+  description: String,
+  photos: [String],
   status: { type: String, enum: ["pending", "approved", "rejected"], default: "pending" },
   rejectionNote: String,
+  interested: [{
+    name: String,
+    email: String,
+    phone: String,
+    message: String,
+    createdAt: { type: Date, default: Date.now }
+  }],
   createdAt: { type: Date, default: Date.now },
   updatedAt: { type: Date, default: Date.now }
 });
 
 const Support = mongoose.models.Support || mongoose.model("Support", SupportSchema);
 
-// ---------- ROUTES ----------
-router.get("/data", (req, res) => res.json({ message: "Support Coordination backend ready" }));
+// ---------- AUTHENTICATION MIDDLEWARE ----------
+const authenticate = (req, res, next) => {
+  const authHeader = req.headers['authorization'];
+  const token = authHeader && authHeader.split(' ')[1];
+  if (!token) return res.status(401).json({ success: false, message: "Access token required" });
 
-// Create post
+  try {
+    const decoded = require('jsonwebtoken').verify(token, process.env.JWT_SECRET || "your-secret-key-change-in-production");
+    req.user = decoded;
+    next();
+  } catch (err) {
+    return res.status(403).json({ success: false, message: "Invalid token" });
+  }
+};
+
+// ---------- ROUTES ----------
+
+// Create new support listing (file-capable route) - keep for backward compatibility
+router.post("/", upload.array("photos", 8), async (req, res) => {
+  try {
+    const body = req.body || {};
+    const photos = (req.files || []).map(f => `/uploads/${path.basename(f.path)}`);
+    const types = (body.types || "").split(",").map(s => s.trim()).filter(Boolean);
+
+    const doc = new Support({
+      posterEmail: body.posterEmail,
+      title: body.title,
+      name: body.name,
+      location: body.location,
+      address: body.address,
+      serviceArea: body.serviceArea,
+      availableHours: body.availableHours,
+      availability: body.availability,
+      contactPhone: body.contactPhone,
+      contactEmail: body.contactEmail,
+      ndisRegistered: body.ndisRegistered,
+      languages: body.languages ? (Array.isArray(body.languages) ? body.languages : String(body.languages).split(',').map(s=>s.trim()).filter(Boolean)) : [],
+      types,
+      specialities: body.specialities || body.types,
+      description: body.description,
+      photos
+    });
+
+    await doc.save();
+    return res.status(201).json({ success: true, post: doc });
+  } catch (err) {
+    console.error("Create support error:", err);
+    return res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+// Create new support listing (JSON-friendly endpoint used by frontend)
 router.post("/post", async (req, res) => {
   try {
-    const data = req.body;
-    const required = ["posterEmail", "name", "location", "ndisRegistered", "contactPhone", "contactEmail", "specialities", "description"];
-    for (const field of required) if (!data[field]) return res.status(400).json({ success: false, message: `Missing ${field}` });
-    const doc = await Support.create({ ...data, photo: null });
-    res.json({ success: true, post: doc });
+    const body = req.body || {};
+    const types = (body.types || "").split(",").map(s => s.trim()).filter(Boolean);
+
+    const doc = new Support({
+      posterEmail: body.posterEmail,
+      title: body.title,
+      name: body.name,
+      location: body.location,
+      address: body.address,
+      serviceArea: body.serviceArea,
+      availableHours: body.availableHours,
+      availability: body.availability,
+      contactPhone: body.contactPhone,
+      contactEmail: body.contactEmail,
+      ndisRegistered: body.ndisRegistered,
+      languages: body.languages ? (Array.isArray(body.languages) ? body.languages : String(body.languages).split(',').map(s=>s.trim()).filter(Boolean)) : [],
+      types,
+      specialities: body.specialities || body.types,
+      description: body.description,
+      photos: []
+    });
+
+    await doc.save();
+    return res.status(201).json({ success: true, post: doc });
+  } catch (err) {
+    console.error("Create support (post) error:", err);
+    return res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+// Public: list approved posts with optional filters (return as { data: [...] } shaped for public page)
+router.get("/public", async (req, res) => {
+  try {
+    const { search, location, ndisRegistered } = req.query;
+    let query = { status: "approved" };
+
+    // Text search on name, location, specialities, description
+    if (search) {
+      const regex = new RegExp(search, 'i');
+      query.$or = [
+        { name: regex },
+        { location: regex },
+        { specialities: regex },
+        { description: regex }
+      ];
+    }
+
+    // Exact match filters
+    if (ndisRegistered) query.ndisRegistered = ndisRegistered;
+    if (location) query.location = new RegExp(location, 'i'); // Case-insensitive for location
+
+    const posts = await Support.find(query).sort({ createdAt: -1 }).lean();
+    const mapped = posts.map(post => ({
+      _id: post._id,
+      name: post.name || post.title || '',
+      photo: (post.photos && post.photos.length) ? post.photos[0] : (post.photo || null),
+      ndisRegistered: post.ndisRegistered || 'No',
+      location: post.location || post.address || post.serviceArea || '',
+      specialities: post.specialities || (Array.isArray(post.types) ? post.types.join(', ') : ''),
+      description: post.description || '',
+      photos: post.photos || [],
+      createdAt: post.createdAt,
+      updatedAt: post.updatedAt
+    }));
+    return res.json({ success: true, data: mapped });
+  } catch (err) {
+    console.error("Public list error:", err);
+    return res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+// Admin or internal: list all posts (keep old shape for admin panel compatibility)
+router.get("/", async (req, res) => {
+  try {
+    const posts = await Support.find({}).sort({ createdAt: -1 }).lean();
+    return res.json({ success: true, posts });
+  } catch (err) {
+    console.error("List all error:", err);
+    return res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+// Get single post
+router.get("/:id", async (req, res) => {
+  try {
+    const post = await Support.findById(req.params.id).lean();
+    if (!post) return res.status(404).json({ success: false, error: "Not found" });
+    return res.json({ success: true, post });
+  } catch (err) {
+    console.error("Get post error:", err);
+    return res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+// Get posts for a specific user
+router.get("/mine", authenticate, async (req, res) => {
+  try {
+    const email = req.user.email;
+    const posts = await Support.find({ posterEmail: email }).sort({ createdAt: -1 }).lean();
+    return res.json({ success: true, data: posts });
+  } catch (err) {
+    console.error("Mine list error:", err);
+    return res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+// Update post via PUT (existing)
+router.put("/:id", upload.array("photos", 8), async (req, res) => {
+  try {
+    const body = req.body || {};
+    const post = await Support.findById(req.params.id);
+    if (!post) return res.status(404).json({ success: false, error: "Not found" });
+
+    // update primitive fields
+    ["title","name","location","address","serviceArea","availableHours","availability","contactPhone","contactEmail","description","posterEmail","ndisRegistered","specialities"].forEach(k => {
+      if (body[k] !== undefined) post[k] = body[k];
+    });
+    if (body.languages !== undefined) post.languages = (body.languages || "").split(",").map(s => s.trim()).filter(Boolean);
+    if (body.types !== undefined) post.types = (body.types || "").split(",").map(s=>s.trim()).filter(Boolean);
+
+    // append new photos if any
+    const newPhotos = (req.files || []).map(f => `/uploads/${path.basename(f.path)}`);
+    if (newPhotos.length) post.photos = (post.photos || []).concat(newPhotos);
+
+    post.updatedAt = new Date();
+    await post.save();
+    return res.json({ success: true, post });
+  } catch (err) {
+    console.error("Update post error:", err);
+    return res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+// Update via PATCH (frontend uses PATCH)
+router.patch("/:id", async (req, res) => {
+  try {
+    const body = req.body || {};
+    const post = await Support.findById(req.params.id);
+    if (!post) return res.status(404).json({ success: false, error: "Not found" });
+
+    ["title","name","location","address","serviceArea","availableHours","availability","contactPhone","contactEmail","description","posterEmail","ndisRegistered","specialities"].forEach(k => {
+      if (body[k] !== undefined) post[k] = body[k];
+    });
+    if (body.languages !== undefined) post.languages = Array.isArray(body.languages) ? body.languages : String(body.languages).split(',').map(s=>s.trim()).filter(Boolean);
+    if (body.types !== undefined) post.types = (body.types || "").split(",").map(s=>s.trim()).filter(Boolean);
+
+    post.updatedAt = new Date();
+    await post.save();
+    return res.json({ success: true, post });
+  } catch (err) {
+    console.error("Patch update error:", err);
+    return res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+// Upload photos for a post
+router.post("/:id/photo", upload.array("photos", 8), async (req, res) => {
+  try {
+    const post = await Support.findById(req.params.id);
+    if (!post) return res.status(404).json({ success: false, error: "Not found" });
+    const newPhotos = (req.files || []).map(f => `/uploads/${path.basename(f.path)}`);
+    if (newPhotos.length) {
+      post.photos = (post.photos || []).concat(newPhotos);
+      post.updatedAt = new Date();
+      await post.save();
+    }
+    return res.json({ success: true, photos: post.photos || [] });
+  } catch (err) {
+    console.error("Photo upload error:", err);
+    return res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+// Delete photo only
+router.delete("/:id/photo", async (req, res) => {
+  try {
+    const { photoUrl, posterEmail } = req.body || {};
+    const doc = await Support.findById(req.params.id);
+    if (!doc) return res.status(404).json({ success: false, error: 'Not found' });
+    // Only owner may delete
+    if (posterEmail && doc.posterEmail !== posterEmail) return res.status(403).json({ success: false, error: 'Forbidden' });
+
+    if (!photoUrl) return res.status(400).json({ success: false, error: 'photoUrl required' });
+
+    doc.photos = (doc.photos || []).filter(p => p !== photoUrl);
+    // attempt unlink
+    try {
+      const filePath = path.join(__dirname, "..", "public", photoUrl.replace(/^\//, ""));
+      await fs.unlink(filePath).catch(()=>{});
+    } catch(e){}
+    await doc.save();
+    return res.json({ success: true, photo: null });
+  } catch (err) {
+    console.error("Delete photo error:", err);
+    return res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+// Delete post (and try to unlink files)
+router.delete("/:id", authenticate, async (req, res) => {
+  try {
+    const post = await Support.findById(req.params.id);
+    if (!post) return res.status(404).json({ success: false, error: "Not found" });
+    if (post.posterEmail !== req.user.email) {
+      return res.status(403).json({ success: false, error: "Unauthorized" });
+    }
+
+    // attempt to delete files
+    for (const p of post.photos || []) {
+      try {
+        const filePath = path.join(__dirname, "..", "public", p.replace(/^\//, ""));
+        await fs.unlink(filePath).catch(()=>{});
+      } catch(e){ /* ignore */ }
+    }
+
+    await post.deleteOne();
+    return res.json({ success: true });
+  } catch (err) {
+    console.error("Delete post error:", err);
+    return res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+// Admin edit post (full edit capability)
+router.patch("/:id/admin-edit", async (req, res) => {
+  try {
+    const body = req.body || {};
+    const post = await Support.findById(req.params.id);
+    if (!post) return res.status(404).json({ success: false, error: "Not found" });
+
+    // Admin can edit any field
+    const allowed = [
+      "name","location","address","serviceArea","availableHours","availability","contactPhone","contactEmail","description","posterEmail","ndisRegistered","specialities"
+    ];
+    for (const key of allowed) {
+      if (body[key] !== undefined) post[key] = body[key];
+    }
+    post.updatedAt = new Date();
+    await post.save();
+    return res.json({ success: true, post });
+  } catch (err) {
+    console.error("Admin edit error:", err);
+    return res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+// Approve post
+router.post("/:id/approve", async (req, res) => {
+  try {
+    const post = await Support.findById(req.params.id);
+    if (!post) return res.status(404).json({ success: false, error: "Not found" });
+    post.status = "approved";
+    post.rejectionNote = undefined;
+    post.updatedAt = new Date();
+    await post.save();
+
+    // send email to poster
+    if (post.posterEmail) {
+      try {
+        await transporter.sendMail({
+          from: process.env.EMAIL_FROM || (process.env.EMAIL_USER || "onsolve.com.au@gmail.com"),
+          to: post.posterEmail,
+          subject: "Your Support Coordination listing has been approved",
+          text: `Hi,\n\nYour listing titled "${post.title || post.name}" has been approved and is now visible on the platform.\n\nThanks,\nUnified Support Team`
+        });
+      } catch (e) { console.warn("Approval email failed:", e); }
+    }
+
+    return res.json({ success: true, post });
+  } catch (err) {
+    console.error("Approve error:", err);
+    return res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+// Reject post
+router.post("/:id/reject", async (req, res) => {
+  try {
+    const { note } = req.body || {};
+    const post = await Support.findById(req.params.id);
+    if (!post) return res.status(404).json({ success: false, error: "Not found" });
+    post.status = "rejected";
+    post.rejectionNote = note || "";
+    post.updatedAt = new Date();
+    await post.save();
+
+    if (post.posterEmail) {
+      try {
+        await transporter.sendMail({
+          from: process.env.EMAIL_FROM || (process.env.EMAIL_USER || "onsolve.com.au@gmail.com"),
+          to: post.posterEmail,
+          subject: "Your Support Coordination listing has been rejected",
+          text: `Hi,\n\nYour listing titled "${post.title || post.name}" was rejected. Note: ${post.rejectionNote || 'No reason provided.'}\n\nYou may edit and resubmit your listing.\n\nThanks,\nUnified Support Team`
+        });
+      } catch (e) { console.warn("Rejection email failed:", e); }
+    }
+
+    return res.json({ success: true, post });
+  } catch (err) {
+    console.error("Reject error:", err);
+    return res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+// Express interest on a post
+router.post("/:id/interest", async (req, res) => {
+  try {
+    const { name, email, phone, message } = req.body || {};
+    if (!name || !email) return res.status(400).json({ success: false, error: "Name and email required" });
+    const post = await Support.findById(req.params.id);
+    if (!post) return res.status(404).json({ success: false, error: "Not found" });
+
+    const interestedEntry = { name, email, phone, message };
+    post.interested = post.interested || [];
+    post.interested.push(interestedEntry);
+    await post.save();
+
+    // notify poster by email
+    if (post.posterEmail) {
+      try {
+        const html = `
+          <p>Hi,</p>
+          <p>You have a new enquiry for your listing "${post.title || post.name}"</p>
+          <ul>
+            <li><strong>Name:</strong> ${name}</li>
+            <li><strong>Email:</strong> ${email}</li>
+            <li><strong>Phone:</strong> ${phone || '-'} </li>
+            <li><strong>Message:</strong> ${message || '-'} </li>
+          </ul>
+          <p>Thanks,<br/>Unified Support</p>
+        `;
+        await transporter.sendMail({
+          from: process.env.EMAIL_FROM || (process.env.EMAIL_USER || "onsolve.com.au@gmail.com"),
+          to: post.posterEmail,
+          subject: `Interest received for your listing: ${post.title || post.name}`,
+          html
+        });
+      } catch (e) { console.warn("Interest email failed:", e); }
+    }
+
+    return res.json({ success: true });
+  } catch (err) {
+    console.error("Interest error:", err);
+    return res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+// Admin: get all posts (admin only)
+router.get("/admin/all", authenticate, async (req, res) => {
+  if (req.user.email !== "admin@onsolve.au") return res.status(403).json({ success: false, message: "Admin access required" });
+  try {
+    const posts = await Support.find({}).sort({ createdAt: -1 });
+    res.json({ success: true, data: posts });
   } catch (err) {
     console.error(err);
     res.status(500).json({ success: false, message: "Server error" });
   }
 });
 
-// Upload single profile photo
-router.post("/:id/photo", upload.single("photos"), async (req, res) => {
+// Admin: edit post title and description
+router.patch("/:id/admin-edit", authenticate, async (req, res) => {
+  if (req.user.email !== "admin@onsolve.au") return res.status(403).json({ success: false, message: "Admin access required" });
   try {
-    if (!req.file) return res.status(400).json({ success: false, message: "No file uploaded" });
-    const doc = await Support.findById(req.params.id);
-    if (!doc) return res.status(404).json({ success: false });
+    const { name, description } = req.body;
+    const post = await Support.findById(req.params.id);
+    if (!post) return res.status(404).json({ success: false, message: "Post not found" });
 
-    // Delete old photo if exists
-    if (doc.photo) {
-      try { await fs.unlink(path.join(UPLOAD_DIR, path.basename(doc.photo))); } catch (_) {}
-    }
+    if (name !== undefined) post.name = name;
+    if (description !== undefined) post.description = description;
+    post.updatedAt = new Date();
+    await post.save();
 
-    doc.photo = `/uploads/${req.file.filename}`;
-    doc.updatedAt = new Date();
-    await doc.save();
-
-    res.json({ success: true, photo: doc.photo });
+    res.json({ success: true, post });
   } catch (err) {
     console.error(err);
-    res.status(500).json({ success: false });
-  }
-});
-
-// Get user's posts
-router.get("/mine", async (req, res) => {
-  const { email } = req.query;
-  if (!email) return res.status(400).json({ success: false });
-  const list = await Support.find({ posterEmail: email }).sort({ createdAt: -1 });
-  res.json({ success: true, data: list });
-});
-
-// Get single post
-router.get("/:id", async (req, res) => {
-  const doc = await Support.findById(req.params.id);
-  if (!doc) return res.status(404).json({ success: false });
-  res.json({ success: true, data: doc });
-});
-
-// Update post
-router.patch("/:id", async (req, res) => {
-  const doc = await Support.findById(req.params.id);
-  if (!doc) return res.status(404).json({ success: false });
-  if (req.body.posterEmail !== doc.posterEmail) return res.status(401).json({ success: false });
-
-  Object.assign(doc, req.body);
-  if (doc.status === "rejected") doc.status = "pending";
-  doc.updatedAt = new Date();
-  await doc.save();
-  res.json({ success: true, post: doc });
-});
-
-// Delete post
-router.delete("/:id", async (req, res) => {
-  const doc = await Support.findById(req.params.id);
-  if (!doc) return res.status(404).json({ success: false });
-  if (req.body.posterEmail !== doc.posterEmail && !req.body.adminOverride)
-    return res.status(401).json({ success: false });
-
-  if (doc.photo) {
-    try { await fs.unlink(path.join(UPLOAD_DIR, path.basename(doc.photo))); } catch (_) {}
-  }
-  await Support.findByIdAndDelete(req.params.id);
-  res.json({ success: true });
-});
-
-// Delete photo only
-router.delete("/:id/photo", async (req, res) => {
-  const { photoUrl, posterEmail } = req.body;
-  const doc = await Support.findById(req.params.id);
-  if (!doc || posterEmail !== doc.posterEmail) return res.status(401).json({ success: false });
-
-  if (doc.photo === photoUrl) {
-    try { await fs.unlink(path.join(UPLOAD_DIR, path.basename(photoUrl))); } catch (_) {}
-    doc.photo = null;
-    await doc.save();
-  }
-  res.json({ success: true, photo: null });
-});
-
-// Admin: Get all
-router.get("/admin/all", async (req, res) => {
-  const list = await Support.find({}).sort({ createdAt: -1 });
-  res.json({ success: true, data: list });
-});
-
-// Admin: Approve
-router.patch("/:id/approve", async (req, res) => {
-  const doc = await Support.findByIdAndUpdate(req.params.id,"approved", { status: "approved", rejectionNote: null }, { new: true });
-  if (!doc) return res.status(404).json({ success: false });
-
-  try {
-    await transporter.sendMail({
-      from: "onsolve.com.au@gmail.com",
-      to: doc.posterEmail,
-      subject: "Your Support Coordinator Profile is LIVE!",
-      text: `Hi ${doc.name},\n\nGreat news! Your Support Coordination profile in ${doc.location} has been approved and is now visible to the public.\n\nThank you for joining Unified Support!`
-    });
-  } catch (e) { console.log("Email failed:", e); }
-
-  res.json({ success: true });
-});
-
-// Admin: Reject
-router.patch("/:id/reject", async (req, res) => {
-  const { note } = req.body;
-  const doc = await Support.findByIdAndUpdate(req.params.id, {
-    status: "rejected",
-    rejectionNote: note || "No reason provided"
-  }, { new: true });
-  if (!doc) return res.status(404).json({ success: false });
-
-  try {
-    await transporter.sendMail({
-      from: "onsolve.com.au@gmail.com",
-      to: doc.posterEmail,
-      subject: "Your Support Coordinator Post Was Rejected",
-      text: `Reason: ${note || "No reason provided"}\n\nYou may edit and resubmit your post.`
-    });
-  } catch (e) {}
-
-  res.json({ success: true });
-});
-
-// get public (approved) posts
-router.get("/public", async (req, res) => {
-  try {
-    const list = await Support.find({ status: "approved" }).sort({ createdAt: -1 });
-    res.json({ success: true, data: list });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ success: false });
-  }
-});
-
-// express interest on a post (public)
-router.post("/:id/interest", async (req, res) => {
-  try {
-    const { id } = req.params;
-    const { name, email, phone, message } = req.body;
-    if (!name || (!email && !phone)) return res.status(400).json({ success: false, message: "Provide name and email or phone" });
-
-    const doc = await Support.findById(id);
-    if (!doc) return res.status(404).json({ success: false, message: "Post not found" });
-
-    const entry = { name, email, phone, message };
-    doc.interested.push(entry);
-    await doc.save();
-
-    // notify poster by email (best-effort)
-    try {
-      const mailText = `Someone is interested in your listing "${doc.name || "untitled"}"\n\nName: ${name}\nEmail: ${email || "N/A"}\nPhone: ${phone || "N/A"}\nMessage: ${message || ""}`;
-      await transporter.sendMail({
-        from: "onsolve.com.au@gmail.com",
-        to: doc.posterEmail,
-        subject: `Interest in your listing "${doc.name || "untitled"}"`,
-        text: mailText
-      });
-    } catch (e) { console.warn("Email error", e.message); }
-
-    res.json({ success: true, message: "Interest registered" });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ success: false });
+    res.status(500).json({ success: false, message: "Server error" });
   }
 });
 

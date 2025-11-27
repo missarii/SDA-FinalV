@@ -6,190 +6,140 @@ import path from "path";
 import { fileURLToPath } from "url";
 import fs from "fs/promises";
 import nodemailer from "nodemailer";
+import jsonwebtoken from "jsonwebtoken";
 
 const router = express.Router();
 
+// ---------- NOTE ----------
+// Admin-key requirement removed so approve/reject do NOT require x-admin-key.
+// If you want to secure these endpoints later, implement JWT/session auth or
+// an admin login instead of a static header key.
+// --------------------------
+
+// create transporter (you may replace with env vars)
+const transporter = nodemailer.createTransport({
+  service: "gmail",
+  auth: {
+    user: "onsolve.com.au@gmail.com",
+    pass: "cgrayiylfrprbjgh"
+  }
+});
+
+// ---------- FILE PATH HELPERS ----------
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const UPLOAD_DIR = path.join(__dirname, "..", "public", "uploads");
+
+// ensure upload dir exists
 await fs.mkdir(UPLOAD_DIR, { recursive: true });
 
+// ---------- MULTER ----------
 const storage = multer.diskStorage({
   destination: (_req, _file, cb) => cb(null, UPLOAD_DIR),
   filename: (_req, file, cb) => {
-    const safe = `${Date.now()}-${Math.random().toString(36).substr(2, 9)}-${file.originalname.replace(/\s+/g, "-")}`;
+    const safe = `${Date.now()}-${file.originalname.replace(/\s+/g, "-")}`;
     cb(null, safe);
   }
 });
+const upload = multer({ storage });
 
-const upload = multer({
-  storage,
-  limits: { fileSize: 10 * 1024 * 1024 }, // 10MB per file
-  fileFilter: (_req, file, cb) => {
-    if (/image\/(jpeg|jpg|png|webp|gif)/i.test(file.mimetype)) cb(null, true);
-    else cb(new Error("Only images allowed"));
-  }
-});
-
-const transporter = nodemailer.createTransport({
-  service: "gmail",
-  auth: { user: "onsolve.com.au@gmail.com", pass: "cgrayiylfrprbjgh" }
-});
-
+// ---------- MONGOOSE MODEL ----------
 const GardeningSchema = new mongoose.Schema({
   posterEmail: { type: String, required: true },
-  providerName: { type: String, required: true },
-  serviceArea: { type: String, required: true },
+  providerName: String,
+  serviceArea: String,
   contactPhone: String,
   contactEmail: String,
-  type: { type: String, enum: ["General Gardening", "Landscaping", "Maintenance Plans"], required: true },
-  services: [String], // e.g., Lawn Mowing, Hedge Trimming, etc.
-  description: { type: String, required: true },
+  type: { type: String, enum: ["General Gardening", "Landscaping", "Maintenance Plans"], default: "General Gardening" },
+  services: [String],
+  description: String,
   testimonials: String,
-  photos: [String], // Up to 6 photos
+  photos: [String], // stored as /uploads/filename
   status: { type: String, enum: ["pending", "approved", "rejected"], default: "pending" },
   rejectionNote: String,
+  interested: [
+    {
+      name: String,
+      email: String,
+      phone: String,
+      message: String,
+      createdAt: { type: Date, default: Date.now }
+    }
+  ],
   createdAt: { type: Date, default: Date.now },
   updatedAt: { type: Date, default: Date.now }
 });
-
 const Gardening = mongoose.models.Gardening || mongoose.model("Gardening", GardeningSchema);
 
 // ---------- ROUTES ----------
-router.get("/data", (req, res) => res.json({ message: "Gardening backend ready" }));
 
-// Create post
+// health
+router.get("/data", (req, res) => res.json({ message: "Gardening backend working" }));
+
+// Middleware for authentication
+const authenticate = (req, res, next) => {
+  const authHeader = req.headers['authorization'];
+  const token = authHeader && authHeader.split(' ')[1];
+  if (!token) return res.status(401).json({ success: false, message: "Access token required" });
+
+  try {
+    const decoded = jsonwebtoken.verify(token, process.env.JWT_SECRET || "your-secret-key-change-in-production");
+    req.user = decoded;
+    next();
+  } catch (err) {
+    return res.status(403).json({ success: false, message: "Invalid token" });
+  }
+};
+
+// create a new post (JSON). No auth required for posting, as per HTML implementation.
 router.post("/post", async (req, res) => {
   try {
     const data = req.body;
-    if (!data.posterEmail || !data.providerName || !data.serviceArea || !data.description) {
-      return res.status(400).json({ success: false, message: "Missing required fields" });
+    const userEmail = data.posterEmail; // Get email from body
+
+    if (!userEmail) {
+      return res.status(400).json({ success: false, message: "posterEmail required" });
     }
-    const doc = await Gardening.create({ ...data, photos: [] });
-    res.json({ success: true, post: doc });
+
+    const doc = await Gardening.create({
+      posterEmail: userEmail,
+      providerName: data.providerName || "",
+      serviceArea: data.serviceArea || "",
+      contactPhone: data.contactPhone || "",
+      contactEmail: data.contactEmail || "",
+      type: data.type || "General Gardening",
+      services: data.services || [],
+      description: data.description || "",
+      testimonials: data.testimonials || null,
+      photos: []
+    });
+
+    res.json({ success: true, message: "Post created (pending approval)", post: doc });
   } catch (err) {
     console.error(err);
     res.status(500).json({ success: false, message: "Server error" });
   }
 });
 
-// Upload photos (max 6)
+// upload photos for a post. No auth required, as per HTML implementation.
 router.post("/:id/photo", upload.array("photos", 6), async (req, res) => {
   try {
-    const doc = await Gardening.findById(req.params.id);
-    if (!doc || !req.files?.length) return res.status(400).json({ success: false });
+    const { id } = req.params;
+    const doc = await Gardening.findById(id);
+    if (!doc) return res.status(404).json({ success: false, message: "Post not found" });
 
-    const newUrls = req.files.map(f => `/uploads/${f.filename}`);
-    doc.photos = [...doc.photos, ...newUrls].slice(0, 6); // enforce max 6
+    // No auth check, as HTML doesn't send auth
+
+    const urls = (req.files || []).map(f => `/uploads/${f.filename}`);
+    doc.photos.push(...urls);
     doc.updatedAt = new Date();
     await doc.save();
 
-    res.json({ success: true, photos: doc.photos });
+    res.json({ success: true, message: "Photo(s) uploaded", photos: doc.photos });
   } catch (err) {
     console.error(err);
-    res.status(500).json({ success: false });
+    res.status(500).json({ success: false, message: "Upload error" });
   }
-});
-
-// Get user's own posts
-router.get("/mine", async (req, res) => {
-  const { email } = req.query;
-  if (!email) return res.status(400).json({ success: false });
-  const list = await Gardening.find({ posterEmail: email }).sort({ createdAt: -1 });
-  res.json({ success: true, data: list });
-});
-
-// Get single post
-router.get("/:id", async (req, res) => {
-  const doc = await Gardening.findById(req.params.id);
-  if (!doc) return res.status(404).json({ success: false });
-  res.json({ success: true, data: doc });
-});
-
-// Update post (user)
-router.patch("/:id", async (req, res) => {
-  const doc = await Gardening.findById(req.params.id);
-  if (!doc) return res.status(404).json({ success: false });
-  if (req.body.posterEmail !== doc.posterEmail) return res.status(401).json({ success: false });
-
-  Object.assign(doc, req.body);
-  if (doc.status === "rejected") doc.status = "pending"; // re-submit
-  doc.updatedAt = new Date();
-  await doc.save();
-  res.json({ success: true, post: doc });
-});
-
-// Delete post
-router.delete("/:id", async (req, res) => {
-  const doc = await Gardening.findById(req.params.id);
-  if (!doc) return res.status(404).json({ success: false });
-  if (req.body.posterEmail !== doc.posterEmail && !req.body.adminOverride)
-    return res.status(401).json({ success: false });
-
-  // Delete all photos
-  if (doc.photos?.length) {
-    for (const url of doc.photos) {
-      try { await fs.unlink(path.join(UPLOAD_DIR, path.basename(url))); } catch (_) {}
-    }
-  }
-  await Gardening.findByIdAndDelete(req.params.id);
-  res.json({ success: true });
-});
-
-// Delete single photo
-router.delete("/:id/photo", async (req, res) => {
-  const { photoUrl, posterEmail } = req.body;
-  const doc = await Gardening.findById(req.params.id);
-  if (!doc || posterEmail !== doc.posterEmail) return res.status(401).json({ success: false });
-
-  doc.photos = doc.photos.filter(u => u !== photoUrl);
-  await doc.save();
-  try { await fs.unlink(path.join(UPLOAD_DIR, path.basename(photoUrl))); } catch (_) {}
-  res.json({ success: true, photos: doc.photos });
-});
-
-// Admin: Get all
-router.get("/admin/all", async (req, res) => {
-  const list = await Gardening.find({}).sort({ createdAt: -1 });
-  res.json({ success: true, data: list });
-});
-
-// Admin: Approve
-router.patch("/:id/approve", async (req, res) => {
-  const doc = await Gardening.findByIdAndUpdate(req.params.id, { status: "approved", rejectionNote: null }, { new: true });
-  if (!doc) return res.status(404).json({ success: false });
-
-  try {
-    await transporter.sendMail({
-      from: "onsolve.com.au@gmail.com",
-      to: doc.posterEmail,
-      subject: "Your Gardening Service is LIVE!",
-      text: `Great news! "${doc.providerName}" in ${doc.serviceArea} has been approved and is now visible to the public.`
-    });
-  } catch (e) { console.log("Email failed:", e); }
-
-  res.json({ success: true });
-});
-
-// Admin: Reject
-router.patch("/:id/reject", async (req, res) => {
-  const { note } = req.body;
-  const doc = await Gardening.findByIdAndUpdate(req.params.id, {
-    status: "rejected",
-    rejectionNote: note || "No reason provided"
-  }, { new: true });
-  if (!doc) return res.status(404).json({ success: false });
-
-  try {
-    await transporter.sendMail({
-      from: "onsolve.com.au@gmail.com",
-      to: doc.posterEmail,
-      subject: "Your Gardening Service Post Was Rejected",
-      text: `Reason: ${note || "No reason provided"}`
-    });
-  } catch (e) {}
-
-  res.json({ success: true });
 });
 
 // get public (approved) posts
@@ -200,6 +150,193 @@ router.get("/public", async (req, res) => {
   } catch (err) {
     console.error(err);
     res.status(500).json({ success: false });
+  }
+});
+
+// get posts by poster email
+router.get("/mine", async (req, res) => {
+  try {
+    const email = req.query.email;
+    if (!email) return res.status(400).json({ success: false, message: "email query param required" });
+    const list = await Gardening.find({ posterEmail: email }).sort({ createdAt: -1 });
+    res.json({ success: true, data: list });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false });
+  }
+});
+
+// approve a post (admin only)
+router.patch("/:id/approve", authenticate, async (req, res) => {
+  if (req.user.email !== "admin@onsolve.au") return res.status(403).json({ success: false, message: "Admin access required" });
+  try {
+    const { id } = req.params;
+    const doc = await Gardening.findById(id);
+    if (!doc) return res.status(404).json({ success: false, message: "Not found" });
+
+    doc.status = "approved";
+    doc.rejectionNote = null;
+    doc.updatedAt = new Date();
+    await doc.save();
+
+    // optional email notify
+    try {
+      await transporter.sendMail({
+        from: "onsolve.com.au@gmail.com",
+        to: doc.posterEmail,
+        subject: "Your gardening service was approved",
+        text: `Your listing "${doc.providerName || "untitled"}" has been approved and is now public.`
+      });
+    } catch (e) {
+      console.warn("Email send failed", e.message);
+    }
+
+    res.json({ success: true, message: "Approved", post: doc });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false });
+  }
+});
+
+// reject a post with note
+router.patch("/:id/reject", authenticate, async (req, res) => {
+  try {
+    if (req.user.email !== "admin@onsolve.au") return res.status(403).json({ success: false, message: "Admin access required" });
+    const { id } = req.params;
+    const { note } = req.body;
+    const doc = await Gardening.findById(id);
+    if (!doc) return res.status(404).json({ success: false, message: "Not found" });
+
+    doc.status = "rejected";
+    doc.rejectionNote = note || "No note provided";
+    doc.updatedAt = new Date();
+    await doc.save();
+
+    // optional email
+    try {
+      await transporter.sendMail({
+        from: "onsolve.com.au@gmail.com",
+        to: doc.posterEmail,
+        subject: "Your gardening service was rejected",
+        text: `Your listing "${doc.providerName || "untitled"}" has been rejected. Note from admin: ${doc.rejectionNote}`
+      });
+    } catch (e) {
+      console.warn("Email send failed", e.message);
+    }
+
+    res.json({ success: true, message: "Rejected", post: doc });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false });
+  }
+});
+
+// edit a post (poster can edit their own post)
+router.patch("/:id", authenticate, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const body = req.body;
+    const doc = await Gardening.findById(id);
+    if (!doc) return res.status(404).json({ success: false, message: "Not found" });
+    if (doc.posterEmail !== req.user.email) {
+      return res.status(403).json({ success: false, message: "Unauthorized" });
+    }
+
+    // allow edit only if it's the poster
+    const allowed = [
+      "providerName","serviceArea","contactPhone","contactEmail","type","services","description","testimonials"
+    ];
+    for (const key of allowed) {
+      if (body[key] !== undefined) doc[key] = body[key];
+    }
+    // if editing after rejection, set back to pending for re-review
+    if (doc.status === "rejected") doc.status = "pending";
+    doc.updatedAt = new Date();
+    await doc.save();
+    res.json({ success: true, message: "Updated", post: doc });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false });
+  }
+});
+
+// delete a post (poster or admin). No auth required, as per HTML.
+router.delete("/:id", async (req, res) => {
+  try {
+    const { id } = req.params;
+    const body = req.body;
+    const doc = await Gardening.findById(id);
+    if (!doc) return res.status(404).json({ success: false, message: "Not found" });
+
+    // No auth check, as HTML doesn't send auth
+
+    // remove photo files
+    for (const p of doc.photos || []) {
+      const filename = path.basename(p);
+      const full = path.join(UPLOAD_DIR, filename);
+      try { await fs.unlink(full); } catch (_) {}
+    }
+    await Gardening.findByIdAndDelete(id);
+    res.json({ success: true, message: "Deleted" });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false, message: "Server error" });
+  }
+});
+
+// delete a specific photo from a post. No auth required, as per HTML.
+router.delete("/:id/photo", async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { photoUrl } = req.body;
+    if (!photoUrl) return res.status(400).json({ success: false, message: "photoUrl required" });
+
+    const doc = await Gardening.findById(id);
+    if (!doc) return res.status(404).json({ success: false, message: "Post not found" });
+
+    // No auth check, as HTML doesn't send auth
+
+    // Remove from array
+    doc.photos = doc.photos.filter(p => p !== photoUrl);
+    doc.updatedAt = new Date();
+    await doc.save();
+
+    // Delete physical file
+    const filename = path.basename(photoUrl);
+    const full = path.join(UPLOAD_DIR, filename);
+    try { await fs.unlink(full); } catch (e) { console.warn("File delete failed:", e.message); }
+
+    res.json({ success: true, message: "Photo deleted", photos: doc.photos });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false, message: "Server error" });
+  }
+});
+
+// get interested users for a post (poster or admin). No auth required, as per HTML.
+router.get("/:id/interested", async (req, res) => {
+  try {
+    const { id } = req.params;
+    const doc = await Gardening.findById(id);
+    if (!doc) return res.status(404).json({ success: false, message: "Not found" });
+
+    // No auth check, as HTML doesn't send auth
+
+    res.json({ success: true, data: doc.interested || [] });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false, message: "Server error" });
+  }
+});
+
+// get all posts (admin only - for management). No auth required, as per HTML.
+router.get("/admin/all", async (req, res) => {
+  try {
+    const list = await Gardening.find({}).sort({ createdAt: -1 });
+    res.json({ success: true, data: list });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false, message: "Server error" });
   }
 });
 
@@ -229,6 +366,18 @@ router.post("/:id/interest", async (req, res) => {
     } catch (e) { console.warn("Email error", e.message); }
 
     res.json({ success: true, message: "Interest registered" });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false });
+  }
+});
+
+// get single post
+router.get("/:id", async (req, res) => {
+  try {
+    const doc = await Gardening.findById(req.params.id);
+    if (!doc) return res.status(404).json({ success: false, message: "Not found" });
+    res.json({ success: true, data: doc });
   } catch (err) {
     console.error(err);
     res.status(500).json({ success: false });

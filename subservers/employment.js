@@ -6,8 +6,24 @@ import path from "path";
 import { fileURLToPath } from "url";
 import fs from "fs/promises";
 import nodemailer from "nodemailer";
+import jsonwebtoken from "jsonwebtoken";
 
 const router = express.Router();
+
+// ---------- AUTH MIDDLEWARE ----------
+const authenticate = (req, res, next) => {
+  const authHeader = req.headers['authorization'];
+  const token = authHeader && authHeader.split(' ')[1];
+  if (!token) return res.status(401).json({ success: false, message: "Access token required" });
+
+  try {
+    const decoded = jsonwebtoken.verify(token, process.env.JWT_SECRET || "your-secret-key-change-in-production");
+    req.user = decoded;
+    next();
+  } catch (err) {
+    return res.status(403).json({ success: false, message: "Invalid token" });
+  }
+};
 
 // ---------- FILE & MULTER ----------
 const __filename = fileURLToPath(import.meta.url);
@@ -83,10 +99,11 @@ const Employment = mongoose.models.Employment || mongoose.model("Employment", Em
 router.get("/data", (req, res) => res.json({ message: "Employment backend ready" }));
 
 // Create post
-router.post("/post", async (req, res) => {
+router.post("/post", authenticate, async (req, res) => {
   try {
     const data = req.body;
-    if (!data.posterEmail || !data.employerName || !data.bio) {
+    data.posterEmail = req.user.email; // Override with authenticated user's email
+    if (!data.employerName || !data.bio) {
       return res.status(400).json({ success: false, message: "Missing required fields" });
     }
     const doc = await Employment.create({ ...data, photos: [] });
@@ -98,10 +115,12 @@ router.post("/post", async (req, res) => {
 });
 
 // Upload logo (max 1)
-router.post("/:id/photo", upload.array("photos", 1), async (req, res) => {
+router.post("/:id/photo", authenticate, upload.array("photos", 1), async (req, res) => {
   try {
     const doc = await Employment.findById(req.params.id);
-    if (!doc || !req.files?.length) return res.status(400).json({ success: false });
+    if (!doc) return res.status(404).json({ success: false, message: "Post not found" });
+    if (doc.posterEmail !== req.user.email) return res.status(403).json({ success: false, message: "Unauthorized" });
+    if (!req.files?.length) return res.status(400).json({ success: false, message: "No file uploaded" });
 
     const newUrl = `/uploads/${req.files[0].filename}`;
     doc.photos = [newUrl]; // Only one logo
@@ -144,11 +163,11 @@ router.patch("/:id", async (req, res) => {
 });
 
 // Delete post
-router.delete("/:id", async (req, res) => {
+router.delete("/:id", authenticate, async (req, res) => {
   const doc = await Employment.findById(req.params.id);
   if (!doc) return res.status(404).json({ success: false });
-  if (req.body.posterEmail !== doc.posterEmail && !req.body.adminOverride)
-    return res.status(401).json({ success: false });
+  if (doc.posterEmail !== req.user.email && req.user.email !== "admin@onsolve.au")
+    return res.status(403).json({ success: false, message: "Unauthorized" });
 
   // Delete photo if exists
   if (doc.photos?.length) {
@@ -159,10 +178,10 @@ router.delete("/:id", async (req, res) => {
 });
 
 // Delete photo
-router.delete("/:id/photo", async (req, res) => {
-  const { photoUrl, posterEmail } = req.body;
+router.delete("/:id/photo", authenticate, async (req, res) => {
+  const { photoUrl } = req.body;
   const doc = await Employment.findById(req.params.id);
-  if (!doc || posterEmail !== doc.posterEmail) return res.status(401).json({ success: false });
+  if (!doc || doc.posterEmail !== req.user.email) return res.status(403).json({ success: false, message: "Unauthorized" });
 
   doc.photos = [];
   await doc.save();

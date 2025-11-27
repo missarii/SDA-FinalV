@@ -267,7 +267,7 @@ box-shadow: 0 2px 8px rgba(236, 72, 153, 0.3);
 </div>
 </div>
 <div class="user-info" id="userInfo">
-<i class="fa-solid fa-user" style="margin-right: 5px;"></i> <span id="userEmail">Loading...</span>
+<i class="fa-solid fa-user" style="margin-right: 5px;"></i> <span id="userName">Loading...</span>
 </div>
 </header>
 <div class="wrap">
@@ -363,20 +363,32 @@ let selectedFiles = [];
 let currentFilter = "all";
 // ---------- INIT ----------
 async function init(){
-// Get user email from session/cookie (you should implement proper auth)
-// For now, we'll prompt or use localStorage
-userEmail = localStorage.getItem("userEmail");
-if (!userEmail) {
-userEmail = prompt("Enter your email to continue:");
-if (!userEmail) {
-alert("Email is required to post therapy services");
-window.location.href = "/index.html";
-return;
-    }
-localStorage.setItem("userEmail", userEmail);
-  }
-document.getElementById("userEmail").textContent = userEmail;
+const token = localStorage.getItem('token');
+if (token) {
+try {
+const res = await fetch('/me', {
+headers: { 'Authorization': `Bearer ${token}` }
+});
+const data = await res.json();
+if (data.success) {
+userEmail = data.email;
+document.getElementById("userName").textContent = data.email; // Show user ID based on email
 await loadMyPosts();
+} else {
+userEmail = null;
+document.getElementById("userName").textContent = "Not logged in";
+els.postsList.innerHTML = `<div class="small muted" style="text-align:center;padding:20px">Please log in to view and manage your therapy posts.</div>`;
+}
+} catch {
+userEmail = null;
+document.getElementById("userName").textContent = "Not logged in";
+els.postsList.innerHTML = `<div class="small muted" style="text-align:center;padding:20px">Please log in to view and manage your therapy posts.</div>`;
+}
+} else {
+userEmail = null;
+document.getElementById("userName").textContent = "Not logged in";
+els.postsList.innerHTML = `<div class="small muted" style="text-align:center;padding:20px">Please log in to view and manage your therapy posts.</div>`;
+}
 }
 // ---------- DOM REFS ----------
 const els = {
@@ -568,9 +580,12 @@ try {
 // Create post
 const res = await fetch(`${API_BASE}/post`, {
 method: "POST",
-headers: {"Content-Type": "application/json"},
+headers: {
+  "Content-Type": "application/json",
+  "Authorization": `Bearer ${localStorage.getItem('token')}`
+},
 body: JSON.stringify(data)
-    });
+});
 const result = await res.json();
 if (!result.success){
 showFormAlert(result.message || "Failed to create post", "error");
@@ -618,7 +633,7 @@ try {
 // Update post data
 const res = await fetch(`${API_BASE}/${editingId}`, {
 method: "PATCH",
-headers: {"Content-Type": "application/json"},
+headers: {"Content-Type": "application/json", "Authorization": `Bearer ${token}`},
 body: JSON.stringify(data)
     });
 const result = await res.json();
@@ -750,7 +765,7 @@ try {
 const res = await fetch(`${API_BASE}/${id}`, {
 method: "DELETE",
 headers: {"Content-Type": "application/json"},
-body: JSON.stringify({ posterEmail: userEmail })
+body: JSON.stringify({})
     });
 const data = await res.json();
 if (data.success){
