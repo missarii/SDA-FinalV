@@ -411,22 +411,36 @@ let userEmail = null;
 let editingId = null;
 let selectedFiles = [];
 let currentFilter = "all";
+let token = null;
 
 // ---------- INIT ----------
 async function init(){
   // Check if logged in
   token = localStorage.getItem("token");
-  userEmail = localStorage.getItem("userEmail");
 
-  if (!token || !userEmail) {
-    // Show login form
-    document.getElementById("loginForm").style.display = "block";
-    document.getElementById("mainContent").style.display = "none";
+  if (!token) {
+    // This is a protected page, redirect if not logged in.
+    window.location.href = "index.html";
     return;
   }
 
-  document.getElementById("userEmail").textContent = userEmail;
-  await loadMyPosts();
+  // Fetch user info from /me
+  try {
+    const res = await fetch('/me', {
+      headers: { 'Authorization': `Bearer ${token}` }
+    });
+    const data = await res.json();
+    if (data.success) {
+      userEmail = data.email;
+      document.getElementById("userEmail").textContent = userEmail;
+      await loadMyPosts();
+    } else {
+      window.location.href = "index.html";
+    }
+  } catch (err) {
+    console.error(err);
+    window.location.href = "index.html";
+  }
 }
 
 // ---------- DOM REFS ----------
@@ -580,8 +594,11 @@ els.photoPreview.addEventListener("click", async (e) => {
       try {
         const res = await fetch(`${API_BASE}/${editingId}/photo`, {
           method: "DELETE",
-          headers: {"Content-Type": "application/json"},
-          body: JSON.stringify({ photoUrl: url, posterEmail: userEmail })
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`
+          },
+          body: JSON.stringify({ photoUrl: url }) // No need for posterEmail, handled by backend auth
         });
         const data = await res.json();
         if (data.success){
@@ -643,6 +660,7 @@ els.createBtn.addEventListener("click", async () => {
       
       const photoRes = await fetch(`${API_BASE}/${postId}/photo`, {
         method: "POST",
+        headers: { "Authorization": `Bearer ${token}` }, // Add auth for photo upload too
         body: formData
       });
       const photoResult = await photoRes.json();
@@ -680,7 +698,10 @@ els.updateBtn.addEventListener("click", async () => {
     // Update post data
     const res = await fetch(`${API_BASE}/${editingId}`, {
       method: "PATCH",
-      headers: {"Content-Type": "application/json"},
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${token}`
+      },
       body: JSON.stringify(data)
     });
     const result = await res.json();
@@ -699,6 +720,7 @@ els.updateBtn.addEventListener("click", async () => {
       
       const photoRes = await fetch(`${API_BASE}/${editingId}/photo`, {
         method: "POST",
+        headers: { "Authorization": `Bearer ${token}` }, // Also secure this
         body: formData
       });
       const photoResult = await photoRes.json();
@@ -724,11 +746,13 @@ els.resetBtn.addEventListener("click", resetForm);
 // ---------- LOAD MY POSTS ----------
 async function loadMyPosts(){
   try {
-    const res = await fetch(`${API_BASE}/mine?email=${encodeURIComponent(userEmail)}`);
+    const res = await fetch(`${API_BASE}/mine`, {
+      headers: { "Authorization": `Bearer ${token}` }
+    });
     const data = await res.json();
     
     if (!data.success){
-      els.postsList.innerHTML = `<div class="alert alert-error">Failed to load posts</div>`;
+      els.postsList.innerHTML = `<div class="alert alert-error">Failed to load posts: ${data.message}</div>`;
       return;
     }
 
@@ -868,9 +892,11 @@ async function deletePost(id){
 // ---------- VIEW INTERESTED USERS ----------
 async function viewInterestedUsers(id){
   try {
-    const res = await fetch(`${API_BASE}/${id}/interested?posterEmail=${encodeURIComponent(userEmail)}`);
+    const res = await fetch(`${API_BASE}/${id}/interested`, {
+      headers: { "Authorization": `Bearer ${token}` }
+    });
     const data = await res.json();
-    
+
     if (!data.success){
       alert("Failed to load interested users");
       return;

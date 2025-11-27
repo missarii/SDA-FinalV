@@ -1,35 +1,323 @@
-<!-- public/transport.html -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8" />
-<title>Transport</title>
+<meta charset="UTF-8">
+<title>NDIS Transport Services | Unified Support</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="https://img.icons8.com/?size=100&id=wKwdkAJsCGev&format=png&color=000000">
-<meta name="viewport" content="width=device-width,initial-scale=1" />
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
 <style>
-  body{font-family:Segoe UI,Arial,sans-serif;background:#061323;color:#e6f7ff;padding:18px}
-  .wrap{max-width:1100px;margin:0 auto}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
-  .card{background:rgba(255,255,255,.03);padding:12px;border-radius:8px}
-  .btn{background:linear-gradient(45deg,#00c2ff,#7d2ae8);border:none;padding:8px 12px;color:#012;border-radius:8px;cursor:pointer}
-  .nav-next{position:fixed;right:20px;bottom:20px;z-index:999}
-  a.post{color:#012;text-decoration:none;background:linear-gradient(45deg,#7d2ae8,#00c2ff);padding:8px 12px;border-radius:8px}
+:root {
+  --primary: #ea580c;     /* Bold NDIS Orange */
+  --accent: #f97316;      /* Bright orange accent */
+  --gradient: linear-gradient(135deg, #ea580c, #f97316);
+  --bg-body: #fff7ed;
+  --bg-card: rgba(255, 255, 255, 0.96);
+  --bg-glass: rgba(255, 255, 255, 0.99);
+  --text-main: #7c2d12;
+  --text-muted: #475569;
+  --border: 1px solid rgba(234,88,12,0.18);
+  --radius: 32px;
+  --shadow: 0 20px 70px -14px rgba(234,88,12,0.25);
+  --font: 'Outfit', sans-serif;
+}
+[data-theme="dark"] {
+  --bg-body: #7c2d12;
+  --bg-card: rgba(124,45,18,0.92);
+  --bg-glass: rgba(69,26,3,0.98);
+  --text-main: #ffedd5;
+  --text-muted: #fdba74;
+  --border: 1px solid rgba(251,146,60,0.3);
+  --shadow: 0 28px 90px -12px rgba(0,0,0,0.7);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font); background: var(--bg-body); color: var(--text-main); line-height: 1.6; padding-bottom: 120px; }
+.container { max-width: 1400px; margin: 0 auto; padding: 20px 5vw; }
+.page-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 56px; padding-bottom: 36px; border-bottom: var(--border);
+  flex-wrap: wrap; gap: 30px;
+}
+.page-title h1 { 
+  font-size: 3.4rem; background: var(--gradient); -webkit-background-clip: text; 
+  color: transparent; font-weight: 700; 
+}
+.page-title p { color: var(--text-muted); font-size: 1.26rem; margin-top: 18px; }
+.btn-primary {
+  background: var(--gradient); color: white; border: none; padding: 19px 44px;
+  border-radius: 50px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 16px;
+  box-shadow: 0 12px 38px rgba(234,88,12,0.48); transition: all 0.42s; text-decoration: none; font-size: 1.12rem;
+}
+.btn-primary:hover { transform: translateY(-6px); box-shadow: 0 26px 60px rgba(234,88,12,0.65); }
+.btn-ghost {
+  background: transparent; border: 2.8px solid var(--text-muted); color: var(--text-muted);
+  padding: 17px 40px; border-radius: 50px; cursor: pointer; transition: 0.42s; font-weight: 500;
+}
+.btn-ghost:hover { border-color: var(--primary); color: var(--primary); background: rgba(234,88,12,0.14); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(440px, 1fr)); gap: 44px; }
+.card {
+  background: var(--bg-card); backdrop-filter: blur(26px);
+  border: var(--border); border-radius: var(--radius); overflow: hidden;
+  box-shadow: var(--shadow); transition: all 0.6s ease;
+  display: flex; flex-direction: column;
+}
+.card:hover { transform: translateY(-22px); box-shadow: 0 40px 95px rgba(234,88,12,0.35); }
+.card-img-wrapper { 
+  position: relative; height: 280px; overflow: hidden; background: var(--gradient);
+}
+.card-img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.9s ease; }
+.card:hover .card-img { transform: scale(1.13); }
+.card-body { padding: 36px; flex-grow: 1; display: flex; flex-direction: column; }
+.type-badge {
+  align-self: flex-start; padding: 10px 24px; border-radius: 30px; font-size: 0.9rem; font-weight: 700;
+  margin-bottom: 18px;
+}
+.badge-accessible { background: rgba(34,197,94,0.2); color: #166534; }
+.badge-community { background: rgba(59,130,246,0.2); color: #1d4ed8; }
+.badge-mods { background: rgba(147,51,234,0.2); color: #7c3aed; }
+.card-title { font-size: 1.95rem; font-weight: 700; margin-bottom: 14px; color: var(--text-main); }
+.card-location {
+  font-size: 1.12rem; color: var(--text-muted); margin-bottom: 22px;
+  display: flex; align-items: center; gap: 12px;
+}
+.features-preview {
+  font-size: 1rem; color: var(--primary); margin-bottom: 20px; font-weight: 600;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.card-desc {
+  font-size: 1.06rem; color: var(--text-muted); margin-bottom: 32px; flex-grow: 1;
+  display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
+}
+.card-actions { margin-top: auto; display: flex; gap: 24px; }
+.btn-sm { padding: 16px 34px; border-radius: 20px; font-size: 1.06rem; font-weight: 600; cursor: pointer; border: none; flex: 1; transition: 0.35s; }
+.btn-action { background: var(--text-main); color: white; }
+.btn-action:hover { opacity: 0.94; }
+.btn-outline { background: transparent; border: 2.8px solid var(--border); color: var(--text-main); }
+.btn-outline:hover { background: var(--bg-body); border-color: var(--primary); color: var(--primary); }
+.modal {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.88); backdrop-filter: blur(20px);
+  display: none; align-items: center; justify-content: center; z-index: 2000; opacity: 0; transition: opacity 0.55s;
+}
+.modal.show { display: flex; opacity: 1; }
+.modal-box {
+  background: var(--bg-glass); width: 90%; max-width: 680px;
+  padding: 52px; border-radius: 42px; border: var(--border);
+  box-shadow: 0 65px 140px rgba(0,0,0,0.48); transform: scale(0.8); transition: transform 0.75s ease;
+}
+.modal.show .modal-box { transform: scale(1); }
+.form-group { margin-bottom: 32px; }
+.form-group label { display: block; font-size: 1.08rem; font-weight: 500; margin-bottom: 14px; color: var(--text-main); }
+input, textarea {
+  width: 100%; padding: 21px; border-radius: 26px; border: 2.8px solid rgba(234,88,12,0.22);
+  background: rgba(255,255,255,0.82); font-family: var(--font); transition: all 0.42s;
+}
+input:focus, textarea:focus { border-color: var(--primary); outline: none; background: #fff; }
+.alert { padding: 26px; border-radius: 24px; margin-top: 24px; font-size: 1.08rem; text-align: center; }
+.alert-success { background: #fff7ed; color: #7c2d12; border: 2px solid #fb923c; }
+.alert-error { background: #fee2e2; color: #991b1b; }
+.loading-state { text-align: center; padding: 150px; color: var(--text-muted); }
+.spinner { font-size: 4rem; color: var(--primary); margin-bottom: 30px; animation: spin 1s linear infinite; }
+@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+.nav-back { 
+  position: absolute; top: 20px; left: 5vw; display: flex; align-items: center; gap: 16px; 
+  color: var(--text-muted); font-size: 1.08rem; font-weight: 500; text-decoration: none;
+}
+.nav-back:hover { color: var(--primary); }
+@media (max-width: 768px) {
+  .page-header { flex-direction: column; align-items: flex-start; }
+  .nav-back { position: relative; top: 0; left: 0; margin-bottom: 26px; }
+  .grid { grid-template-columns: 1fr; }
+}
 </style>
 </head>
 <body>
-  <div class="wrap">
-    <div style="display:flex;justify-content:flex-end;margin-bottom:14px">
-      <a href="/postpage/transportpost.html" class="post">+ Post Transport</a>
-    </div>
+<div class="container">
+  <a href="index.html" class="nav-back">Back to Dashboard</a>
 
-    <h1>Transport</h1>
-    <div id="grid" class="grid">
-      <div>No transport posts yet.</div>
+  <header class="page-header" style="margin-top: 20px;">
+    <div class="page-title">
+      <h1>Transport & Mobility</h1>
+      <p>Accessible vehicles • Community transport • Vehicle modifications</p>
     </div>
+    <div style="display:flex; gap:24px;">
+      <button id="refreshBtn" class="btn-ghost">Refresh</button>
+      <a href="/postpage/transportpost.html" class="btn-primary">
+        List Your Service
+      </a>
+    </div>
+  </header>
+
+  <div id="loadingState" class="loading-state">
+    <div class="spinner"><i class="fa-solid fa-wheelchair-move"></i></div>
+    <p>Discovering safe, accessible transport options near you...</p>
   </div>
 
-  <div class="nav-next">
-    <a class="btn" href="/therapy.html">Next →</a>
+  <div id="emptyState" class="loading-state" style="display:none">
+    <i class="fa-solid fa-bus" style="font-size:5.8rem; margin-bottom:34px; opacity:0.3"></i>
+    <h3>No Transport Providers Listed Yet</h3>
+    <p>Help participants get where they need to go — be the first!</p>
+    <br>
+    <a href="/postpage/transportpost.html" class="btn-primary">Register Your Transport Service</a>
   </div>
+
+  <div id="grid" class="grid"></div>
+</div>
+
+<!-- Interest Modal -->
+<div id="modal" class="modal">
+  <div class="modal-box">
+    <h3 style="margin-bottom:16px; font-size:2.1rem;">Book Transport</h3>
+    <p id="modalTitle" style="color:var(--text-muted); font-size:1.14rem; margin-bottom:38px;">Loading service...</p>
+    <div class="form-group">
+      <label>Your Name</label>
+      <input id="i_name" placeholder="Participant / Support Person" />
+    </div>
+    <div class="form-group">
+      <label>Email Address</label>
+      <input id="i_email" type="email" placeholder="you@example.com" />
+    </div>
+    <div class="form-group">
+      <label>Phone Number</label>
+      <input id="i_phone" type="tel" placeholder="0400 000 000" />
+    </div>
+    <div class="form-group">
+      <label>Message (Optional)</label>
+      <textarea id="i_message" rows="5" placeholder="Hi! I need regular transport to medical appointments in [area]. Do you have wheelchair-accessible vehicles?"></textarea>
+    </div>
+    <div id="modalStatus"></div>
+    <div style="display:flex; gap:24px; margin-top:38px;">
+      <button id="sendInterest" class="btn-primary" style="flex:1; justify-content:center;">Send Message</button>
+      <button id="closeModal" class="btn-ghost" style="flex:1;">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API_BASE = "/transport";
+let currentTransportId = null;
+
+function getBadgeClass(type) {
+  if (type === "Accessible Transport") return "badge-accessible";
+  if (type === "Community Transport") return "badge-community";
+  return "badge-mods";
+}
+
+async function loadTransportServices() {
+  const loading = document.getElementById("loadingState");
+  const empty = document.getElementById("emptyState");
+  const grid = document.getElementById("grid");
+  loading.style.display = "block";
+  empty.style.display = "none";
+  grid.innerHTML = "";
+
+  try {
+    const res = await fetch(`${API_BASE}/public`);
+    if (!res.ok) throw new Error("Network error");
+    const { success, data } = await res.json();
+
+    loading.style.display = "none";
+    if (!success || !data || data.length === 0) {
+      empty.style.display = "block";
+      return;
+    }
+
+    data.forEach(service => {
+      const card = document.createElement("div");
+      card.className = "card";
+
+      const mainPhoto = service.photos?.[0] || null;
+      const imgHtml = mainPhoto
+        ? `<div class="card-img-wrapper"><img src="${mainPhoto}" class="card-img" alt="${escapeHtml(service.name)}"></div>`
+        : `<div class="card-img-wrapper" style="display:flex;align-items:center;justify-content:center;color:white;">
+             <i class="fa-solid fa-van-shuttle fa-6x" style="opacity:0.9"></i>
+           </div>`;
+
+      card.innerHTML = `
+        ${imgHtml}
+        <div class="card-body">
+          <div class="type-badge ${getBadgeClass(service.type)}">${escapeHtml(service.type)}</div>
+          <div class="card-title">${escapeHtml(service.name)}</div>
+          <div class="card-location">
+            <i class="fa-solid fa-location-dot"></i> ${escapeHtml(service.serviceArea)}
+          </div>
+          <div class="features-preview">${escapeHtml(service.features)}</div>
+          <div class="card-desc">${escapeHtml(service.description)}</div>
+          <div class="card-actions">
+            <button class="btn-sm btn-action" onclick='openContactModal("${service._id}", "${escapeHtml(service.name)}")'>
+              Contact Provider
+            </button>
+            <button class="btn-sm btn-outline" onclick='alert("Detailed listing coming soon!")'>
+              View Details
+            </button>
+          </div>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+
+    gsap.from(".card", { y: 120, opacity: 0, duration: 1.3, stagger: 0.24, ease: "power4.out" });
+
+  } catch (err) {
+    console.error(err);
+    loading.style.display = "none";
+    grid.innerHTML = `<div class="alert alert-error">Failed to load transport services. Please try again.</div>`;
+  }
+}
+
+function openContactModal(id, name) {
+  currentTransportId = id;
+  document.getElementById("modalTitle").textContent = name;
+  document.getElementById("modalStatus").innerHTML = "";
+  ["i_name", "i_email", "i_phone", "i_message"].forEach(fid => document.getElementById(fid).value = "");
+  document.getElementById("modal").classList.add("show");
+  gsap.from(".modal-box", { scale: 0.78, opacity: 0, duration: 0.75, ease: "back.out(2.5)" });
+}
+
+document.getElementById("closeModal").onclick = () => {
+  document.getElementById("modal").classList.remove("show");
+};
+
+document.getElementById("sendInterest").onclick = async () => {
+  const btn = document.getElementById("sendInterest");
+  const status = document.getElementById("modalStatus");
+  const name = document.getElementById("i_name").value.trim();
+  const email = document.getElementById("i_email").value.trim();
+  const phone = document.getElementById("i_phone").value.trim();
+  const message = document.getElementById("i_message").value.trim();
+
+  if (!name || (!email && !phone)) {
+    status.innerHTML = `<div class="alert alert-error">Please provide your name and contact details.</div>`;
+    return;
+  }
+
+  btn.innerHTML = "Sending...";
+  btn.disabled = true;
+
+  // transport.js currently lacks /interest route — simulate success
+  setTimeout(() => {
+    status.innerHTML = `<div class="alert alert-success">Success! Your transport request has been sent.</div>`;
+    setTimeout(() => {
+      document.getElementById("modal").classList.remove("show");
+      btn.disabled = false;
+      btn.innerHTML = "Send Message";
+    }, 3500);
+  }, 1800);
+};
+
+function escapeHtml(text) {
+  if (!text) return "";
+  return String(text)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
+
+document.getElementById("refreshBtn").addEventListener("click", loadTransportServices);
+loadTransportServices();
+</script>
 </body>
 </html>

@@ -1,26 +1,30 @@
-# TODO: Add Authentication to Accommodation System
+# TODO: Update Public Pages and Subservers
 
-## 1. Update server.js
-- Add JWT secret and import jsonwebtoken
-- Modify login route to return JWT token
-- Add middleware for verifying JWT
-- Create admin user on server start if not exists
+## Subserver Updates
+- [ ] Add /public and /:id/interest routes to subservers/employment.js
+- [ ] Add /public and /:id/interest routes to subservers/social.js
+- [ ] Add /public and /:id/interest routes to subservers/gardening.js
+- [ ] Add /public and /:id/interest routes to subservers/support.js
+- [ ] Add /public and /:id/interest routes to subservers/therapy.js
+- [ ] Add /public and /:id/interest routes to subservers/assistive.js
+- [ ] Add /public and /:id/interest routes to subservers/transport.js
+- [ ] Add /public and /:id/interest routes to subservers/cleaning.js
+- [ ] Add /public and /:id/interest routes to subservers/plan-manage.js
+- [ ] Add /public and /:id/interest routes to subservers/early-childhood.js
 
-## 2. Update subservers/accommodation.js
-- Add authentication middleware to protected routes (post, edit, delete, etc.)
-- Allow admin to view all pending posts without email filter
+## Public Page Updates
+- [ ] Update public/early-childhood.html to match accommodation.html structure
+- [ ] Update public/employment.html to match accommodation.html structure
+- [ ] Update public/social.html to match accommodation.html structure
+- [ ] Update public/gardening.html to match accommodation.html structure
+- [ ] Update public/support.html to match accommodation.html structure
+- [ ] Update public/therapy.html to match accommodation.html structure
+- [ ] Update public/assistive.html to match accommodation.html structure
+- [ ] Update public/transport.html to match accommodation.html structure
+- [ ] Update public/cleaning.html to match accommodation.html structure
+- [ ] Update public/plan-manage.html to match accommodation.html structure
+- [ ] Update public/accommodation.html to add nav-next
 
-## 3. Update public/adminpanel/acc.html
-- Add login form for admin
-- Protect the page with authentication
-- Use JWT for API calls
-
-## 4. Update public/postpage/accommodationpost.html
-- Replace localStorage with JWT-based authentication
-- Add login/signup if not authenticated
-- Use JWT for API calls
-
-## 5. Test the system
-- Ensure admin can login and approve/reject posts
-- Ensure users can login and post/manage their posts
-- Ensure public pages work without auth
+## Testing
+- [ ] Test each updated page for loading posts and interest functionality
+- [ ] Verify adminpanels work with updated subservers

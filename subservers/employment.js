@@ -64,6 +64,15 @@ const EmploymentSchema = new mongoose.Schema({
   photos: [String], // Only one logo expected
   status: { type: String, enum: ["pending", "approved", "rejected"], default: "pending" },
   rejectionNote: String,
+  interested: [
+    {
+      name: String,
+      email: String,
+      phone: String,
+      message: String,
+      createdAt: { type: Date, default: Date.now }
+    }
+  ],
   createdAt: { type: Date, default: Date.now },
   updatedAt: { type: Date, default: Date.now }
 });
@@ -200,6 +209,49 @@ router.patch("/:id/reject", async (req, res) => {
   } catch (e) {}
 
   res.json({ success: true });
+});
+
+// get public (approved) posts
+router.get("/public", async (req, res) => {
+  try {
+    const list = await Employment.find({ status: "approved" }).sort({ createdAt: -1 });
+    res.json({ success: true, data: list });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false });
+  }
+});
+
+// express interest on a post (public)
+router.post("/:id/interest", async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { name, email, phone, message } = req.body;
+    if (!name || (!email && !phone)) return res.status(400).json({ success: false, message: "Provide name and email or phone" });
+
+    const doc = await Employment.findById(id);
+    if (!doc) return res.status(404).json({ success: false, message: "Post not found" });
+
+    const entry = { name, email, phone, message };
+    doc.interested.push(entry);
+    await doc.save();
+
+    // notify poster by email (best-effort)
+    try {
+      const mailText = `Someone is interested in your listing "${doc.jobTitle || doc.programName || "untitled"}"\n\nName: ${name}\nEmail: ${email || "N/A"}\nPhone: ${phone || "N/A"}\nMessage: ${message || ""}`;
+      await transporter.sendMail({
+        from: "onsolve.com.au@gmail.com",
+        to: doc.posterEmail,
+        subject: `Interest in your listing "${doc.jobTitle || doc.programName || "untitled"}"`,
+        text: mailText
+      });
+    } catch (e) { console.warn("Email error", e.message); }
+
+    res.json({ success: true, message: "Interest registered" });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false });
+  }
 });
 
 export default router;

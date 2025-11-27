@@ -1,35 +1,309 @@
-<!-- public/assistive.html -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8" />
-<title>Assistive Services</title>
+<meta charset="UTF-8">
+<title>Assistive Technology | Unified Support</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="https://img.icons8.com/?size=100&id=wKwdkAJsCGev&format=png&color=000000">
-<meta name="viewport" content="width=device-width,initial-scale=1" />
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
 <style>
-  body{font-family:Segoe UI,Arial,sans-serif;background:#061323;color:#e6f7ff;padding:18px}
-  .wrap{max-width:1100px;margin:0 auto}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
-  .card{background:rgba(255,255,255,.03);padding:12px;border-radius:8px}
-  .btn{background:linear-gradient(45deg,#00c2ff,#7d2ae8);border:none;padding:8px 12px;color:#012;border-radius:8px;cursor:pointer}
-  .nav-next{position:fixed;right:20px;bottom:20px;z-index:999}
-  a.post{color:#012;text-decoration:none;background:linear-gradient(45deg,#7d2ae8,#00c2ff);padding:8px 12px;border-radius:8px}
+/* Same exact theme as accommodation.html */
+:root {
+  --primary: #4f46e5;
+  --accent: #ec4899;
+  --gradient: linear-gradient(135deg, var(--primary), var(--accent));
+  --bg-body: #f8fafc;
+  --bg-card: rgba(255, 255, 255, 0.85);
+  --bg-glass: rgba(255, 255, 255, 0.9);
+  --text-main: #0f172a;
+  --text-muted: #64748b;
+  --border: 1px solid rgba(0, 0, 0, 0.08);
+  --radius: 20px;
+  --shadow: 0 10px 40px -10px rgba(0,0,0,0.08);
+  --font: 'Outfit', sans-serif;
+}
+[data-theme="dark"] {
+  --bg-body: #0f172a;
+  --bg-card: rgba(30, 41, 59, 0.7);
+  --bg-glass: rgba(15, 23, 42, 0.9);
+  --text-main: #f1f5f9;
+  --text-muted: #94a3b8;
+  --border: 1px solid rgba(255, 255, 255, 0.08);
+  --shadow: 0 15px 40px -5px rgba(0, 0, 0, 0.4);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font); background: var(--bg-body); color: var(--text-main); line-height: 1.6; padding-bottom: 60px; }
+.container { max-width: 1200px; margin: 0 auto; padding: 20px 5vw; }
+.page-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 30px; padding-bottom: 20px; border-bottom: var(--border);
+  flex-wrap: wrap; gap: 20px;
+}
+.page-title h1 { font-size: 2rem; background: var(--gradient); -webkit-background-clip: text; color: transparent; font-weight: 700; }
+.page-title p { color: var(--text-muted); font-size: 1rem; }
+.btn-primary {
+  background: var(--gradient); color: white; border: none; padding: 12px 24px;
+  border-radius: 50px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+  box-shadow: 0 4px 15px rgba(236, 72, 153, 0.3); transition: 0.3s; text-decoration: none; font-size: 0.95rem;
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(236, 72, 153, 0.4); }
+.btn-ghost {
+  background: transparent; border: 1px solid var(--text-muted); color: var(--text-muted);
+  padding: 10px 20px; border-radius: 50px; cursor: pointer; transition: 0.3s;
+}
+.btn-ghost:hover { border-color: var(--primary); color: var(--primary); background: rgba(79, 70, 229, 0.05); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 25px; }
+.card {
+  background: var(--bg-card); backdrop-filter: blur(12px);
+  border: var(--border); border-radius: var(--radius); overflow: hidden;
+  box-shadow: var(--shadow); transition: transform 0.3s ease, box-shadow 0.3s ease;
+  display: flex; flex-direction: column;
+}
+.card:hover { transform: translateY(-5px); box-shadow: 0 15px 30px rgba(0,0,0,0.12); }
+.card-img-wrapper { position: relative; height: 220px; overflow: hidden; }
+.card-img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+.card:hover .card-img { transform: scale(1.05); }
+.card-body { padding: 24px; flex-grow: 1; display: flex; flex-direction: column; }
+.card-title { font-size: 1.25rem; font-weight: 700; margin-bottom: 8px; color: var(--text-main); }
+.card-location { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
+.tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 15px; }
+.tag {
+  font-size: 0.75rem; padding: 4px 10px; border-radius: 20px; font-weight: 600;
+  background: rgba(79, 70, 229, 0.1); color: var(--primary);
+}
+.tag.price { background: rgba(34, 197, 94, 0.15); color: #16a34a; }
+.tag.brand { background: rgba(168, 85, 247, 0.15); color: #a855f7; }
+.card-desc { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 20px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.card-actions { margin-top: auto; display: flex; gap: 10px; }
+.btn-sm { padding: 8px 16px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer; border: none; flex: 1; transition: 0.2s; }
+.btn-action { background: var(--text-main); color: var(--bg-body); }
+.btn-action:hover { opacity: 0.9; }
+.btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text-main); }
+.btn-outline:hover { background: var(--bg-body); border-color: var(--primary); color: var(--primary); }
+.modal {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(5px);
+  display: none; align-items: center; justify-content: center; z-index: 2000; opacity: 0; transition: opacity 0.3s;
+}
+.modal.show { display: flex; opacity: 1; }
+.modal-box {
+  background: var(--bg-glass); width: 90%; max-width: 500px;
+  padding: 30px; border-radius: 24px; border: var(--border);
+  box-shadow: 0 20px 50px rgba(0,0,0,0.2); transform: scale(0.9); transition: transform 0.3s;
+}
+.modal.show .modal-box { transform: scale(1); }
+.form-group { margin-bottom: 15px; }
+.form-group label { display: block; font-size: 0.9rem; font-weight: 500; margin-bottom: 6px; color: var(--text-main); }
+input, textarea {
+  width: 100%; padding: 12px; border-radius: 12px; border: 1px solid rgba(0,0,0,0.1);
+  background: rgba(255,255,255,0.5); font-family: var(--font); transition: 0.3s;
+}
+input:focus, textarea:focus { border-color: var(--primary); outline: none; background: #fff; }
+.alert { padding: 12px; border-radius: 12px; margin-top: 10px; font-size: 0.9rem; text-align: center; }
+.alert-success { background: #dcfce7; color: #166534; }
+.alert-error { background: #fee2e2; color: #991b1b; }
+.loading-state { text-align: center; padding: 60px; color: var(--text-muted); }
+.spinner { font-size: 2rem; color: var(--primary); margin-bottom: 10px; animation: spin 1s linear infinite; }
+@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+.nav-back { position: absolute; top: 20px; left: 5vw; display: flex; align-items: center; gap: 8px; color: var(--text-muted); font-size: 0.9rem; font-weight: 500; }
+.nav-back:hover { color: var(--primary); }
+@media (max-width: 768px) {
+  .page-header { flex-direction: column; align-items: flex-start; }
+  .nav-back { position: relative; top: 0; left: 0; margin-bottom: 10px; }
+}
 </style>
 </head>
 <body>
-  <div class="wrap">
-    <div style="display:flex;justify-content:flex-end;margin-bottom:14px">
-      <a href="/postpage/assistivepost.html" class="post">+ Post Assistive Service</a>
-    </div>
+<div class="container">
+  <a href="index.html" class="nav-back"><i class="fa-solid fa-arrow-left"></i> Back to Dashboard</a>
 
-    <h1>Assistive Services</h1>
-    <div id="grid" class="grid">
-      <div>No items yet. This page follows the accommodation layout — add content via the post page.</div>
+  <header class="page-header" style="margin-top: 20px;">
+    <div class="page-title">
+      <h1><i class="fa-solid fa-wheelchair-move" style="color:var(--primary); margin-right:10px;"></i> Assistive Technology</h1>
+      <p>Mobility aids, communication devices, daily living equipment  equipment & more.</p>
     </div>
+    <div style="display:flex; gap:12px;">
+      <button id="refreshBtn" class="btn-ghost"><i class="fa-solid fa-rotate-right"></i> Refresh</button>
+      <a href="/postpage/assistivepost.html" class="btn-primary"><i class="fa-solid fa-plus"></i> List Equipment</a>
+    </div>
+  </header>
+
+  <div id="loadingState" class="loading-state">
+    <i class="fa-solid fa-circle-notch spinner"></i>
+    <p>Loading assistive technology listings...</p>
   </div>
 
-  <div class="nav-next">
-    <a class="btn" href="/cleaning.html">Next →</a>
+  <div id="emptyState" class="loading-state" style="display:none">
+    <i class="fa-solid fa-toolbox" style="font-size:3rem; margin-bottom:15px; opacity:0.3"></i>
+    <h3>No Equipment Listed Yet</h3>
+    <p>Help the community — be the first to list assistive tech!</p>
+    <br>
+    <a href="/postpage/assistivepost.html" class="btn-primary">List Your Equipment</a>
   </div>
+
+  <div id="grid" class="grid"></div>
+</div>
+
+<!-- Interest Modal -->
+<div id="modal" class="modal">
+  <div class="modal-box">
+    <h3 style="margin-bottom:5px; font-size:1.4rem;">Express Interest</h3>
+    <p id="modalTitle" style="color:var(--text-muted); font-size:0.9rem; margin-bottom:20px;">Loading item...</p>
+    <div class="form-group">
+      <label>Your Name</label>
+      <input id="i_name" placeholder="Full Name" />
+    </div>
+    <div class="form-group">
+      <label>Contact Email</label>
+      <input id="i_email" type="email" placeholder="email@example.com" />
+    </div>
+    <div class="form-group">
+      <label>Phone Number</label>
+      <input id="i_phone" type="tel" placeholder="0400 000 000" />
+    </div>
+    <div class="form-group">
+      <label>Message (Optional)</label>
+      <textarea id="i_message" rows="3" placeholder="I'm interested in this equipment..."></textarea>
+    </div>
+    <div id="modalStatus"></div>
+    <div style="display:flex; gap:10px; margin-top:20px;">
+      <button id="sendInterest" class="btn-primary" style="flex:1; justify-content:center;">Send Message</button>
+      <button id="closeModal" class="btn-ghost" style="flex:1; text-align:center;">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API_BASE = "/assistive";
+let currentPostId = null;
+
+async function loadPublicPosts() {
+  const loading = document.getElementById("loadingState");
+  const empty = document.getElementById("emptyState");
+  const grid = document.getElementById("grid");
+  loading.style.display = "block";
+  empty.style.display = "none";
+  grid.innerHTML = "";
+
+  try {
+    const res = await fetch(`${API_BASE}/public`);
+    const json = await res.json();
+
+    loading.style.display = "none";
+    if (!json.success || !json.data || json.data.length === 0) {
+      empty.style.display = "block";
+      return;
+    }
+
+    json.data.forEach((item, i) => {
+      const card = document.createElement("div");
+      card.className = "card";
+
+      const imgUrl = item.photos?.[0] || null;
+      const imgHtml = imgUrl
+        ? `<div class="card-img-wrapper"><img src="${imgUrl}" class="card-img" alt="Equipment"></div>`
+        : `<div class="card-img-wrapper" style="background:var(--gradient); display:flex; align-items:center; justify-content:center; color:white;"><i class="fa-solid fa-image fa-2x"></i></div>`;
+
+      let tags = `<span class="tag">${escapeHtml(item.category || "Equipment")}</span>`;
+      if (item.brand) tags += `<span class="tag brand">${escapeHtml(item.brand)}</span>`;
+      if (item.price) tags += `<span class="tag price">$${escapeHtml(item.price)}</span>`;
+
+      card.innerHTML = `
+        ${imgHtml}
+        <div class="card-body">
+          <div class="card-title">${escapeHtml(item.title || "Untitled Item")}</div>
+          <div class="card-location"><i class="fa-solid fa-map-marker-alt"></i> ${escapeHtml(item.serviceArea || "Location not specified")}</div>
+          <div class="tags">${tags}</div>
+          <div class="card-desc">${escapeHtml(item.description || "No description provided.")}</div>
+          <div class="card-actions">
+            <button class="btn-sm btn-action" onclick='openInterestModal("${item._id}", "${escapeHtml(item.title)}")'>
+              I'm Interested
+            </button>
+            <button class="btn-sm btn-outline" onclick='alert("Full details page coming soon!")'>
+              View Details
+            </button>
+          </div>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+
+    gsap.from(".card", { y: 30, opacity: 0, duration: 0.6, stagger: 0.1, ease: "power2.out" });
+
+  } catch (err) {
+    console.error(err);
+    loading.style.display = "none";
+    grid.innerHTML = `<div class="alert alert-error">Failed to load listings. Please try again later.</div>`;
+  }
+}
+
+function openInterestModal(id, title) {
+  currentPostId = id;
+  document.getElementById("modalTitle").innerText = title;
+  document.getElementById("modalStatus").innerHTML = "";
+  ["i_name", "i_email", "i_phone", "i_message"].forEach(id => document.getElementById(id).value = "");
+  document.getElementById("modal").classList.add("show");
+  gsap.from(".modal-box", { scale: 0.9, opacity: 0, duration: 0.3 });
+}
+
+document.getElementById("closeModal").onclick = () => {
+  document.getElementById("modal").classList.remove("show");
+};
+
+document.getElementById("sendInterest").onclick = async () => {
+  const btn = document.getElementById("sendInterest");
+  const status = document.getElementById("modalStatus");
+  const name = document.getElementById("i_name").value.trim();
+  const email = document.getElementById("i_email").value.trim();
+  const phone = document.getElementById("i_phone").value.trim();
+  const message = document.getElementById("i_message").value.trim();
+
+  if (!name || (!email && !phone)) {
+    status.innerHTML = `<div class="alert alert-error">Name and Email or Phone required.</div>`;
+    return;
+  }
+
+  btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Sending...`;
+  btn.disabled = true;
+
+  try {
+    const res = await fetch(`${API_BASE}/${currentPostId}/interest`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, email, phone, message })
+    });
+    const data = await res.json();
+
+    if (data.success) {
+      status.innerHTML = `<div class="alert alert-success">Message sent successfully!</div>`;
+      setTimeout(() => {
+        document.getElementById("modal").classList.remove("show");
+        btn.disabled = false;
+        btn.innerText = "Send Message";
+      }, 2000);
+    } else {
+      throw new Error(data.message || "Failed");
+    }
+  } catch (e) {
+    status.innerHTML = `<div class="alert alert-error">Error: ${e.message}</div>`;
+    btn.disabled = false;
+    btn.innerText = "Send Message";
+  }
+};
+
+function escapeHtml(text) {
+  if (!text) return "";
+  return text.toString()
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
+
+document.getElementById("refreshBtn").addEventListener("click", loadPublicPosts);
+loadPublicPosts();
+</script>
 </body>
 </html>
