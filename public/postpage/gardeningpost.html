@@ -719,7 +719,8 @@ ${post.status === "rejected" && post.rejectionNote ? `<div class="note"><i class
       <div class="actions">
         <button class="btn-base btn-ghost" data-edit="${post._id}"><i class="fa-solid fa-pen-to-square"></i> Edit</button>
         <button class="btn-base btn-warn" data-delete="${post._id}"><i class="fa-solid fa-trash-can"></i> Delete</button>
-${post.status === "approved" ? `<a href="/gardening.html?id=${post._id}" target="_blank" class="btn-base btn-primary"><i class="fa-solid fa-eye"></i> View Public</a>` : ""}
+        ${post.status === "approved" ? `<a href="/gardening.html?id=${post._id}" target="_blank" class="btn-base btn-primary"><i class="fa-solid fa-eye"></i> View Public</a>` : ""}
+        ${post.interested && post.interested.length > 0 ? `<button class="btn-base btn-ok" data-interested="${post._id}"><i class="fa-solid fa-user-check"></i> Interested (${post.interested.length})</button>` : ""}
       </div>
       <div style="margin-top:8px;font-size:.8rem;color:var(--text-muted)">
         <i class="fa-solid fa-calendar-days" style="margin-right: 3px;"></i> Created: ${new Date(post.createdAt).toLocaleString()} | Updated: ${new Date(post.updatedAt).toLocaleString()}

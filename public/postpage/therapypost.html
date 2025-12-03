@@ -671,10 +671,12 @@ els.resetBtn.addEventListener("click", resetForm);
 // ---------- LOAD MY POSTS ----------
 async function loadMyPosts(){
 try {
-const res = await fetch(`${API_BASE}/mine?email=${encodeURIComponent(userEmail)}`);
+const res = await fetch(`${API_BASE}/mine`, {
+  headers: { "Authorization": `Bearer ${localStorage.getItem('token')}` }
+});
 const data = await res.json();
 if (!data.success){
-els.postsList.innerHTML = `<div class="alert alert-error">Failed to load posts</div>`;
+els.postsList.innerHTML = `<div class="alert alert-error">Failed to load posts: ${data.message || 'Unknown error'}</div>`;
 return;
     }
 renderPosts(data.data || []);
@@ -719,8 +721,8 @@ ${post.status === "approved" ? `<a href="/therapy.html?id=${post._id}" target="_
     `;
 els.postsList.appendChild(el);
   }
-// Attach event handlers
-els.postsList.querySelectorAll("[data-edit]").forEach(btn => {
+  // Attach event handlers
+  els.postsList.querySelectorAll("[data-edit]").forEach(btn => {
 btn.addEventListener("click", async (e) => {
 const id = e.currentTarget.dataset.edit;
 await loadPostForEdit(id);
@@ -730,6 +732,15 @@ els.postsList.querySelectorAll("[data-delete]").forEach(btn => {
 btn.addEventListener("click", async (e) => {
 const id = e.currentTarget.dataset.delete;
 await deletePost(id);
+    });
+  });
+
+  // Note: Data-view button in original was mapped to anchor tag here for simplicity
+
+  els.postsList.querySelectorAll("[data-interested]").forEach(btn => {
+    btn.addEventListener("click", async (e) => {
+      const id = e.currentTarget.dataset.interested;
+      await viewInterestedUsers(id);
     });
   });
 }

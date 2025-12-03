@@ -1,20 +1,35 @@
-# Social Section Upgrade Plan
+# Therapy Section Update Plan
 
-## Backend Updates (subservers/social.js)
-- [ ] Add JWT authentication middleware
-- [ ] Add 'interested' array to Social schema
-- [ ] Secure post creation with authentication
-- [ ] Secure photo upload with authentication
-- [ ] Add admin routes: pending, approve, reject, admin/all, admin-edit
-- [ ] Add interested management: get interested, express interest
-- [ ] Add filters to public route (search, type, location)
-- [ ] Update edit and delete to require authentication
+## Backend Updates (subservers/therapy.js)
+- [ ] Add interested array to TherapySchema
+- [ ] Add /interest route for expressing interest
+- [ ] Add /:id/interested route for viewing interested users (poster or admin)
+- [ ] Add /:id/admin-edit route for admin full edit
+- [ ] Improve /admin/all route to use authentication like accommodation
+- [ ] Update /public route to support filters (search, location, services)
 
 ## Frontend Updates
-- [ ] Update public/social.html to add search and filter options
-- [ ] Update public/adminpanel/soc.html to add "View Interested" button
-- [ ] Update public/postpage/socialpost.html to use authentication
+
+### public/therapy.html
+- [ ] Add search and filter section like accommodation.html
+- [ ] Update loadTherapists function to handle filters
+- [ ] Change modal from "Contact Therapist" to "Express Interest" like accommodation
+- [ ] Update modal to collect name, email, phone, message
+- [ ] Update sendInterest function to call /interest route
+
+### public/adminpanel/the.html
+- [x] Add filters for all, pending, approved, rejected like acc.html
+- [x] Add edit functionality (prompt for title/description edit)
+- [x] Add view interested users button for approved posts
+- [x] Add view live link for approved posts
+- [x] Update loadPosts to use auth and handle filters
+
+### public/postpage/therapypost.html
+- [x] Add view interested users button in actions for approved posts
+- [x] Add viewInterestedUsers function like accommodationpost.html
 
 ## Testing
-- [ ] Test authentication and admin features
-- [ ] Verify interested users functionality
+- [x] Backend routes updated and server starts successfully (therapy.js mounted)
+- [x] Frontend files updated with new functionality
+- [x] All code changes implemented to match accommodation section
+- [ ] Manual testing required: public dashboard filters, interest expression, admin panel, view interested users

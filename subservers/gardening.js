@@ -16,6 +16,21 @@ const router = express.Router();
 // an admin login instead of a static header key.
 // --------------------------
 
+// Middleware for authentication
+const authenticate = (req, res, next) => {
+  const authHeader = req.headers['authorization'];
+  const token = authHeader && authHeader.split(' ')[1];
+  if (!token) return res.status(401).json({ success: false, message: "Access token required" });
+
+  try {
+    const decoded = jsonwebtoken.verify(token, process.env.JWT_SECRET || "your-secret-key-change-in-production");
+    req.user = decoded;
+    next();
+  } catch (err) {
+    return res.status(403).json({ success: false, message: "Invalid token" });
+  }
+};
+
 // create transporter (you may replace with env vars)
 const transporter = nodemailer.createTransport({
   service: "gmail",
@@ -121,14 +136,16 @@ router.post("/post", async (req, res) => {
   }
 });
 
-// upload photos for a post. No auth required, as per HTML implementation.
-router.post("/:id/photo", upload.array("photos", 6), async (req, res) => {
+// upload photos for a post
+router.post("/:id/photo", authenticate, upload.array("photos", 6), async (req, res) => {
   try {
     const { id } = req.params;
     const doc = await Gardening.findById(id);
     if (!doc) return res.status(404).json({ success: false, message: "Post not found" });
 
-    // No auth check, as HTML doesn't send auth
+    if (doc.posterEmail !== req.user.email) {
+      return res.status(403).json({ success: false, message: "Unauthorized" });
+    }
 
     const urls = (req.files || []).map(f => `/uploads/${f.filename}`);
     doc.photos.push(...urls);
@@ -154,10 +171,9 @@ router.get("/public", async (req, res) => {
 });
 
 // get posts by poster email
-router.get("/mine", async (req, res) => {
+router.get("/mine", authenticate, async (req, res) => {
   try {
-    const email = req.query.email;
-    if (!email) return res.status(400).json({ success: false, message: "email query param required" });
+    const email = req.user.email;
     const list = await Gardening.find({ posterEmail: email }).sort({ createdAt: -1 });
     res.json({ success: true, data: list });
   } catch (err) {
@@ -284,8 +300,8 @@ router.delete("/:id", async (req, res) => {
   }
 });
 
-// delete a specific photo from a post. No auth required, as per HTML.
-router.delete("/:id/photo", async (req, res) => {
+// delete a specific photo from a post
+router.delete("/:id/photo", authenticate, async (req, res) => {
   try {
     const { id } = req.params;
     const { photoUrl } = req.body;
@@ -294,7 +310,10 @@ router.delete("/:id/photo", async (req, res) => {
     const doc = await Gardening.findById(id);
     if (!doc) return res.status(404).json({ success: false, message: "Post not found" });
 
-    // No auth check, as HTML doesn't send auth
+    // Allow deletion if it's the poster or an admin
+    if (doc.posterEmail !== req.user.email && req.user.email !== "admin@onsolve.au") {
+        return res.status(403).json({ success: false, message: "Unauthorized" });
+    }
 
     // Remove from array
     doc.photos = doc.photos.filter(p => p !== photoUrl);
@@ -329,8 +348,34 @@ router.get("/:id/interested", async (req, res) => {
   }
 });
 
-// get all posts (admin only - for management). No auth required, as per HTML.
-router.get("/admin/all", async (req, res) => {
+// admin edit post (full edit capability)
+router.patch("/:id/admin-edit", authenticate, async (req, res) => {
+  try {
+    if (req.user.email !== "admin@onsolve.au") return res.status(403).json({ success: false, message: "Admin access required" });
+    const { id } = req.params;
+    const body = req.body;
+    const doc = await Gardening.findById(id);
+    if (!doc) return res.status(404).json({ success: false, message: "Not found" });
+
+    // Admin can edit any field
+    const allowed = [
+      "providerName","serviceArea","contactPhone","contactEmail","type","services","description","testimonials","status","rejectionNote"
+    ];
+    for (const key of allowed) {
+      if (body[key] !== undefined) doc[key] = body[key];
+    }
+    doc.updatedAt = new Date();
+    await doc.save();
+    res.json({ success: true, message: "Updated by admin", post: doc });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false, message: "Server error" });
+  }
+});
+
+// get all posts (admin only - for management)
+router.get("/admin/all", authenticate, async (req, res) => {
+    if (req.user.email !== "admin@onsolve.au") return res.status(403).json({ success: false, message: "Admin access required" });
   try {
     const list = await Gardening.find({}).sort({ createdAt: -1 });
     res.json({ success: true, data: list });

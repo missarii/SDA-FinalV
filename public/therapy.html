@@ -148,13 +148,42 @@ input:focus, textarea:focus { border-color: var(--primary); outline: none; backg
       <h1>Therapy Services</h1>
       <p>Occupational Therapy • Physiotherapy • Speech Pathology • Psychology</p>
     </div>
-    <div style="display:flex; gap:22px;">
-      <button id="refreshBtn" class="btn-ghost">Refresh</button>
-      <a href="/postpage/therapypost.html" class="btn-primary">
-        Register as Therapist
-      </a>
+    <div style="display:flex; gap:12px;">
+      <button id="refreshBtn" class="btn-ghost"><i class="fa-solid fa-rotate-right"></i> Refresh</button>
+      <a href="/postpage/therapypost.html" class="btn-primary"><i class="fa-solid fa-plus"></i> Register as Therapist</a>
     </div>
   </header>
+
+  <!-- Search and Filter Section -->
+  <div class="filters-section" style="background: var(--bg-glass); backdrop-filter: blur(12px); border: var(--border); border-radius: var(--radius); padding: 24px; margin-bottom: 30px; box-shadow: var(--shadow);">
+    <h3 style="margin-bottom: 20px; font-size: 1.25rem; font-weight: 600; color: var(--text-main);">Search & Filter Therapists</h3>
+    <div class="filters-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; align-items: end;">
+      <div class="filter-group">
+        <label for="searchInput" style="display: block; font-size: 0.9rem; font-weight: 500; margin-bottom: 6px; color: var(--text-main);">Search</label>
+        <input type="text" id="searchInput" placeholder="Search name, qualifications, location..." style="width: 100%; padding: 12px; border-radius: 12px; border: 1px solid rgba(0,0,0,0.1); background: rgba(255,255,255,0.5); font-family: var(--font); transition: 0.3s;">
+      </div>
+      <div class="filter-group">
+        <label for="locationFilter" style="display: block; font-size: 0.9rem; font-weight: 500; margin-bottom: 6px; color: var(--text-main);">Location</label>
+        <input type="text" id="locationFilter" placeholder="e.g., Sydney, Melbourne..." style="width: 100%; padding: 12px; border-radius: 12px; border: 1px solid rgba(0,0,0,0.1); background: rgba(255,255,255,0.5); font-family: var(--font); transition: 0.3s;">
+      </div>
+      <div class="filter-group">
+        <label for="servicesFilter" style="display: block; font-size: 0.9rem; font-weight: 500; margin-bottom: 6px; color: var(--text-main);">Services</label>
+        <select id="servicesFilter" style="width: 100%; padding: 12px; border-radius: 12px; border: 1px solid rgba(0,0,0,0.1); background: rgba(255,255,255,0.5); font-family: var(--font); transition: 0.3s;">
+          <option value="">All Services</option>
+          <option value="Occupational Therapy">Occupational Therapy</option>
+          <option value="Speech Therapy">Speech Therapy</option>
+          <option value="Physiotherapy">Physiotherapy</option>
+          <option value="Psychology">Psychology</option>
+          <option value="Counselling">Counselling</option>
+          <option value="Behavioural Support">Behavioural Support</option>
+        </select>
+      </div>
+      <div class="filter-group" style="display: flex; gap: 8px; align-items: end;">
+        <button id="applyFilters" class="btn-primary" style="flex: 1; padding: 12px 16px; font-size: 0.9rem;">Apply Filters</button>
+        <button id="clearFilters" class="btn-ghost" style="padding: 12px 16px; font-size: 0.9rem;">Clear</button>
+      </div>
+    </div>
+  </div>
 
   <div id="loadingState" class="loading-state">
     <div class="spinner"><i class="fa-solid fa-heart-pulse"></i></div>
@@ -203,27 +232,41 @@ input:focus, textarea:focus { border-color: var(--primary); outline: none; backg
 
 <script>
 const API_BASE = "/therapy";
-let currentTherapistId = null;
+let currentPostId = null;
 
-async function loadTherapists() {
+// Load Posts
+async function loadTherapists(filters = {}){
   const loading = document.getElementById("loadingState");
   const empty = document.getElementById("emptyState");
   const grid = document.getElementById("grid");
+
   loading.style.display = "block";
   empty.style.display = "none";
   grid.innerHTML = "";
 
   try {
-    const res = await fetch(`${API_BASE}/public`);
-    const { success, data } = await res.json();
+    // Build query string from filters
+    const params = new URLSearchParams();
+    if (filters.search) params.append('search', filters.search);
+    if (filters.location) params.append('location', filters.location);
+    if (filters.services) params.append('services', filters.services);
+
+    const queryString = params.toString();
+    const url = `${API_BASE}/public${queryString ? '?' + queryString : ''}`;
+
+    const res = await fetch(url);
+    const data = await res.json();
 
     loading.style.display = "none";
-    if (!success || !data || data.length === 0) {
+
+    if (!data.success || !data.data || data.data.length === 0){
       empty.style.display = "block";
       return;
     }
 
-    data.forEach(therapist => {
+    // GSAP Animation for cards
+    const therapists = data.data;
+    therapists.forEach((therapist, index) => {
       const card = document.createElement("div");
       card.className = "card";
 
@@ -231,7 +274,7 @@ async function loadTherapists() {
         ? `<div class="therapist-img"><img src="${therapist.photo}" alt="${escapeHtml(therapist.fullName)}"></div>`
         : `<div class="therapist-img therapist-img-placeholder"><i class="fa-solid fa-user-md"></i></div>`;
 
-      const servicesHtml = therapist.services?.map(s => 
+      const servicesHtml = therapist.services?.map(s =>
         `<span class="service-tag">${escapeHtml(s)}</span>`
       ).join("") || "";
 
@@ -248,19 +291,25 @@ async function loadTherapists() {
           <div class="services-tags">${servicesHtml}</div>
           <div class="card-desc">${escapeHtml(therapist.description)}</div>
           <div class="card-actions">
-            <button class="btn-sm btn-action" onclick='openContactModal("${therapist._id}", "${escapeHtml(therapist.fullName)}")'>
-              Contact Therapist
+            <button class="btn-sm btn-action" onclick='openInterestModal("${therapist._id}", "${escapeHtml(therapist.fullName)}")'>
+              I'm Interested
             </button>
-            <button class="btn-sm btn-outline" onclick='alert("Full profile coming soon!")'>
-              View Profile
+            <button class="btn-sm btn-outline" onclick='showDetails("${therapist._id}")'>
+              Details
             </button>
           </div>
         </div>
       `;
       grid.appendChild(card);
+
+      // Store therapist data in element for easy retrieval if needed
+      card.dataset.therapist = JSON.stringify(therapist);
     });
 
-    gsap.from(".card", { y: 110, opacity: 0, duration: 1.2, stagger: 0.22, ease: "power4.out" });
+    // Animate entries
+    gsap.from(".card", {
+      y: 30, opacity: 0, duration: 0.6, stagger: 0.1, ease: "power2.out"
+    });
 
   } catch (err) {
     console.error(err);
@@ -269,58 +318,110 @@ async function loadTherapists() {
   }
 }
 
-function openContactModal(id, name) {
-  currentTherapistId = id;
-  document.getElementById("modalTitle").textContent = name;
+// Modal Logic
+function openInterestModal(id, title){
+  currentPostId = id;
+  document.getElementById("modalTitle").innerText = title;
+
+  // Reset Form
   document.getElementById("modalStatus").innerHTML = "";
-  ["i_name", "i_email", "i_phone", "i_message"].forEach(fid => document.getElementById(fid).value = "");
-  document.getElementById("modal").classList.add("show");
-  gsap.from(".modal-box", { scale: 0.8, opacity: 0, duration: 0.7, ease: "back.out(2.4)" });
+  document.getElementById("i_message").value = "";
+
+  // Show Modal
+  const modal = document.getElementById("modal");
+  modal.classList.add("show");
+  gsap.from(".modal-box", { scale: 0.9, opacity: 0, duration: 0.3 });
 }
 
-document.getElementById("closeModal").onclick = () => {
+document.getElementById("closeModal").addEventListener("click", () => {
   document.getElementById("modal").classList.remove("show");
-};
+});
 
-document.getElementById("sendInterest").onclick = async () => {
+// Send Interest Logic
+document.getElementById("sendInterest").addEventListener("click", async () => {
   const btn = document.getElementById("sendInterest");
   const status = document.getElementById("modalStatus");
+
   const name = document.getElementById("i_name").value.trim();
   const email = document.getElementById("i_email").value.trim();
   const phone = document.getElementById("i_phone").value.trim();
   const message = document.getElementById("i_message").value.trim();
 
-  if (!name || (!email && !phone)) {
-    status.innerHTML = `<div class="alert alert-error">Please provide your name and contact details.</div>`;
+  if(!name || (!email && !phone)) {
+    status.innerHTML = `<div class="alert alert-error">Please enter Name and Email/Phone.</div>`;
     return;
   }
 
-  btn.innerHTML = "Sending...";
+  btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Sending...`;
   btn.disabled = true;
 
-  // Note: therapy.js currently lacks /interest route — simulate success for now
-  setTimeout(() => {
-    status.innerHTML = `<div class="alert alert-success">Message sent! ${escapeHtml(name.split(" ")[0])} will be in touch soon.</div>`;
-    setTimeout(() => {
-      document.getElementById("modal").classList.remove("show");
-      btn.disabled = false;
-      btn.innerHTML = "Send Message";
-    }, 3400);
-  }, 1600);
-};
+  try {
+    const res = await fetch(`${API_BASE}/${currentPostId}/interest`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, email, phone, message })
+    });
+    const data = await res.json();
 
-function escapeHtml(text) {
-  if (!text) return "";
-  return String(text)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#039;");
+    if(data.success) {
+      status.innerHTML = `<div class="alert alert-success"><i class="fa-solid fa-check"></i> Interest Sent!</div>`;
+      setTimeout(() => {
+        document.getElementById("modal").classList.remove("show");
+        btn.disabled = false;
+        btn.innerText = "Send Interest";
+      }, 2000);
+    } else {
+      throw new Error(data.message);
+    }
+  } catch(e) {
+    status.innerHTML = `<div class="alert alert-error">Error: ${e.message}</div>`;
+    btn.disabled = false;
+    btn.innerText = "Send Interest";
+  }
+});
+
+// Simple Details Alert (For MVP)
+function showDetails(id) {
+  // In a real app, fetch full details or open a specific page.
+  // For now, we find the data from the rendered cards or re-fetch.
+  // Since we aren't storing state globally in a complex way, we'll just alert for now
+  // to match your previous functionality but keep it safe.
+  alert("Redirecting to full details page... (Functionality to be linked)");
 }
 
-document.getElementById("refreshBtn").addEventListener("click", loadTherapists);
+// Helpers
+function escapeHtml(text) {
+  if (!text) return "";
+  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+}
+
+document.getElementById("refreshBtn").addEventListener("click", () => loadTherapists(getCurrentFilters()));
+
+// Filter event listeners
+document.getElementById("applyFilters").addEventListener("click", () => {
+  const filters = getCurrentFilters();
+  loadTherapists(filters);
+});
+
+document.getElementById("clearFilters").addEventListener("click", () => {
+  document.getElementById("searchInput").value = "";
+  document.getElementById("locationFilter").value = "";
+  document.getElementById("servicesFilter").value = "";
+  loadTherapists();
+});
+
+// Helper to get current filter values
+function getCurrentFilters() {
+  return {
+    search: document.getElementById("searchInput").value.trim(),
+    location: document.getElementById("locationFilter").value.trim(),
+    services: document.getElementById("servicesFilter").value
+  };
+}
+
+// Init
 loadTherapists();
+
 </script>
 </body>
 </html>

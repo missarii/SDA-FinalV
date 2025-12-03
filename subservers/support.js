@@ -6,6 +6,7 @@ import { fileURLToPath } from "url";
 import fs from "fs/promises";
 import nodemailer from "nodemailer";
 import mongoose from "mongoose";
+import jwt from "jsonwebtoken";
 
 const router = express.Router();
 
@@ -83,7 +84,7 @@ const authenticate = (req, res, next) => {
   if (!token) return res.status(401).json({ success: false, message: "Access token required" });
 
   try {
-    const decoded = require('jsonwebtoken').verify(token, process.env.JWT_SECRET || "your-secret-key-change-in-production");
+    const decoded = jwt.verify(token, process.env.JWT_SECRET || "your-secret-key-change-in-production");
     req.user = decoded;
     next();
   } catch (err) {
@@ -93,70 +94,31 @@ const authenticate = (req, res, next) => {
 
 // ---------- ROUTES ----------
 
-// Create new support listing (file-capable route) - keep for backward compatibility
-router.post("/", upload.array("photos", 8), async (req, res) => {
+// Get posts for a specific user
+router.get("/mine", async (req, res) => {
   try {
-    const body = req.body || {};
-    const photos = (req.files || []).map(f => `/uploads/${path.basename(f.path)}`);
-    const types = (body.types || "").split(",").map(s => s.trim()).filter(Boolean);
+    const authHeader = req.headers['authorization'];
+    const token = authHeader && authHeader.split(' ')[1];
+    if (!token) return res.status(401).json({ success: false, message: "Access token required" });
 
-    const doc = new Support({
-      posterEmail: body.posterEmail,
-      title: body.title,
-      name: body.name,
-      location: body.location,
-      address: body.address,
-      serviceArea: body.serviceArea,
-      availableHours: body.availableHours,
-      availability: body.availability,
-      contactPhone: body.contactPhone,
-      contactEmail: body.contactEmail,
-      ndisRegistered: body.ndisRegistered,
-      languages: body.languages ? (Array.isArray(body.languages) ? body.languages : String(body.languages).split(',').map(s=>s.trim()).filter(Boolean)) : [],
-      types,
-      specialities: body.specialities || body.types,
-      description: body.description,
-      photos
-    });
-
-    await doc.save();
-    return res.status(201).json({ success: true, post: doc });
+    const decoded = jwt.verify(token, process.env.JWT_SECRET || "your-secret-key-change-in-production");
+    const email = decoded.email;
+    const posts = await Support.find({ posterEmail: email }).sort({ createdAt: -1 }).lean();
+    return res.json({ success: true, data: posts });
   } catch (err) {
-    console.error("Create support error:", err);
+    console.error("Mine list error:", err);
     return res.status(500).json({ success: false, error: err.message });
   }
 });
 
-// Create new support listing (JSON-friendly endpoint used by frontend)
-router.post("/post", async (req, res) => {
+// Pending posts for admin
+router.get("/pending", async (req, res) => {
   try {
-    const body = req.body || {};
-    const types = (body.types || "").split(",").map(s => s.trim()).filter(Boolean);
-
-    const doc = new Support({
-      posterEmail: body.posterEmail,
-      title: body.title,
-      name: body.name,
-      location: body.location,
-      address: body.address,
-      serviceArea: body.serviceArea,
-      availableHours: body.availableHours,
-      availability: body.availability,
-      contactPhone: body.contactPhone,
-      contactEmail: body.contactEmail,
-      ndisRegistered: body.ndisRegistered,
-      languages: body.languages ? (Array.isArray(body.languages) ? body.languages : String(body.languages).split(',').map(s=>s.trim()).filter(Boolean)) : [],
-      types,
-      specialities: body.specialities || body.types,
-      description: body.description,
-      photos: []
-    });
-
-    await doc.save();
-    return res.status(201).json({ success: true, post: doc });
+    const posts = await Support.find({ status: "pending" }).sort({ createdAt: -1 });
+    res.json({ success: true, data: posts });
   } catch (err) {
-    console.error("Create support (post) error:", err);
-    return res.status(500).json({ success: false, error: err.message });
+    console.error(err);
+    res.status(500).json({ success: false, message: "Server error" });
   }
 });
 
@@ -224,14 +186,69 @@ router.get("/:id", async (req, res) => {
   }
 });
 
-// Get posts for a specific user
-router.get("/mine", authenticate, async (req, res) => {
+// Create new support listing (file-capable route) - keep for backward compatibility
+router.post("/", upload.array("photos", 8), async (req, res) => {
   try {
-    const email = req.user.email;
-    const posts = await Support.find({ posterEmail: email }).sort({ createdAt: -1 }).lean();
-    return res.json({ success: true, data: posts });
+    const body = req.body || {};
+    const photos = (req.files || []).map(f => `/uploads/${path.basename(f.path)}`);
+    const types = (body.types || "").split(",").map(s => s.trim()).filter(Boolean);
+
+    const doc = new Support({
+      posterEmail: body.posterEmail,
+      title: body.title,
+      name: body.name,
+      location: body.location,
+      address: body.address,
+      serviceArea: body.serviceArea,
+      availableHours: body.availableHours,
+      availability: body.availability,
+      contactPhone: body.contactPhone,
+      contactEmail: body.contactEmail,
+      ndisRegistered: body.ndisRegistered,
+      languages: body.languages ? (Array.isArray(body.languages) ? body.languages : String(body.languages).split(',').map(s=>s.trim()).filter(Boolean)) : [],
+      types,
+      specialities: body.specialities || body.types,
+      description: body.description,
+      photos
+    });
+
+    await doc.save();
+    return res.status(201).json({ success: true, post: doc });
   } catch (err) {
-    console.error("Mine list error:", err);
+    console.error("Create support error:", err);
+    return res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+// Create new support listing (JSON-friendly endpoint used by frontend)
+router.post("/post", async (req, res) => {
+  try {
+    const body = req.body || {};
+    const types = (body.types || "").split(",").map(s => s.trim()).filter(Boolean);
+
+    const doc = new Support({
+      posterEmail: body.posterEmail,
+      title: body.title,
+      name: body.name,
+      location: body.location,
+      address: body.address,
+      serviceArea: body.serviceArea,
+      availableHours: body.availableHours,
+      availability: body.availability,
+      contactPhone: body.contactPhone,
+      contactEmail: body.contactEmail,
+      ndisRegistered: body.ndisRegistered,
+      languages: body.languages ? (Array.isArray(body.languages) ? body.languages : String(body.languages).split(',').map(s=>s.trim()).filter(Boolean)) : [],
+      types,
+      specialities: body.specialities || body.types,
+      description: body.description,
+      photos: []
+    });
+
+    await doc.save();
+    return res.status(201).json({ success: true, post: doc });
+  } catch (err) {
+    console.error("Create support (post) error:", err);
     return res.status(500).json({ success: false, error: err.message });
   }
 });
@@ -376,6 +393,25 @@ router.patch("/:id/admin-edit", async (req, res) => {
   }
 });
 
+// Admin: edit post title and description
+router.patch("/:id/admin-edit", async (req, res) => {
+  try {
+    const { name, description } = req.body;
+    const post = await Support.findById(req.params.id);
+    if (!post) return res.status(404).json({ success: false, message: "Post not found" });
+
+    if (name !== undefined) post.name = name;
+    if (description !== undefined) post.description = description;
+    post.updatedAt = new Date();
+    await post.save();
+
+    res.json({ success: true, post });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false, message: "Server error" });
+  }
+});
+
 // Approve post
 router.post("/:id/approve", async (req, res) => {
   try {
@@ -477,36 +513,6 @@ router.post("/:id/interest", async (req, res) => {
   }
 });
 
-// Admin: get all posts (admin only)
-router.get("/admin/all", authenticate, async (req, res) => {
-  if (req.user.email !== "admin@onsolve.au") return res.status(403).json({ success: false, message: "Admin access required" });
-  try {
-    const posts = await Support.find({}).sort({ createdAt: -1 });
-    res.json({ success: true, data: posts });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ success: false, message: "Server error" });
-  }
-});
 
-// Admin: edit post title and description
-router.patch("/:id/admin-edit", authenticate, async (req, res) => {
-  if (req.user.email !== "admin@onsolve.au") return res.status(403).json({ success: false, message: "Admin access required" });
-  try {
-    const { name, description } = req.body;
-    const post = await Support.findById(req.params.id);
-    if (!post) return res.status(404).json({ success: false, message: "Post not found" });
-
-    if (name !== undefined) post.name = name;
-    if (description !== undefined) post.description = description;
-    post.updatedAt = new Date();
-    await post.save();
-
-    res.json({ success: true, post });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ success: false, message: "Server error" });
-  }
-});
 
 export default router;

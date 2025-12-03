@@ -164,34 +164,39 @@ input:focus, textarea:focus { border-color: var(--primary); outline: none; backg
   <div id="grid" class="grid"></div>
 </div>
 
-<!-- Contact Modal -->
-<div id="modal" class="modal">
-  <div class="modal-box">
-    <h3 style="margin-bottom:10px; font-size:1.6rem;">Get a Quote</h3>
-    <p id="modalTitle" style="color:var(--text-muted); font-size:1.02rem; margin-bottom:28px;">Loading provider...</p>
-    <div class="form-group">
-      <label>Your Name</label>
-      <input id="i_name" placeholder="Full Name" />
-    </div>
-    <div class="form-group">
-      <label>Email Address</label>
-      <input id="i_email" type="email" placeholder="you@example.com" />
-    </div>
-    <div class="form-group">
-      <label>Phone Number</label>
-      <input id="i_phone" type="tel" placeholder="0400 000 000" />
-    </div>
-    <div class="form-group">
-      <label>Message / Services Needed</label>
-      <textarea id="i_message" rows="4" placeholder="Hi, I'm looking for regular lawn mowing and hedge trimming..."></textarea>
-    </div>
-    <div id="modalStatus"></div>
-    <div style="display:flex; gap:16px; margin-top:28px;">
-      <button id="sendInterest" class="btn-primary" style="flex:1; justify-content:center;">Send Message</button>
-      <button id="closeModal" class="btn-ghost" style="flex:1;">Cancel</button>
+  <div id="modal" class="modal">
+    <div class="modal-box">
+      <h3 style="margin-bottom:5px; font-size:1.4rem;">Get a Quote</h3>
+      <p id="modalTitle" style="color:var(--text-muted); font-size:0.9rem; margin-bottom:20px;">Loading provider...</p>
+
+      <div class="form-group">
+        <label>Your Name</label>
+        <input id="i_name" placeholder="Full Name" />
+      </div>
+
+      <div class="form-group">
+        <label>Contact Email</label>
+        <input id="i_email" type="email" placeholder="email@example.com" />
+      </div>
+
+      <div class="form-group">
+        <label>Phone Number</label>
+        <input id="i_phone" type="tel" placeholder="0400 000 000" />
+      </div>
+
+      <div class="form-group">
+        <label>Message (Optional)</label>
+        <textarea id="i_message" rows="3" placeholder="I am interested in this service..."></textarea>
+      </div>
+
+      <div id="modalStatus"></div>
+
+      <div style="display:flex; gap:10px; margin-top:20px;">
+        <button id="sendInterest" class="btn-primary" style="flex:1; justify-content:center;">Send Message</button>
+        <button id="closeModal" class="btn-ghost" style="flex:1; text-align:center;">Cancel</button>
+      </div>
     </div>
   </div>
-</div>
 
 <script>
 const API_BASE = "/gardening";

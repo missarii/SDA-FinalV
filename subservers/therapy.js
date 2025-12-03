@@ -65,6 +65,15 @@ const TherapySchema = new mongoose.Schema({
   photo: String, // single profile photo
   status: { type: String, enum: ["pending", "approved", "rejected"], default: "pending" },
   rejectionNote: String,
+  interested: [
+    {
+      name: String,
+      email: String,
+      phone: String,
+      message: String,
+      createdAt: { type: Date, default: Date.now }
+    }
+  ],
   createdAt: { type: Date, default: Date.now },
   updatedAt: { type: Date, default: Date.now }
 });
@@ -74,14 +83,34 @@ const Therapy = mongoose.models.Therapy || mongoose.model("Therapy", TherapySche
 // ---------- ROUTES ----------
 router.get("/data", (req, res) => res.json({ message: "Therapy Services backend ready" }));
 
-// Get public approved posts
+// get public (approved) posts with optional filters
 router.get("/public", async (req, res) => {
   try {
-    const list = await Therapy.find({ status: "approved" }).sort({ createdAt: -1 });
+    const { search, location, services } = req.query;
+    let query = { status: "approved" };
+
+    // Text search on fullName, qualifications, locationServed, description
+    if (search) {
+      const regex = new RegExp(search, 'i');
+      query.$or = [
+        { fullName: regex },
+        { qualifications: regex },
+        { locationServed: regex },
+        { description: regex }
+      ];
+    }
+
+    // Exact match for location
+    if (location) query.locationServed = new RegExp(location, 'i'); // Case-insensitive for location
+
+    // Services filter (array contains)
+    if (services) query.services = { $in: [services] };
+
+    const list = await Therapy.find(query).sort({ createdAt: -1 });
     res.json({ success: true, data: list });
   } catch (err) {
     console.error(err);
-    res.status(500).json({ success: false, message: "Server error" });
+    res.status(500).json({ success: false });
   }
 });
 
@@ -152,18 +181,30 @@ router.patch("/:id", authenticate, async (req, res) => {
   res.json({ success: true, post: doc });
 });
 
-// Delete post
+// delete a post (poster or admin)
 router.delete("/:id", authenticate, async (req, res) => {
-  const doc = await Therapy.findById(req.params.id);
-  if (!doc) return res.status(404).json({ success: false });
-  if (req.user.email !== doc.posterEmail)
-    return res.status(403).json({ success: false, message: "Unauthorized" });
+  try {
+    const { id } = req.params;
+    const doc = await Therapy.findById(id);
+    if (!doc) return res.status(404).json({ success: false, message: "Not found" });
 
-  if (doc.photo) {
-    try { await fs.unlink(path.join(UPLOAD_DIR, path.basename(doc.photo))); } catch (_) {}
+    // Allow deletion if it's the poster or an admin
+    if (doc.posterEmail !== req.user.email && req.user.email !== "admin@onsolve.au") {
+        return res.status(403).json({ success: false, message: "Unauthorized" });
+    }
+
+    // remove photo file
+    if (doc.photo) {
+      const filename = path.basename(doc.photo);
+      const full = path.join(UPLOAD_DIR, filename);
+      try { await fs.unlink(full); } catch (_) {}
+    }
+    await Therapy.findByIdAndDelete(id);
+    res.json({ success: true, message: "Deleted" });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false, message: "Server error" });
   }
-  await Therapy.findByIdAndDelete(req.params.id);
-  res.json({ success: true });
 });
 
 // Delete photo only
@@ -180,48 +221,81 @@ router.delete("/:id/photo", authenticate, async (req, res) => {
   res.json({ success: true, photo: null });
 });
 
-// Admin: Get all
-router.get("/admin/all", async (req, res) => {
-  const list = await Therapy.find({}).sort({ createdAt: -1 });
-  res.json({ success: true, data: list });
+// get all posts (admin only - for management)
+router.get("/admin/all", authenticate, async (req, res) => {
+    if (req.user.email !== "admin@onsolve.au") return res.status(403).json({ success: false, message: "Admin access required" });
+  try {
+    const list = await Therapy.find({}).sort({ createdAt: -1 });
+    res.json({ success: true, data: list });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false, message: "Server error" });
+  }
 });
 
-// Admin: Approve
-router.patch("/:id/approve", async (req, res) => {
-  const doc = await Therapy.findByIdAndUpdate(req.params.id, { status: "approved", rejectionNote: null }, { new: true });
-  if (!doc) return res.status(404).json({ success: false });
-
+// approve a post (admin only)
+router.patch("/:id/approve", authenticate, async (req, res) => {
+  if (req.user.email !== "admin@onsolve.au") return res.status(403).json({ success: false, message: "Admin access required" });
   try {
-    await transporter.sendMail({
-      from: "onsolve.com.au@gmail.com",
-      to: doc.posterEmail,
-      subject: "Your Therapy Services Profile is LIVE!",
-      text: `Hi ${doc.fullName},\n\nWonderful news! Your therapy services in ${doc.locationServed} have been approved and are now visible to the public.\n\nThank you for being part of Unified Support!`
-    });
-  } catch (e) { console.log("Email failed:", e); }
+    const { id } = req.params;
+    const doc = await Therapy.findById(id);
+    if (!doc) return res.status(404).json({ success: false, message: "Not found" });
 
-  res.json({ success: true });
+    doc.status = "approved";
+    doc.rejectionNote = null;
+    doc.updatedAt = new Date();
+    await doc.save();
+
+    // optional email notify
+    try {
+      await transporter.sendMail({
+        from: "onsolve.com.au@gmail.com",
+        to: doc.posterEmail,
+        subject: "Your Therapy Services Profile is LIVE!",
+        text: `Hi ${doc.fullName},\n\nWonderful news! Your therapy services in ${doc.locationServed} have been approved and are now visible to the public.\n\nThank you for being part of Unified Support!`
+      });
+    } catch (e) {
+      console.warn("Email send failed", e.message);
+    }
+
+    res.json({ success: true, message: "Approved", post: doc });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false });
+  }
 });
 
-// Admin: Reject
-router.patch("/:id/reject", async (req, res) => {
-  const { note } = req.body;
-  const doc = await Therapy.findByIdAndUpdate(req.params.id, {
-    status: "rejected",
-    rejectionNote: note || "No reason provided"
-  }, { new: true });
-  if (!doc) return res.status(404).json({ success: false });
-
+// reject a post with note
+router.patch("/:id/reject", authenticate, async (req, res) => {
   try {
-    await transporter.sendMail({
-      from: "onsolve.com.au@gmail.com",
-      to: doc.posterEmail,
-      subject: "Your Therapy Services Post Was Rejected",
-      text: `Reason: ${note || "No reason provided"}\n\nYou may edit and resubmit your profile.`
-    });
-  } catch (e) {}
+    if (req.user.email !== "admin@onsolve.au") return res.status(403).json({ success: false, message: "Admin access required" });
+    const { id } = req.params;
+    const { note } = req.body;
+    const doc = await Therapy.findById(id);
+    if (!doc) return res.status(404).json({ success: false, message: "Not found" });
 
-  res.json({ success: true });
+    doc.status = "rejected";
+    doc.rejectionNote = note || "No note provided";
+    doc.updatedAt = new Date();
+    await doc.save();
+
+    // optional email
+    try {
+      await transporter.sendMail({
+        from: "onsolve.com.au@gmail.com",
+        to: doc.posterEmail,
+        subject: "Your Therapy Services Post Was Rejected",
+        text: `Reason: ${doc.rejectionNote}\n\nYou may edit and resubmit your profile.`
+      });
+    } catch (e) {
+      console.warn("Email send failed", e.message);
+    }
+
+    res.json({ success: true, message: "Rejected", post: doc });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false });
+  }
 });
 
 export default router;
