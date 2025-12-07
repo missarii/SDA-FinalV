@@ -141,12 +141,38 @@ input:focus, textarea:focus { border-color: var(--primary); outline: none; backg
       <p>Professional garden care, lawn mowing, landscaping & maintenance plans</p>
     </div>
     <div style="display:flex; gap:16px;">
-      <button id="refreshBtn" class="btn-ghost">Refresh</button>
-      <a href="/postpage/gardeningpost.html" class="btn-primary">
-        List Your Service
-      </a>
+      <button id="refreshBtn" class="btn-ghost"><i class="fa-solid fa-rotate-right"></i> Refresh</button>
+      <a href="/postpage/gardeningpost.html" class="btn-primary"><i class="fa-solid fa-plus"></i> List Your Service</a>
     </div>
   </header>
+
+  <!-- Search and Filter Section -->
+  <div class="filters-section" style="background: var(--bg-glass); backdrop-filter: blur(12px); border: var(--border); border-radius: var(--radius); padding: 24px; margin-bottom: 30px; box-shadow: var(--shadow);">
+    <h3 style="margin-bottom: 20px; font-size: 1.25rem; font-weight: 600; color: var(--text-main);">Search & Filter Services</h3>
+    <div class="filters-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; align-items: end;">
+      <div class="filter-group">
+        <label for="searchInput" style="display: block; font-size: 0.9rem; font-weight: 500; margin-bottom: 6px; color: var(--text-main);">Search</label>
+        <input type="text" id="searchInput" placeholder="Search provider, area, description..." style="width: 100%; padding: 12px; border-radius: 12px; border: 1px solid rgba(0,0,0,0.1); background: rgba(255,255,255,0.5); font-family: var(--font); transition: 0.3s;">
+      </div>
+      <div class="filter-group">
+        <label for="serviceAreaFilter" style="display: block; font-size: 0.9rem; font-weight: 500; margin-bottom: 6px; color: var(--text-main);">Service Area</label>
+        <input type="text" id="serviceAreaFilter" placeholder="e.g., Sydney, Melbourne..." style="width: 100%; padding: 12px; border-radius: 12px; border: 1px solid rgba(0,0,0,0.1); background: rgba(255,255,255,0.5); font-family: var(--font); transition: 0.3s;">
+      </div>
+      <div class="filter-group">
+        <label for="typeFilter" style="display: block; font-size: 0.9rem; font-weight: 500; margin-bottom: 6px; color: var(--text-main);">Type of Service</label>
+        <select id="typeFilter" style="width: 100%; padding: 12px; border-radius: 12px; border: 1px solid rgba(0,0,0,0.1); background: rgba(255,255,255,0.5); font-family: var(--font); transition: 0.3s;">
+          <option value="">All Types</option>
+          <option value="General Gardening">General Gardening</option>
+          <option value="Landscaping">Landscaping</option>
+          <option value="Maintenance Plans">Maintenance Plans</option>
+        </select>
+      </div>
+      <div class="filter-group" style="display: flex; gap: 8px; align-items: end;">
+        <button id="applyFilters" class="btn-primary" style="flex: 1; padding: 12px 16px; font-size: 0.9rem;">Apply Filters</button>
+        <button id="clearFilters" class="btn-ghost" style="padding: 12px 16px; font-size: 0.9rem;">Clear</button>
+      </div>
+    </div>
+  </div>
 
   <div id="loadingState" class="loading-state">
     <div class="spinner"><i class="fa-solid fa-seedling"></i></div>
@@ -339,7 +365,31 @@ function escapeHtml(text) {
     .replace(/'/g, "&#039;");
 }
 
-document.getElementById("refreshBtn").addEventListener("click", loadProviders);
+document.getElementById("refreshBtn").addEventListener("click", () => loadProviders(getCurrentFilters()));
+
+// Filter event listeners
+document.getElementById("applyFilters").addEventListener("click", () => {
+  const filters = getCurrentFilters();
+  loadProviders(filters);
+});
+
+document.getElementById("clearFilters").addEventListener("click", () => {
+  document.getElementById("searchInput").value = "";
+  document.getElementById("serviceAreaFilter").value = "";
+  document.getElementById("typeFilter").value = "";
+  loadProviders();
+});
+
+// Helper to get current filter values
+function getCurrentFilters() {
+  return {
+    search: document.getElementById("searchInput").value.trim(),
+    serviceArea: document.getElementById("serviceAreaFilter").value.trim(),
+    type: document.getElementById("typeFilter").value
+  };
+}
+
+// Init
 loadProviders();
 </script>
 </body>

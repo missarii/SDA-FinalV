@@ -6,6 +6,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import fs from "fs/promises";
 import nodemailer from "nodemailer";
+import jsonwebtoken from "jsonwebtoken";
 
 const router = express.Router();
 
@@ -44,6 +45,15 @@ const ECISchema = new mongoose.Schema({
   photos: [String],
   status: { type: String, enum: ["pending", "approved", "rejected"], default: "pending" },
   rejectionNote: String,
+  interested: [
+    {
+      name: String,
+      email: String,
+      phone: String,
+      message: String,
+      createdAt: { type: Date, default: Date.now }
+    }
+  ],
   createdAt: { type: Date, default: Date.now },
   updatedAt: { type: Date, default: Date.now }
 });
@@ -51,21 +61,28 @@ const ECISchema = new mongoose.Schema({
 const ECI = mongoose.models.ECI || mongoose.model("ECI", ECISchema);
 
 // ---------- AUTH MIDDLEWARE ----------
-const adminOnly = (req, res, next) => {
-  const token = req.headers.authorization?.split(" ")[1];
-  if (!token) return res.status(401).json({ success: false });
-  // Simple check - improve with proper JWT in production
-  next();
+const authenticate = (req, res, next) => {
+  const authHeader = req.headers['authorization'];
+  const token = authHeader && authHeader.split(' ')[1];
+  if (!token) return res.status(401).json({ success: false, message: "Access token required" });
+
+  try {
+    const decoded = jsonwebtoken.verify(token, process.env.JWT_SECRET || "your-secret-key-change-in-production");
+    req.user = decoded;
+    next();
+  } catch (err) {
+    return res.status(403).json({ success: false, message: "Invalid token" });
+  }
 };
 
 // ---------- ROUTES ----------
 router.get("/data", (req, res) => res.json({ message: "ECI backend ready" }));
 
 // Create post
-router.post("/post", async (req, res) => {
+router.post("/post", authenticate, async (req, res) => {
   try {
     const data = req.body;
-    if (!data.posterEmail) return res.status(400).json({ success: false, message: "Email required" });
+    data.posterEmail = req.user.email; // Override with authenticated user's email
     const doc = await ECI.create({ ...data, photos: [] });
     res.json({ success: true, post: doc });
   } catch (err) {
@@ -89,24 +106,56 @@ router.post("/:id/photo", upload.single("photos"), async (req, res) => {
   }
 });
 
-// Get pending
-router.get("/pending", async (req, res) => {
-  const list = await ECI.find({ status: "pending" }).sort({ createdAt: -1 });
-  res.json({ success: true, data: list });
+// get pending posts (admin)
+router.get("/pending", authenticate, async (req, res) => {
+  if (req.user.email !== "admin@onsolve.au") return res.status(403).json({ success: false, message: "Admin access required" });
+  try {
+    const list = await ECI.find({ status: "pending" }).sort({ createdAt: -1 });
+    res.json({ success: true, data: list });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false });
+  }
 });
 
-// Get approved (public)
+// get public (approved) posts with optional filters
 router.get("/public", async (req, res) => {
-  const list = await ECI.find({ status: "approved" }).sort({ createdAt: -1 });
-  res.json({ success: true, data: list });
+  try {
+    const { search, serviceArea, types } = req.query;
+    let query = { status: "approved" };
+
+    // Text search on name, serviceArea, description
+    if (search) {
+      const regex = new RegExp(search, 'i');
+      query.$or = [
+        { name: regex },
+        { serviceArea: regex },
+        { description: regex }
+      ];
+    }
+
+    // Exact match filters
+    if (types) query.types = types; // Match specific type
+    if (serviceArea) query.serviceArea = new RegExp(serviceArea, 'i'); // Case-insensitive for serviceArea
+
+    const list = await ECI.find(query).sort({ createdAt: -1 });
+    res.json({ success: true, data: list });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false });
+  }
 });
 
-// Get by email
-router.get("/mine", async (req, res) => {
-  const { email } = req.query;
-  if (!email) return res.status(400).json({ success: false });
-  const list = await ECI.find({ posterEmail: email }).sort({ createdAt: -1 });
-  res.json({ success: true, data: list });
+// get posts by poster email
+router.get("/mine", authenticate, async (req, res) => {
+  try {
+    const email = req.user.email;
+    const list = await ECI.find({ posterEmail: email }).sort({ createdAt: -1 });
+    res.json({ success: true, data: list });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false });
+  }
 });
 
 // Approve
@@ -140,25 +189,41 @@ router.patch("/:id/reject", async (req, res) => {
   res.json({ success: true });
 });
 
-// Update post
-router.patch("/:id", async (req, res) => {
-  const doc = await ECI.findById(req.params.id);
-  if (!doc) return res.status(404).json({ success: false });
-  if (req.body.posterEmail !== doc.posterEmail) return res.status(401).json({ success: false });
+// edit a post (poster can edit their own post)
+router.patch("/:id", authenticate, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const body = req.body;
+    const doc = await ECI.findById(id);
+    if (!doc) return res.status(404).json({ success: false, message: "Not found" });
+    if (doc.posterEmail !== req.user.email) {
+      return res.status(403).json({ success: false, message: "Unauthorized" });
+    }
 
-  Object.assign(doc, req.body);
-  if (doc.status === "rejected") doc.status = "pending";
-  doc.updatedAt = new Date();
-  await doc.save();
-  res.json({ success: true, post: doc });
+    // allow edit only if it's the poster
+    const allowed = [
+      "name","address","serviceArea","availableHours","contactPhone","contactEmail","types","description"
+    ];
+    for (const key of allowed) {
+      if (body[key] !== undefined) doc[key] = body[key];
+    }
+    // if editing after rejection, set back to pending for re-review
+    if (doc.status === "rejected") doc.status = "pending";
+    doc.updatedAt = new Date();
+    await doc.save();
+    res.json({ success: true, message: "Updated", post: doc });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false });
+  }
 });
 
 // Delete post
-router.delete("/:id", async (req, res) => {
+router.delete("/:id", authenticate, async (req, res) => {
   const doc = await ECI.findById(req.params.id);
   if (!doc) return res.status(404).json({ success: false });
-  if (req.body.posterEmail !== doc.posterEmail && !req.body.adminOverride)
-    return res.status(401).json({ success: false });
+  if (req.user.email !== doc.posterEmail && req.user.email !== "admin@onsolve.au")
+    return res.status(403).json({ success: false, message: "Unauthorized" });
 
   for (const p of doc.photos) {
     try { await fs.unlink(path.join(UPLOAD_DIR, path.basename(p))); } catch (_) {}
@@ -179,16 +244,41 @@ router.delete("/:id/photo", async (req, res) => {
   res.json({ success: true, photos: [] });
 });
 
-// Admin: get all
-router.get("/admin/all", async (req, res) => {
-  const list = await ECI.find({}).sort({ createdAt: -1 });
-  res.json({ success: true, data: list });
+// get all posts (admin only - for management)
+router.get("/admin/all", authenticate, async (req, res) => {
+    if (req.user.email !== "admin@onsolve.au") return res.status(403).json({ success: false, message: "Admin access required" });
+  try {
+    const list = await ECI.find({}).sort({ createdAt: -1 });
+    res.json({ success: true, data: list });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false, message: "Server error" });
+  }
 });
 
-// Admin edit
-router.patch("/:id/admin-edit", async (req, res) => {
-  const doc = await ECI.findByIdAndUpdate(req.params.id, { ...req.body, updatedAt: new Date() }, { new: true });
-  res.json({ success: true, post: doc });
+// admin edit post (full edit capability)
+router.patch("/:id/admin-edit", authenticate, async (req, res) => {
+  try {
+    if (req.user.email !== "admin@onsolve.au") return res.status(403).json({ success: false, message: "Admin access required" });
+    const { id } = req.params;
+    const body = req.body;
+    const doc = await ECI.findById(id);
+    if (!doc) return res.status(404).json({ success: false, message: "Not found" });
+
+    // Admin can edit any field
+    const allowed = [
+      "name","address","serviceArea","availableHours","contactPhone","contactEmail","types","description","status","rejectionNote"
+    ];
+    for (const key of allowed) {
+      if (body[key] !== undefined) doc[key] = body[key];
+    }
+    doc.updatedAt = new Date();
+    await doc.save();
+    res.json({ success: true, message: "Updated by admin", post: doc });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false, message: "Server error" });
+  }
 });
 
 // Get single

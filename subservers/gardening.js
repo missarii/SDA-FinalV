@@ -91,21 +91,6 @@ const Gardening = mongoose.models.Gardening || mongoose.model("Gardening", Garde
 // health
 router.get("/data", (req, res) => res.json({ message: "Gardening backend working" }));
 
-// Middleware for authentication
-const authenticate = (req, res, next) => {
-  const authHeader = req.headers['authorization'];
-  const token = authHeader && authHeader.split(' ')[1];
-  if (!token) return res.status(401).json({ success: false, message: "Access token required" });
-
-  try {
-    const decoded = jsonwebtoken.verify(token, process.env.JWT_SECRET || "your-secret-key-change-in-production");
-    req.user = decoded;
-    next();
-  } catch (err) {
-    return res.status(403).json({ success: false, message: "Invalid token" });
-  }
-};
-
 // create a new post (JSON). No auth required for posting, as per HTML implementation.
 router.post("/post", async (req, res) => {
   try {
@@ -159,10 +144,27 @@ router.post("/:id/photo", authenticate, upload.array("photos", 6), async (req, r
   }
 });
 
-// get public (approved) posts
+// get public (approved) posts with optional filters
 router.get("/public", async (req, res) => {
   try {
-    const list = await Gardening.find({ status: "approved" }).sort({ createdAt: -1 });
+    const { search, serviceArea, type } = req.query;
+    let query = { status: "approved" };
+
+    // Text search on providerName, serviceArea, description
+    if (search) {
+      const regex = new RegExp(search, 'i');
+      query.$or = [
+        { providerName: regex },
+        { serviceArea: regex },
+        { description: regex }
+      ];
+    }
+
+    // Exact match filters
+    if (serviceArea) query.serviceArea = new RegExp(serviceArea, 'i'); // Case-insensitive for serviceArea
+    if (type) query.type = type;
+
+    const list = await Gardening.find(query).sort({ createdAt: -1 });
     res.json({ success: true, data: list });
   } catch (err) {
     console.error(err);

@@ -116,10 +116,46 @@ router.get("/pending", async (req, res) => {
   res.json({ success: true, data: list });
 });
 
-// Get approved (public)
+// Get approved (public) with optional filters
 router.get("/public", async (req, res) => {
-  const list = await Assistive.find({ status: "approved" }).sort({ createdAt: -1 });
-  res.json({ success: true, data: list });
+  try {
+    const { search, serviceArea, category, maxPrice } = req.query;
+    let query = { status: "approved" };
+
+    // Text search on title, providerName, description
+    if (search) {
+      const regex = new RegExp(search, 'i');
+      query.$or = [
+        { title: regex },
+        { providerName: regex },
+        { description: regex }
+      ];
+    }
+
+    // Exact match filters
+    if (category) query.category = category;
+    if (serviceArea) query.serviceArea = new RegExp(serviceArea, 'i'); // Case-insensitive for serviceArea
+
+    // Price filter (assuming price is stored as string, convert to number for comparison)
+    if (maxPrice) {
+      const maxPriceNum = parseFloat(maxPrice);
+      if (!isNaN(maxPriceNum)) {
+        // Extract numeric part from price string (e.g., "$500" -> 500)
+        query.$expr = {
+          $lte: [
+            { $toDouble: { $substr: ["$price", 1, -1] } }, // Remove first character ($) and convert to double
+            maxPriceNum
+          ]
+        };
+      }
+    }
+
+    const list = await Assistive.find(query).sort({ createdAt: -1 });
+    res.json({ success: true, data: list });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false });
+  }
 });
 
 // Get by email

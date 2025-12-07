@@ -74,8 +74,8 @@ h1 { font-size: 2.2rem; background: linear-gradient(135deg, var(--primary), var(
 </div>
 
 <script>
-const API_BASE = "/eci";
-let token = localStorage.getItem("token") || localStorage.getItem("adminToken");
+const API_BASE = "/early-childhood";
+let token = localStorage.getItem("adminToken") || localStorage.getItem("token");
 let currentFilter = "all";
 
 async function loadPosts() {
@@ -136,7 +136,8 @@ async function loadPosts() {
           ${post.status !== "rejected" ? `<button class="btn btn-danger" onclick="reject('${post._id}')">Reject</button>` : ""}
           <button class="btn btn-ghost" onclick="edit('${post._id}')">Edit</button>
           <button class="btn btn-danger" onclick="del('${post._id}')">Delete</button>
-          ${post.status === "approved" ? `<a href="/eci.html?id=${post._id}" target="_blank" class="btn btn-primary">View Live</a>` : ""}
+          ${post.status === "approved" ? `<a href="/early-childhood.html?id=${post._id}" target="_blank" class="btn btn-primary">View Live</a>` : ""}
+          ${post.interested && post.interested.length > 0 ? `<button class="btn btn-ok" onclick="viewInterested('${post._id}')"><i class="fa-solid fa-user-check"></i> Interested (${post.interested.length})</button>` : ""}
         </div>
       </div>
     `).join("");
@@ -161,6 +162,28 @@ function edit(id) {
 }
 function del(id) { if(confirm("Permanently delete this ECI provider?")) fetch(`${API_BASE}/${id}`, {method:"DELETE",headers:{Authorization:`Bearer ${token}`},body:JSON.stringify({adminOverride:true})}).then(loadPosts); }
 
+async function viewInterested(id) {
+  try {
+    const res = await fetch(`${API_BASE}/${id}/interested`, { headers: { Authorization: `Bearer ${token}` } });
+    const data = await res.json();
+    if (!data.success) { alert("Failed to load interested users"); return; }
+    const users = data.data || [];
+    if (users.length === 0) { alert("No interested users yet"); return; }
+    let msg = "Interested Users:\n\n";
+    users.forEach((u, i) => {
+      msg += `${i+1}. ${u.name}\n`;
+      msg += `   Email: ${u.email || "N/A"}\n`;
+      msg += `   Phone: ${u.phone || "N/A"}\n`;
+      msg += `   Message: ${u.message || "N/A"}\n`;
+      msg += `   Date: ${new Date(u.createdAt).toLocaleString()}\n\n`;
+    });
+    alert(msg);
+  } catch (err) {
+    console.error(err);
+    alert("Error loading interested users");
+  }
+}
+
 document.querySelectorAll(".filter-btn").forEach(b => b.onclick = () => {
   document.querySelectorAll(".filter-btn").forEach(x => x.classList.remove("active"));
   b.classList.add("active");
@@ -168,7 +191,7 @@ document.querySelectorAll(".filter-btn").forEach(b => b.onclick = () => {
   loadPosts();
 });
 document.getElementById("refreshBtn").onclick = loadPosts;
-document.getElementById("logoutBtn").onclick = () => { localStorage.clear(); location.href="/login.html"; };
+document.getElementById("logoutBtn").onclick = () => { localStorage.clear(); location.href="/index.html"; };
 
 setInterval(loadPosts, 20000);
 loadPosts();

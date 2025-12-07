@@ -137,6 +137,7 @@ document.querySelectorAll(".filter-btn").forEach(b => b.onclick = () => {
 });
 
 document.getElementById("refreshBtn").onclick = load;
+document.getElementById("logoutBtn").onclick = () => { localStorage.clear(); location.href="/index.html"; };
 setInterval(load, 45000);
 load();
 </script>

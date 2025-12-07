@@ -356,27 +356,41 @@ box-shadow: 0 2px 8px rgba(236, 72, 153, 0.3);
 </footer>
 </div>
 <script>
-const API_BASE = "/eci";
+const API_BASE = "/early-childhood";
 let userEmail = null;
 let editingId = null;
 let selectedFiles = [];
 let currentFilter = "all";
+let token = null;
+
 // ---------- INIT ----------
 async function init(){
-// Get user email from session/cookie (you should implement proper auth)
-// For now, we'll prompt or use localStorage
-userEmail = localStorage.getItem("userEmail");
-if (!userEmail) {
-userEmail = prompt("Enter your email to continue:");
-if (!userEmail) {
-alert("Email is required to post ECI services");
-window.location.href = "/index.html";
-return;
-    }
-localStorage.setItem("userEmail", userEmail);
+  // Check if logged in
+  token = localStorage.getItem("token");
+
+  if (!token) {
+    // This is a protected page, redirect if not logged in.
+    window.location.href = "index.html";
+    return;
   }
-document.getElementById("userEmail").textContent = userEmail;
-await loadMyPosts();
+
+  // Fetch user info from /me
+  try {
+    const res = await fetch('/me', {
+      headers: { 'Authorization': `Bearer ${token}` }
+    });
+    const data = await res.json();
+    if (data.success) {
+      userEmail = data.email;
+      document.getElementById("userEmail").textContent = userEmail;
+      await loadMyPosts();
+    } else {
+      window.location.href = "index.html";
+    }
+  } catch (err) {
+    console.error(err);
+    window.location.href = "index.html";
+  }
 }
 // ---------- DOM REFS ----------
 const els = {
@@ -521,35 +535,39 @@ renderPhotoPreview(editingId ? [] : []);
 });
 // Delegate remove photo
 els.photoPreview.addEventListener("click", async (e) => {
-if (e.target.classList.contains("remove-photo")){
-const url = e.target.dataset.url;
-const index = e.target.dataset.index;
-if (url && editingId){
-// Remove from server
-if (!confirm("Delete this photo from server?")) return;
-try {
-const res = await fetch(`${API_BASE}/${editingId}/photo`, {
-method: "DELETE",
-headers: {"Content-Type": "application/json"},
-body: JSON.stringify({ photoUrl: url, posterEmail: userEmail })
+  if (e.target.classList.contains("remove-photo")){
+    const url = e.target.dataset.url;
+    const index = e.target.dataset.index;
+
+    if (url && editingId){
+      // Remove from server
+      if (!confirm("Delete this photo from server?")) return;
+      try {
+        const res = await fetch(`${API_BASE}/${editingId}/photo`, {
+          method: "DELETE",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`
+          },
+          body: JSON.stringify({ photoUrl: url }) // No need for posterEmail, handled by backend auth
         });
-const data = await res.json();
-if (data.success){
-showFormAlert("Photo deleted", "success");
-// Reload post to update
-const postRes = await fetch(`${API_BASE}/${editingId}`);
-const postData = await postRes.json();
-if (postData.success) fillForm(postData.data);
+        const data = await res.json();
+        if (data.success){
+          showFormAlert("Photo deleted", "success");
+          // Reload post to update
+          const postRes = await fetch(`${API_BASE}/${editingId}`);
+          const postData = await postRes.json();
+          if (postData.success) fillForm(postData.data);
         } else {
-showFormAlert(data.message || "Failed to delete photo", "error");
+          showFormAlert(data.message || "Failed to delete photo", "error");
         }
       } catch (err) {
-showFormAlert("Error deleting photo", "error");
+        showFormAlert("Error deleting photo", "error");
       }
     } else if (index !== undefined){
-// Remove from selectedFiles
-selectedFiles.splice(parseInt(index), 1);
-renderPhotoPreview();
+      // Remove from selectedFiles
+      selectedFiles.splice(parseInt(index), 1);
+      renderPhotoPreview();
     }
   }
 });
@@ -567,7 +585,10 @@ try {
 // Create post
 const res = await fetch(`${API_BASE}/post`, {
 method: "POST",
-headers: {"Content-Type": "application/json"},
+headers: {
+  "Content-Type": "application/json",
+  "Authorization": `Bearer ${token}`
+},
 body: JSON.stringify(data)
     });
 const result = await res.json();
@@ -584,6 +605,7 @@ formData.append("photos", file);
       }
 const photoRes = await fetch(`${API_BASE}/${postId}/photo`, {
 method: "POST",
+headers: { "Authorization": `Bearer ${token}` },
 body: formData
       });
 const photoResult = await photoRes.json();
@@ -604,67 +626,82 @@ els.createBtn.innerHTML = `<i class="fa-solid fa-plus"></i> Create Post`;
 });
 // ---------- UPDATE POST ----------
 els.updateBtn.addEventListener("click", async () => {
-if (!editingId) return;
-const data = collectForm();
-if (!data) return;
-if (!data.name || !data.address || !data.serviceArea || !data.availableHours || !data.contactPhone || !data.contactEmail || !data.description){
-showFormAlert("Name, address, service area, available hours, contact phone, email, and description are required", "error");
-return;
+  if (!editingId) return;
+
+  const data = collectForm();
+  if (!data) return;
+  if (!data.name || !data.address || !data.serviceArea || !data.availableHours || !data.contactPhone || !data.contactEmail || !data.description){
+    showFormAlert("Name, address, service area, available hours, contact phone, email, and description are required", "error");
+    return;
   }
-els.updateBtn.disabled = true;
-els.updateBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Saving...`;
-try {
-// Update post data
-const res = await fetch(`${API_BASE}/${editingId}`, {
-method: "PATCH",
-headers: {"Content-Type": "application/json"},
-body: JSON.stringify(data)
+
+  els.updateBtn.disabled = true;
+  els.updateBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Saving...`;
+
+  try {
+    // Update post data
+    const res = await fetch(`${API_BASE}/${editingId}`, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${token}`
+      },
+      body: JSON.stringify(data)
     });
-const result = await res.json();
-if (!result.success){
-showFormAlert(result.message || "Failed to update post", "error");
-return;
+    const result = await res.json();
+
+    if (!result.success){
+      showFormAlert(result.message || "Failed to update post", "error");
+      return;
     }
-// Upload new photos if any
-if (selectedFiles.length > 0){
-const formData = new FormData();
-for (const file of selectedFiles){
-formData.append("photos", file);
+
+    // Upload new photos if any
+    if (selectedFiles.length > 0){
+      const formData = new FormData();
+      for (const file of selectedFiles){
+        formData.append("photos", file);
       }
-const photoRes = await fetch(`${API_BASE}/${editingId}/photo`, {
-method: "POST",
-body: formData
+
+      const photoRes = await fetch(`${API_BASE}/${editingId}/photo`, {
+        method: "POST",
+        headers: { "Authorization": `Bearer ${token}` },
+        body: formData
       });
-const photoResult = await photoRes.json();
-if (!photoResult.success){
-showFormAlert("Post updated but photo upload failed", "error");
+      const photoResult = await photoRes.json();
+      if (!photoResult.success){
+        showFormAlert("Post updated but photo upload failed", "error");
       }
     }
-showFormAlert("Post updated successfully!", "success");
-resetForm();
-await loadMyPosts();
+
+    showFormAlert("Post updated successfully!", "success");
+    resetForm();
+    await loadMyPosts();
   } catch (err) {
-console.error(err);
-showFormAlert("Error updating post", "error");
+    console.error(err);
+    showFormAlert("Error updating post", "error");
   } finally {
-els.updateBtn.disabled = false;
-els.updateBtn.innerHTML = `<i class="fa-solid fa-floppy-disk"></i> Save Changes`;
+    els.updateBtn.disabled = false;
+    els.updateBtn.innerHTML = `<i class="fa-solid fa-floppy-disk"></i> Save Changes`;
   }
 });
 els.resetBtn.addEventListener("click", resetForm);
 // ---------- LOAD MY POSTS ----------
 async function loadMyPosts(){
-try {
-const res = await fetch(`${API_BASE}/mine?email=${encodeURIComponent(userEmail)}`);
-const data = await res.json();
-if (!data.success){
-els.postsList.innerHTML = `<div class="alert alert-error">Failed to load posts</div>`;
-return;
+  try {
+const res = await fetch(`${API_BASE}/mine`, {
+      headers: { "Authorization": `Bearer ${token}` }
+    });
+    const data = await res.json();
+
+    if (!data.success){
+      els.postsList.innerHTML = `<div class="alert alert-error">Failed to load posts: ${data.message}</div>`;
+      return;
     }
-renderPosts(data.data || []);
+
+    renderPosts(data.data || []);
   } catch (err) {
-console.error(err);
-els.postsList.innerHTML = `<div class="alert alert-error">Error loading posts</div>`;
+    console.error(err);
+    els.postsList.innerHTML = `<div class="alert alert-error">Error loading posts</div>`;
   }
 }
 function renderPosts(posts){
@@ -696,7 +733,8 @@ ${post.status === "rejected" && post.rejectionNote ? `<div class="note"><i class
       <div class="actions">
         <button class="btn-base btn-ghost" data-edit="${post._id}"><i class="fa-solid fa-pen-to-square"></i> Edit</button>
         <button class="btn-base btn-warn" data-delete="${post._id}"><i class="fa-solid fa-trash-can"></i> Delete</button>
-${post.status === "approved" ? `<a href="/eci.html?id=${post._id}" target="_blank" class="btn-base btn-primary"><i class="fa-solid fa-eye"></i> View Public</a>` : ""}
+        ${post.status === "approved" ? `<a href="/early-childhood.html?id=${post._id}" target="_blank" class="btn-base btn-primary"><i class="fa-solid fa-eye"></i> View Public</a>` : ""}
+        ${post.interested && post.interested.length > 0 ? `<button class="btn-base btn-ok" data-interested="${post._id}"><i class="fa-solid fa-user-check"></i> Interested (${post.interested.length})</button>` : ""}
       </div>
       <div style="margin-top:8px;font-size:.8rem;color:var(--text-muted)">
         <i class="fa-solid fa-calendar-days" style="margin-right: 3px;"></i> Created: ${new Date(post.createdAt).toLocaleString()} | Updated: ${new Date(post.updatedAt).toLocaleString()}
@@ -717,28 +755,37 @@ const id = e.currentTarget.dataset.delete;
 await deletePost(id);
     });
   });
+els.postsList.querySelectorAll("[data-interested]").forEach(btn => {
+btn.addEventListener("click", async (e) => {
+const id = e.currentTarget.dataset.interested;
+await viewInterestedUsers(id);
+    });
+  });
 }
 // ---------- EDIT POST ----------
 async function loadPostForEdit(id){
-try {
-const res = await fetch(`${API_BASE}/${id}`);
-const data = await res.json();
-if (!data.success){
-showFormAlert("Failed to load post", "error");
-return;
+  try {
+    const res = await fetch(`${API_BASE}/${id}`);
+    const data = await res.json();
+
+    if (!data.success){
+      showFormAlert("Failed to load post", "error");
+      return;
     }
-editingId = id;
-selectedFiles = [];
-fillForm(data.data);
-els.createBtn.style.display = "none";
-els.updateBtn.style.display = "inline-flex";
-els.formTitle.textContent = "Edit ECI Post";
-// Scroll to form
-document.getElementById("formCard").scrollIntoView({behavior: "smooth"});
-showFormAlert("Post loaded for editing", "info");
+
+    editingId = id;
+    selectedFiles = [];
+    fillForm(data.data);
+    els.createBtn.style.display = "none";
+    els.updateBtn.style.display = "inline-flex";
+    els.formTitle.textContent = "Edit ECI Post";
+
+    // Scroll to form
+    document.getElementById("formCard").scrollIntoView({behavior: "smooth"});
+    showFormAlert("Post loaded for editing", "info");
   } catch (err) {
-console.error(err);
-showFormAlert("Error loading post", "error");
+    console.error(err);
+    showFormAlert("Error loading post", "error");
   }
 }
 // ---------- DELETE POST ----------
@@ -762,6 +809,41 @@ showStatus(data.message || "Failed to delete post", "error");
   } catch (err) {
 console.error(err);
 showStatus("Error deleting post", "error");
+  }
+}
+
+// ---------- VIEW INTERESTED USERS ----------
+async function viewInterestedUsers(id){
+  try {
+    const res = await fetch(`${API_BASE}/${id}/interested`, {
+      headers: { "Authorization": `Bearer ${token}` }
+    });
+    const data = await res.json();
+
+    if (!data.success){
+      alert("Failed to load interested users");
+      return;
+    }
+
+    const users = data.data || [];
+    if (users.length === 0){
+      alert("No interested users yet");
+      return;
+    }
+
+    let msg = "Interested Users:\n\n";
+    users.forEach((u, i) => {
+      msg += `${i+1}. ${u.name}\n`;
+      msg += `   Email: ${u.email || "N/A"}\n`;
+      msg += `   Phone: ${u.phone || "N/A"}\n`;
+      msg += `   Message: ${u.message || "N/A"}\n`;
+      msg += `   Date: ${new Date(u.createdAt).toLocaleString()}\n\n`;
+    });
+
+    alert(msg);
+  } catch (err) {
+    console.error(err);
+    alert("Error loading interested users");
   }
 }
 // ---------- FILTER BUTTONS ----------

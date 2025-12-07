@@ -362,7 +362,13 @@ box-shadow: 0 2px 8px rgba(236, 72, 153, 0.3);
       Your posts will be reviewed by admin before appearing publicly. You can edit or delete your posts anytime.
 </footer>
 </div>
+
 <script>
+// ---------- IMMEDIATE REDIRECT CHECK ----------
+const token = localStorage.getItem('token');
+if (!token) {
+  window.location.href = "/index.html";
+}
 const API_BASE = "/assistive";
 let userEmail = null;
 let editingId = null;
@@ -370,10 +376,9 @@ let selectedFiles = [];
 let currentFilter = "all";
 // ---------- INIT ----------
 async function init(){
-  // Get user info from token
+  // Double-check token (shouldn't reach here without token due to immediate redirect above)
   const token = localStorage.getItem('token');
   if (!token) {
-    alert("Please login first");
     window.location.href = "/index.html";
     return;
   }
@@ -603,7 +608,7 @@ try {
 // Create post
 const res = await fetch(`${API_BASE}/post`, {
 method: "POST",
-headers: {"Content-Type": "application/json"},
+headers: {"Content-Type": "application/json", "Authorization": `Bearer ${token}`},
 body: JSON.stringify(data)
     });
 const result = await res.json();

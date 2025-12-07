@@ -53,13 +53,23 @@ h1 { font-size: 2.5rem; background: linear-gradient(135deg, #10b981, #34d399); -
       <h1>Gardening Admin Panel</h1>
       <p style="color:var(--muted); margin-top:10px;">Review & approve gardening service providers</p>
     </div>
-    <div style="display:flex; align-items:center; gap:20px;">
-      <div style="background:white; padding:14px 24px; border-radius:18px; border:1px solid var(--border); font-weight:600;">
-        admin@onsolve.au
-      </div>
-      <button id="refreshBtn" class="btn btn-primary">Refresh List</button>
+    <div class="user-info">
+      <i class="fas fa-user-shield" style="color:var(--primary);"></i>
+      <strong>admin@onsolve.au</strong>
+      <button id="logoutBtn" class="btn btn-ghost" style="padding:8px 16px; font-size:0.9rem;">
+        Logout
+      </button>
     </div>
   </header>
+
+  <div class="controls">
+    <button id="refreshBtn" class="btn btn-primary">
+      Refresh List
+    </button>
+    <div style="margin-left:auto; font-size:1.1rem; color:var(--muted);">
+      Total Posts: <strong id="totalCount">0</strong>
+    </div>
+  </div>
 
   <div class="filters">
     <button class="filter-btn active" data-filter="all">All</button>
@@ -220,7 +230,7 @@ document.querySelectorAll(".filter-btn").forEach(btn => {
 document.getElementById("refreshBtn").onclick = loadPosts;
 document.getElementById("logoutBtn").onclick = () => {
   localStorage.clear();
-  location.href = "/login.html";
+  location.href = "/index.html";
 };
 
 // Auto refresh every 20 seconds

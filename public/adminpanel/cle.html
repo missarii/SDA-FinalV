@@ -171,7 +171,7 @@ document.querySelectorAll(".filter-btn").forEach(b => b.onclick = () => {
   loadPosts();
 });
 document.getElementById("refreshBtn").onclick = loadPosts;
-document.getElementById("logoutBtn").onclick = () => { localStorage.clear(); location.href="/login.html"; };
+document.getElementById("logoutBtn").onclick = () => { localStorage.clear(); location.href="/index.html"; };
 
 setInterval(loadPosts, 25000);
 loadPosts();
