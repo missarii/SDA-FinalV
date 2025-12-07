@@ -1,194 +1,685 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="UTF-8">
-<title>Gardening & Landscaping | Unified Support</title>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="https://img.icons8.com/?size=100&id=wKwdkAJsCGev&format=png&color=000000">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
-<style>
-:root {
-  --primary: #16a34a;     /* Fresh green */
-  --accent: #22c55e;      /* Bright green accent */
-  --gradient: linear-gradient(135deg, #16a34a, #22c55e);
-  --bg-body: #f8fafc;
-  --bg-card: rgba(255, 255, 255, 0.92);
-  --bg-glass: rgba(255, 255, 255, 0.97);
-  --text-main: #0f172a;
-  --text-muted: #475569;
-  --border: 1px solid rgba(0,0,0,0.08);
-  --radius: 26px;
-  --shadow: 0 14px 50px -12px rgba(0,0,0,0.1);
-  --font: 'Outfit', sans-serif;
-}
-[data-theme="dark"] {
-  --bg-body: #0f172a;
-  --bg-card: rgba(30, 41, 59, 0.85);
-  --bg-glass: rgba(15, 23, 42, 0.98);
-  --text-main: #f1f5f9;
-  --text-muted: #94a3b8;
-  --border: 1px solid rgba(255,255,255,0.12);
-  --shadow: 0 20px 60px -10px rgba(0,0,0,0.5);
-}
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: var(--font); background: var(--bg-body); color: var(--text-main); line-height: 1.6; padding-bottom: 90px; }
-.container { max-width: 1300px; margin: 0 auto; padding: 20px 5vw; }
-.page-header {
-  display: flex; justify-content: space-between; align-items: center;
-  margin-bottom: 40px; padding-bottom: 26px; border-bottom: var(--border);
-  flex-wrap: wrap; gap: 20px;
-}
-.page-title h1 { 
-  font-size: 2.6rem; background: var(--gradient); -webkit-background-clip: text; 
-  color: transparent; font-weight: 700; 
-}
-.page-title p { color: var(--text-muted); font-size: 1.15rem; margin-top: 12px; }
-.btn-primary {
-  background: var(--gradient); color: white; border: none; padding: 15px 32px;
-  border-radius: 50px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 10px;
-  box-shadow: 0 6px 24px rgba(34,197,94,0.35); transition: all 0.3s; text-decoration: none; font-size: 1.02rem;
-}
-.btn-primary:hover { transform: translateY(-4px); box-shadow: 0 14px 35px rgba(34,197,94,0.45); }
-.btn-ghost {
-  background: transparent; border: 1.8px solid var(--text-muted); color: var(--text-muted);
-  padding: 13px 28px; border-radius: 50px; cursor: pointer; transition: 0.3s; font-weight: 500;
-}
-.btn-ghost:hover { border-color: var(--primary); color: var(--primary); background: rgba(34,197,94,0.08); }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 34px; }
-.card {
-  background: var(--bg-card); backdrop-filter: blur(16px);
-  border: var(--border); border-radius: var(--radius); overflow: hidden;
-  box-shadow: var(--shadow); transition: all 0.45s ease;
-  display: flex; flex-direction: column;
-}
-.card:hover { transform: translateY(-12px); box-shadow: 0 24px 50px rgba(0,0,0,0.18); }
-.card-img-wrapper { position: relative; height: 240px; overflow: hidden; }
-.card-img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.7s ease; }
-.card:hover .card-img { transform: scale(1.1); }
-.card-body { padding: 30px; flex-grow: 1; display: flex; flex-direction: column; }
-.type-badge {
-  align-self: flex-start; padding: 7px 18px; border-radius: 30px; font-size: 0.82rem; font-weight: 700;
-  margin-bottom: 14px;
-}
-.badge-general { background: rgba(34,197,94,0.15); color: #16a34a; }
-.badge-landscaping { background: rgba(168,85,247,0.15); color: #a855f7; }
-.badge-maintenance { background: rgba(59,130,246,0.15); color: #2563eb; }
-.card-title { font-size: 1.5rem; font-weight: 700; margin-bottom: 10px; color: var(--text-main); }
-.card-location {
-  font-size: 1rem; color: var(--text-muted); margin-bottom: 16px; 
-  display: flex; align-items: center; gap: 10px;
-}
-.tags { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
-.tag {
-  font-size: 0.8rem; padding: 7px 15px; border-radius: 30px; font-weight: 600;
-  background: rgba(34,197,94,0.12); color: #16a34a;
-}
-.card-desc {
-  font-size: 0.98rem; color: var(--text-muted); margin-bottom: 24px; flex-grow: 1;
-  display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
-}
-.card-actions { margin-top: auto; display: flex; gap: 16px; }
-.btn-sm { padding: 12px 24px; border-radius: 14px; font-size: 0.94rem; font-weight: 600; cursor: pointer; border: none; flex: 1; transition: 0.25s; }
-.btn-action { background: var(--text-main); color: var(--bg-body); }
-.btn-action:hover { opacity: 0.94; }
-.btn-outline { background: transparent; border: 1.8px solid var(--border); color: var(--text-main); }
-.btn-outline:hover { background: var(--bg-body); border-color: var(--primary); color: var(--primary); }
-.modal {
-  position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(12px);
-  display: none; align-items: center; justify-content: center; z-index: 2000; opacity: 0; transition: opacity 0.4s;
-}
-.modal.show { display: flex; opacity: 1; }
-.modal-box {
-  background: var(--bg-glass); width: 90%; max-width: 580px;
-  padding: 40px; border-radius: 32px; border: var(--border);
-  box-shadow: 0 40px 90px rgba(0,0,0,0.35); transform: scale(0.9); transition: transform 0.5s ease;
-}
-.modal.show .modal-box { transform: scale(1); }
-.form-group { margin-bottom: 22px; }
-.form-group label { display: block; font-size: 0.98rem; font-weight: 500; margin-bottom: 9px; color: var(--text-main); }
-input, textarea {
-  width: 100%; padding: 16px; border-radius: 18px; border: 1.8px solid rgba(0,0,0,0.12);
-  background: rgba(255,255,255,0.65); font-family: var(--font); transition: all 0.3s;
-}
-input:focus, textarea:focus { border-color: var(--primary); outline: none; background: #fff; }
-.alert { padding: 18px; border-radius: 16px; margin-top: 16px; font-size: 0.98rem; text-align: center; }
-.alert-success { background: #dcfce7; color: #166534; }
-.alert-error { background: #fee2e2; color: #991b1b; }
-.loading-state { text-align: center; padding: 100px; color: var(--text-muted); }
-.spinner { font-size: 3rem; color: var(--primary); margin-bottom: 20px; animation: spin 1s linear infinite; }
-@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-.nav-back { 
-  position: absolute; top: 20px; left: 5vw; display: flex; align-items: center; gap: 12px; 
-  color: var(--text-muted); font-size: 0.98rem; font-weight: 500; text-decoration: none;
-}
-.nav-back:hover { color: var(--primary); }
-@media (max-width: 768px) {
-  .page-header { flex-direction: column; align-items: flex-start; }
-  .nav-back { position: relative; top: 0; left: 0; margin-bottom: 18px; }
-  .grid { grid-template-columns: 1fr; }
-}
-</style>
+  <meta charset="UTF-8">
+  <title>Gardening & Landscaping | Unified Support</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="https://img.icons8.com/?size=100&id=wKwdkAJsCGev&format=png&color=000000">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <style>
+    :root {
+      --primary: #16a34a;
+      /* Fresh green */
+      --accent: #22c55e;
+      /* Bright green accent */
+      --gradient: linear-gradient(135deg, #16a34a, #22c55e);
+      --bg-body: #f8fafc;
+      --bg-card: rgba(255, 255, 255, 0.92);
+      --bg-glass: rgba(255, 255, 255, 0.97);
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border: 1px solid rgba(0, 0, 0, 0.08);
+      --radius: 26px;
+      --shadow: 0 14px 50px -12px rgba(0, 0, 0, 0.1);
+      --font: 'Outfit', sans-serif;
+    }
+
+    [data-theme="dark"] {
+      --bg-body: #0f172a;
+      --bg-card: rgba(30, 41, 59, 0.85);
+      --bg-glass: rgba(15, 23, 42, 0.98);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: 1px solid rgba(255, 255, 255, 0.12);
+      --shadow: 0 20px 60px -10px rgba(0, 0, 0, 0.5);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg-body);
+      color: var(--text-main);
+      line-height: 1.6;
+      padding-bottom: 90px;
+    }
+
+    .container {
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 20px 5vw;
+    }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 40px;
+      padding-bottom: 26px;
+      border-bottom: var(--border);
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .page-title h1 {
+      font-size: 2.6rem;
+      background: var(--gradient);
+      -webkit-background-clip: text;
+      color: transparent;
+      font-weight: 700;
+    }
+
+    .page-title p {
+      color: var(--text-muted);
+      font-size: 1.15rem;
+      margin-top: 12px;
+    }
+
+    .btn-primary {
+      background: var(--gradient);
+      color: white;
+      border: none;
+      padding: 15px 32px;
+      border-radius: 50px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 6px 24px rgba(34, 197, 94, 0.35);
+      transition: all 0.3s;
+      text-decoration: none;
+      font-size: 1.02rem;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 14px 35px rgba(34, 197, 94, 0.45);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border: 1.8px solid var(--text-muted);
+      color: var(--text-muted);
+      padding: 13px 28px;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: 0.3s;
+      font-weight: 500;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: rgba(34, 197, 94, 0.08);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+      gap: 34px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      backdrop-filter: blur(16px);
+      border: var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      transition: all 0.45s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card:hover {
+      transform: translateY(-12px);
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.18);
+    }
+
+    .card-img-wrapper {
+      position: relative;
+      height: 240px;
+      overflow: hidden;
+    }
+
+    .card-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.7s ease;
+    }
+
+    .card:hover .card-img {
+      transform: scale(1.1);
+    }
+
+    .card-body {
+      padding: 30px;
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .type-badge {
+      align-self: flex-start;
+      padding: 7px 18px;
+      border-radius: 30px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .badge-general {
+      background: rgba(34, 197, 94, 0.15);
+      color: #16a34a;
+    }
+
+    .badge-landscaping {
+      background: rgba(168, 85, 247, 0.15);
+      color: #a855f7;
+    }
+
+    .badge-maintenance {
+      background: rgba(59, 130, 246, 0.15);
+      color: #2563eb;
+    }
+
+    .card-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: var(--text-main);
+    }
+
+    .card-location {
+      font-size: 1rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .tag {
+      font-size: 0.8rem;
+      padding: 7px 15px;
+      border-radius: 30px;
+      font-weight: 600;
+      background: rgba(34, 197, 94, 0.12);
+      color: #16a34a;
+    }
+
+    .card-desc {
+      font-size: 0.98rem;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+      flex-grow: 1;
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-actions {
+      margin-top: auto;
+      display: flex;
+      gap: 16px;
+    }
+
+    .btn-sm {
+      padding: 12px 24px;
+      border-radius: 14px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      flex: 1;
+      transition: 0.25s;
+    }
+
+    .btn-action {
+      background: var(--text-main);
+      color: var(--bg-body);
+    }
+
+    .btn-action:hover {
+      opacity: 0.94;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1.8px solid var(--border);
+      color: var(--text-main);
+    }
+
+    .btn-outline:hover {
+      background: var(--bg-body);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(12px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      opacity: 0;
+      transition: opacity 0.4s;
+    }
+
+    .modal.show {
+      display: flex;
+      opacity: 1;
+    }
+
+    .modal-box {
+      background: var(--bg-glass);
+      width: 90%;
+      max-width: 580px;
+      padding: 40px;
+      border-radius: 32px;
+      border: var(--border);
+      box-shadow: 0 40px 90px rgba(0, 0, 0, 0.35);
+      transform: scale(0.9);
+      transition: transform 0.5s ease;
+    }
+
+    .modal.show .modal-box {
+      transform: scale(1);
+    }
+
+    .form-group {
+      margin-bottom: 22px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.98rem;
+      font-weight: 500;
+      margin-bottom: 9px;
+      color: var(--text-main);
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      padding: 16px;
+      border-radius: 18px;
+      border: 1.8px solid rgba(0, 0, 0, 0.12);
+      background: rgba(255, 255, 255, 0.65);
+      font-family: var(--font);
+      transition: all 0.3s;
+    }
+
+    input:focus,
+    textarea:focus {
+      border-color: var(--primary);
+      outline: none;
+      background: #fff;
+    }
+
+    .alert {
+      padding: 18px;
+      border-radius: 16px;
+      margin-top: 16px;
+      font-size: 0.98rem;
+      text-align: center;
+    }
+
+    .alert-success {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .alert-error {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .loading-state {
+      text-align: center;
+      padding: 100px;
+      color: var(--text-muted);
+    }
+
+    .spinner {
+      font-size: 3rem;
+      color: var(--primary);
+      margin-bottom: 20px;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      from {
+        transform: rotate(0deg);
+      }
+
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .nav-back {
+      position: absolute;
+      top: 20px;
+      left: 5vw;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--text-muted);
+      font-size: 0.98rem;
+      font-weight: 500;
+      text-decoration: none;
+    }
+
+    .nav-back:hover {
+      color: var(--primary);
+    }
+
+    /* ========== MOBILE RESPONSIVE STYLES ========== */
+    @media (max-width: 1024px) {
+      .grid {
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 25px;
+      }
+
+      .filters-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        padding: 15px 4vw;
+      }
+
+      .page-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+        padding-bottom: 20px;
+        margin-bottom: 30px;
+      }
+
+      .page-title h1 {
+        font-size: 2rem;
+      }
+
+      .page-title p {
+        font-size: 1rem;
+      }
+
+      .nav-back {
+        position: relative;
+        top: 0;
+        left: 0;
+        margin-bottom: 18px;
+        font-size: 0.9rem;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+        gap: 22px;
+      }
+
+      .card {
+        border-radius: 20px;
+      }
+
+      .card-img-wrapper {
+        height: 210px;
+      }
+
+      .card-body {
+        padding: 24px;
+      }
+
+      .provider,
+      .card-title {
+        font-size: 1.4rem;
+      }
+
+      .card-location,
+      .area {
+        font-size: 0.95rem;
+      }
+
+      .card-desc {
+        font-size: 0.9rem;
+      }
+
+      .type-badge {
+        padding: 6px 16px;
+        font-size: 0.78rem;
+      }
+
+      .tag {
+        font-size: 0.75rem;
+        padding: 6px 14px;
+      }
+
+      .btn-primary {
+        padding: 13px 26px;
+        font-size: 0.95rem;
+      }
+
+      .btn-ghost {
+        padding: 11px 24px;
+        font-size: 0.9rem;
+      }
+
+      .btn-sm {
+        padding: 11px 20px;
+        font-size: 0.88rem;
+      }
+
+      .filters-section {
+        padding: 20px;
+        margin-bottom: 25px;
+      }
+
+      .filters-grid {
+        gap: 14px;
+      }
+
+      .modal-box {
+        width: 92%;
+        max-width: 520px;
+        padding: 32px;
+      }
+
+      input,
+      textarea {
+        padding: 14px;
+        font-size: 0.95rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        padding: 12px 3vw;
+      }
+
+      .page-title h1 {
+        font-size: 1.7rem;
+      }
+
+      .page-title p {
+        font-size: 0.9rem;
+      }
+
+      .nav-back {
+        font-size: 0.85rem;
+        gap: 8px;
+      }
+
+      .card-img-wrapper {
+        height: 190px;
+      }
+
+      .card-body {
+        padding: 20px;
+      }
+
+      .provider,
+      .card-title {
+        font-size: 1.25rem;
+      }
+
+      .card-location,
+      .area {
+        font-size: 0.85rem;
+      }
+
+      .card-desc {
+        font-size: 0.85rem;
+      }
+
+      .type-badge {
+        padding: 5px 14px;
+        font-size: 0.72rem;
+      }
+
+      .tag {
+        font-size: 0.7rem;
+        padding: 5px 12px;
+      }
+
+      .btn-primary {
+        padding: 12px 24px;
+        font-size: 0.9rem;
+      }
+
+      .btn-ghost {
+        padding: 10px 20px;
+        font-size: 0.85rem;
+      }
+
+      .btn-sm {
+        padding: 10px 18px;
+        font-size: 0.82rem;
+      }
+
+      .card-actions {
+        gap: 12px;
+      }
+
+      .filters-section {
+        padding: 16px;
+      }
+
+      .filters-section h3 {
+        font-size: 1.1rem;
+      }
+
+      .modal-box {
+        width: 96%;
+        padding: 28px;
+      }
+
+      .modal-box h3 {
+        font-size: 1.25rem;
+      }
+
+      input,
+      textarea {
+        padding: 13px;
+        font-size: 0.9rem;
+      }
+    }
+  </style>
 </head>
+
 <body>
-<div class="container">
-  <a href="index.html" class="nav-back">Back to Dashboard</a>
+  <div class="container">
+    <a href="index.html" class="nav-back">Back to Dashboard</a>
 
-  <header class="page-header" style="margin-top: 20px;">
-    <div class="page-title">
-      <h1>Gardening & Landscaping</h1>
-      <p>Professional garden care, lawn mowing, landscaping & maintenance plans</p>
+    <header class="page-header" style="margin-top: 20px;">
+      <div class="page-title">
+        <h1>Gardening & Landscaping</h1>
+        <p>Professional garden care, lawn mowing, landscaping & maintenance plans</p>
+      </div>
+      <div style="display:flex; gap:16px;">
+        <button id="refreshBtn" class="btn-ghost"><i class="fa-solid fa-rotate-right"></i> Refresh</button>
+        <a href="/postpage/gardeningpost.html" class="btn-primary"><i class="fa-solid fa-plus"></i> List Your
+          Service</a>
+      </div>
+    </header>
+
+    <!-- Search and Filter Section -->
+    <div class="filters-section"
+      style="background: var(--bg-glass); backdrop-filter: blur(12px); border: var(--border); border-radius: var(--radius); padding: 24px; margin-bottom: 30px; box-shadow: var(--shadow);">
+      <h3 style="margin-bottom: 20px; font-size: 1.25rem; font-weight: 600; color: var(--text-main);">Search & Filter
+        Services</h3>
+      <div class="filters-grid"
+        style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; align-items: end;">
+        <div class="filter-group">
+          <label for="searchInput"
+            style="display: block; font-size: 0.9rem; font-weight: 500; margin-bottom: 6px; color: var(--text-main);">Search</label>
+          <input type="text" id="searchInput" placeholder="Search provider, area, description..."
+            style="width: 100%; padding: 12px; border-radius: 12px; border: 1px solid rgba(0,0,0,0.1); background: rgba(255,255,255,0.5); font-family: var(--font); transition: 0.3s;">
+        </div>
+        <div class="filter-group">
+          <label for="serviceAreaFilter"
+            style="display: block; font-size: 0.9rem; font-weight: 500; margin-bottom: 6px; color: var(--text-main);">Service
+            Area</label>
+          <input type="text" id="serviceAreaFilter" placeholder="e.g., Sydney, Melbourne..."
+            style="width: 100%; padding: 12px; border-radius: 12px; border: 1px solid rgba(0,0,0,0.1); background: rgba(255,255,255,0.5); font-family: var(--font); transition: 0.3s;">
+        </div>
+        <div class="filter-group">
+          <label for="typeFilter"
+            style="display: block; font-size: 0.9rem; font-weight: 500; margin-bottom: 6px; color: var(--text-main);">Type
+            of Service</label>
+          <select id="typeFilter"
+            style="width: 100%; padding: 12px; border-radius: 12px; border: 1px solid rgba(0,0,0,0.1); background: rgba(255,255,255,0.5); font-family: var(--font); transition: 0.3s;">
+            <option value="">All Types</option>
+            <option value="General Gardening">General Gardening</option>
+            <option value="Landscaping">Landscaping</option>
+            <option value="Maintenance Plans">Maintenance Plans</option>
+          </select>
+        </div>
+        <div class="filter-group" style="display: flex; gap: 8px; align-items: end;">
+          <button id="applyFilters" class="btn-primary" style="flex: 1; padding: 12px 16px; font-size: 0.9rem;">Apply
+            Filters</button>
+          <button id="clearFilters" class="btn-ghost" style="padding: 12px 16px; font-size: 0.9rem;">Clear</button>
+        </div>
+      </div>
     </div>
-    <div style="display:flex; gap:16px;">
-      <button id="refreshBtn" class="btn-ghost"><i class="fa-solid fa-rotate-right"></i> Refresh</button>
-      <a href="/postpage/gardeningpost.html" class="btn-primary"><i class="fa-solid fa-plus"></i> List Your Service</a>
+
+    <div id="loadingState" class="loading-state">
+      <div class="spinner"><i class="fa-solid fa-seedling"></i></div>
+      <p>Finding trusted gardening professionals near you...</p>
     </div>
-  </header>
 
-  <!-- Search and Filter Section -->
-  <div class="filters-section" style="background: var(--bg-glass); backdrop-filter: blur(12px); border: var(--border); border-radius: var(--radius); padding: 24px; margin-bottom: 30px; box-shadow: var(--shadow);">
-    <h3 style="margin-bottom: 20px; font-size: 1.25rem; font-weight: 600; color: var(--text-main);">Search & Filter Services</h3>
-    <div class="filters-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; align-items: end;">
-      <div class="filter-group">
-        <label for="searchInput" style="display: block; font-size: 0.9rem; font-weight: 500; margin-bottom: 6px; color: var(--text-main);">Search</label>
-        <input type="text" id="searchInput" placeholder="Search provider, area, description..." style="width: 100%; padding: 12px; border-radius: 12px; border: 1px solid rgba(0,0,0,0.1); background: rgba(255,255,255,0.5); font-family: var(--font); transition: 0.3s;">
-      </div>
-      <div class="filter-group">
-        <label for="serviceAreaFilter" style="display: block; font-size: 0.9rem; font-weight: 500; margin-bottom: 6px; color: var(--text-main);">Service Area</label>
-        <input type="text" id="serviceAreaFilter" placeholder="e.g., Sydney, Melbourne..." style="width: 100%; padding: 12px; border-radius: 12px; border: 1px solid rgba(0,0,0,0.1); background: rgba(255,255,255,0.5); font-family: var(--font); transition: 0.3s;">
-      </div>
-      <div class="filter-group">
-        <label for="typeFilter" style="display: block; font-size: 0.9rem; font-weight: 500; margin-bottom: 6px; color: var(--text-main);">Type of Service</label>
-        <select id="typeFilter" style="width: 100%; padding: 12px; border-radius: 12px; border: 1px solid rgba(0,0,0,0.1); background: rgba(255,255,255,0.5); font-family: var(--font); transition: 0.3s;">
-          <option value="">All Types</option>
-          <option value="General Gardening">General Gardening</option>
-          <option value="Landscaping">Landscaping</option>
-          <option value="Maintenance Plans">Maintenance Plans</option>
-        </select>
-      </div>
-      <div class="filter-group" style="display: flex; gap: 8px; align-items: end;">
-        <button id="applyFilters" class="btn-primary" style="flex: 1; padding: 12px 16px; font-size: 0.9rem;">Apply Filters</button>
-        <button id="clearFilters" class="btn-ghost" style="padding: 12px 16px; font-size: 0.9rem;">Clear</button>
-      </div>
+    <div id="emptyState" class="loading-state" style="display:none">
+      <i class="fa-solid fa-leaf" style="font-size:4.5rem; margin-bottom:24px; opacity:0.3"></i>
+      <h3>No Gardening Services Listed Yet</h3>
+      <p>Grow the community — be the first to offer your green thumb!</p>
+      <br>
+      <a href="/postpage/gardeningpost.html" class="btn-primary">List Your Gardening Business</a>
     </div>
-  </div>
 
-  <div id="loadingState" class="loading-state">
-    <div class="spinner"><i class="fa-solid fa-seedling"></i></div>
-    <p>Finding trusted gardening professionals near you...</p>
+    <div id="grid" class="grid"></div>
   </div>
-
-  <div id="emptyState" class="loading-state" style="display:none">
-    <i class="fa-solid fa-leaf" style="font-size:4.5rem; margin-bottom:24px; opacity:0.3"></i>
-    <h3>No Gardening Services Listed Yet</h3>
-    <p>Grow the community — be the first to offer your green thumb!</p>
-    <br>
-    <a href="/postpage/gardeningpost.html" class="btn-primary">List Your Gardening Business</a>
-  </div>
-
-  <div id="grid" class="grid"></div>
-</div>
 
   <div id="modal" class="modal">
     <div class="modal-box">
@@ -224,52 +715,52 @@ input:focus, textarea:focus { border-color: var(--primary); outline: none; backg
     </div>
   </div>
 
-<script>
-const API_BASE = "/gardening";
-let currentProviderId = null;
+  <script>
+    const API_BASE = "/gardening";
+    let currentProviderId = null;
 
-async function loadProviders() {
-  const loading = document.getElementById("loadingState");
-  const empty = document.getElementById("emptyState");
-  const grid = document.getElementById("grid");
-  loading.style.display = "block";
-  empty.style.display = "none";
-  grid.innerHTML = "";
+    async function loadProviders() {
+      const loading = document.getElementById("loadingState");
+      const empty = document.getElementById("emptyState");
+      const grid = document.getElementById("grid");
+      loading.style.display = "block";
+      empty.style.display = "none";
+      grid.innerHTML = "";
 
-  try {
-    const res = await fetch(`${API_BASE}/public`);
-    const { success, data } = await res.json();
+      try {
+        const res = await fetch(`${API_BASE}/public`);
+        const { success, data } = await res.json();
 
-    loading.style.display = "none";
-    if (!success || !data || data.length === 0) {
-      empty.style.display = "block";
-      return;
-    }
+        loading.style.display = "none";
+        if (!success || !data || data.length === 0) {
+          empty.style.display = "block";
+          return;
+        }
 
-    data.forEach(provider => {
-      const card = document.createElement("div");
-      card.className = "card";
+        data.forEach(provider => {
+          const card = document.createElement("div");
+          card.className = "card";
 
-      const mainPhoto = provider.photos?.[0] || null;
-      const imgHtml = mainPhoto
-        ? `<div class="card-img-wrapper"><img src="${mainPhoto}" class="card-img" alt="${escapeHtml(provider.providerName)}"></div>`
-        : `<div class="card-img-wrapper" style="background:var(--gradient); display:flex; align-items:center; justify-content:center; color:white;">
+          const mainPhoto = provider.photos?.[0] || null;
+          const imgHtml = mainPhoto
+            ? `<div class="card-img-wrapper"><img src="${mainPhoto}" class="card-img" alt="${escapeHtml(provider.providerName)}"></div>`
+            : `<div class="card-img-wrapper" style="background:var(--gradient); display:flex; align-items:center; justify-content:center; color:white;">
              <i class="fa-solid fa-seedling fa-4x"></i>
            </div>`;
 
-      let badgeClass = "badge-general";
-      if (provider.type === "Landscaping") badgeClass = "badge-landscaping";
-      if (provider.type === "Maintenance Plans") badgeClass = "badge-maintenance";
+          let badgeClass = "badge-general";
+          if (provider.type === "Landscaping") badgeClass = "badge-landscaping";
+          if (provider.type === "Maintenance Plans") badgeClass = "badge-maintenance";
 
-      let tagsHtml = "";
-      if (provider.services && provider.services.length > 0) {
-        provider.services.slice(0, 4).forEach(s => {
-          tagsHtml += `<span class="tag">${escapeHtml(s)}</span>`;
-        });
-        if (provider.services.length > 4) tagsHtml += `<span class="tag">+${provider.services.length - 4} more</span>`;
-      }
+          let tagsHtml = "";
+          if (provider.services && provider.services.length > 0) {
+            provider.services.slice(0, 4).forEach(s => {
+              tagsHtml += `<span class="tag">${escapeHtml(s)}</span>`;
+            });
+            if (provider.services.length > 4) tagsHtml += `<span class="tag">+${provider.services.length - 4} more</span>`;
+          }
 
-      card.innerHTML = `
+          card.innerHTML = `
         ${imgHtml}
         <div class="card-body">
           <div class="type-badge ${badgeClass}">${escapeHtml(provider.type)}</div>
@@ -289,108 +780,109 @@ async function loadProviders() {
           </div>
         </div>
       `;
-      grid.appendChild(card);
-    });
+          grid.appendChild(card);
+        });
 
-    gsap.from(".card", { y: 70, opacity: 0, duration: 0.9, stagger: 0.15, ease: "power4.out" });
+        gsap.from(".card", { y: 70, opacity: 0, duration: 0.9, stagger: 0.15, ease: "power4.out" });
 
-  } catch (err) {
-    console.error(err);
-    loading.style.display = "none";
-    grid.innerHTML = `<div class="alert alert-error">Failed to load providers. Please try again later.</div>`;
-  }
-}
+      } catch (err) {
+        console.error(err);
+        loading.style.display = "none";
+        grid.innerHTML = `<div class="alert alert-error">Failed to load providers. Please try again later.</div>`;
+      }
+    }
 
-function openContactModal(id, name) {
-  currentProviderId = id;
-  document.getElementById("modalTitle").textContent = name;
-  document.getElementById("modalStatus").innerHTML = "";
-  ["i_name", "i_email", "i_phone", "i_message"].forEach(fid => document.getElementById(fid).value = "");
-  document.getElementById("modal").classList.add("show");
-  gsap.from(".modal-box", { scale: 0.88, opacity: 0, duration: 0.5, ease: "back.out(1.8)" });
-}
+    function openContactModal(id, name) {
+      currentProviderId = id;
+      document.getElementById("modalTitle").textContent = name;
+      document.getElementById("modalStatus").innerHTML = "";
+      ["i_name", "i_email", "i_phone", "i_message"].forEach(fid => document.getElementById(fid).value = "");
+      document.getElementById("modal").classList.add("show");
+      gsap.from(".modal-box", { scale: 0.88, opacity: 0, duration: 0.5, ease: "back.out(1.8)" });
+    }
 
-document.getElementById("closeModal").onclick = () => {
-  document.getElementById("modal").classList.remove("show");
-};
+    document.getElementById("closeModal").onclick = () => {
+      document.getElementById("modal").classList.remove("show");
+    };
 
-document.getElementById("sendInterest").onclick = async () => {
-  const btn = document.getElementById("sendInterest");
-  const status = document.getElementById("modalStatus");
-  const name = document.getElementById("i_name").value.trim();
-  const email = document.getElementById("i_email").value.trim();
-  const phone = document.getElementById("i_phone").value.trim();
-  const message = document.getElementById("i_message").value.trim();
+    document.getElementById("sendInterest").onclick = async () => {
+      const btn = document.getElementById("sendInterest");
+      const status = document.getElementById("modalStatus");
+      const name = document.getElementById("i_name").value.trim();
+      const email = document.getElementById("i_email").value.trim();
+      const phone = document.getElementById("i_phone").value.trim();
+      const message = document.getElementById("i_message").value.trim();
 
-  if (!name || (!email && !phone)) {
-    status.innerHTML = `<div class="alert alert-error">Please provide your name and contact details.</div>`;
-    return;
-  }
+      if (!name || (!email && !phone)) {
+        status.innerHTML = `<div class="alert alert-error">Please provide your name and contact details.</div>`;
+        return;
+      }
 
-  btn.innerHTML = "Sending...";
-  btn.disabled = true;
+      btn.innerHTML = "Sending...";
+      btn.disabled = true;
 
-  try {
-    const res = await fetch(`${API_BASE}/${currentProviderId}/interest`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, email, phone, message })
-    });
-    const data = await res.json();
+      try {
+        const res = await fetch(`${API_BASE}/${currentProviderId}/interest`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, email, phone, message })
+        });
+        const data = await res.json();
 
-    if (data.success) {
-      status.innerHTML = `<div class="alert alert-success">Message sent successfully! They'll be in touch soon.</div>`;
-      setTimeout(() => {
-        document.getElementById("modal").classList.remove("show");
+        if (data.success) {
+          status.innerHTML = `<div class="alert alert-success">Message sent successfully! They'll be in touch soon.</div>`;
+          setTimeout(() => {
+            document.getElementById("modal").classList.remove("show");
+            btn.disabled = false;
+            btn.innerHTML = "Send Message";
+          }, 2500);
+        } else {
+          throw new Error(data.message || "Failed");
+        }
+      } catch (e) {
+        status.innerHTML = `<div class="alert alert-error">Error: ${e.message}</div>`;
         btn.disabled = false;
         btn.innerHTML = "Send Message";
-      }, 2500);
-    } else {
-      throw new Error(data.message || "Failed");
+      }
+    };
+
+    function escapeHtml(text) {
+      if (!text) return "";
+      return String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
     }
-  } catch (e) {
-    status.innerHTML = `<div class="alert alert-error">Error: ${e.message}</div>`;
-    btn.disabled = false;
-    btn.innerHTML = "Send Message";
-  }
-};
 
-function escapeHtml(text) {
-  if (!text) return "";
-  return String(text)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#039;");
-}
+    document.getElementById("refreshBtn").addEventListener("click", () => loadProviders(getCurrentFilters()));
 
-document.getElementById("refreshBtn").addEventListener("click", () => loadProviders(getCurrentFilters()));
+    // Filter event listeners
+    document.getElementById("applyFilters").addEventListener("click", () => {
+      const filters = getCurrentFilters();
+      loadProviders(filters);
+    });
 
-// Filter event listeners
-document.getElementById("applyFilters").addEventListener("click", () => {
-  const filters = getCurrentFilters();
-  loadProviders(filters);
-});
+    document.getElementById("clearFilters").addEventListener("click", () => {
+      document.getElementById("searchInput").value = "";
+      document.getElementById("serviceAreaFilter").value = "";
+      document.getElementById("typeFilter").value = "";
+      loadProviders();
+    });
 
-document.getElementById("clearFilters").addEventListener("click", () => {
-  document.getElementById("searchInput").value = "";
-  document.getElementById("serviceAreaFilter").value = "";
-  document.getElementById("typeFilter").value = "";
-  loadProviders();
-});
+    // Helper to get current filter values
+    function getCurrentFilters() {
+      return {
+        search: document.getElementById("searchInput").value.trim(),
+        serviceArea: document.getElementById("serviceAreaFilter").value.trim(),
+        type: document.getElementById("typeFilter").value
+      };
+    }
 
-// Helper to get current filter values
-function getCurrentFilters() {
-  return {
-    search: document.getElementById("searchInput").value.trim(),
-    serviceArea: document.getElementById("serviceAreaFilter").value.trim(),
-    type: document.getElementById("typeFilter").value
-  };
-}
-
-// Init
-loadProviders();
-</script>
+    // Init
+    loadProviders();
+  </script>
 </body>
+
 </html>

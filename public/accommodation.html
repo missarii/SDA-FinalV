@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <title>Accommodation Listings | Unified Support</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" href="https://img.icons8.com/?size=100&id=wKwdkAJsCGev&format=png&color=000000">
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
 
@@ -16,17 +17,18 @@
       --primary: #4f46e5;
       --accent: #ec4899;
       --gradient: linear-gradient(135deg, var(--primary), var(--accent));
-      
+
       --bg-body: #f8fafc;
-      --bg-card: rgba(255, 255, 255, 0.85); /* Glass effect */
+      --bg-card: rgba(255, 255, 255, 0.85);
+      /* Glass effect */
       --bg-glass: rgba(255, 255, 255, 0.9);
-      
+
       --text-main: #0f172a;
       --text-muted: #64748b;
       --border: 1px solid rgba(0, 0, 0, 0.08);
-      
+
       --radius: 20px;
-      --shadow: 0 10px 40px -10px rgba(0,0,0,0.08);
+      --shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.08);
       --font: 'Outfit', sans-serif;
     }
 
@@ -41,145 +43,590 @@
     }
 
     /* ---------- RESET & BASE ---------- */
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: var(--font); background: var(--bg-body); color: var(--text-main); line-height: 1.6; padding-bottom: 60px; }
-    
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg-body);
+      color: var(--text-main);
+      line-height: 1.6;
+      padding-bottom: 60px;
+    }
+
     /* ---------- LAYOUT ---------- */
-    .container { max-width: 1200px; margin: 0 auto; padding: 20px 5vw; }
-    
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px 5vw;
+    }
+
     /* ---------- HEADER ---------- */
     .page-header {
-      display: flex; justify-content: space-between; align-items: center; 
-      margin-bottom: 30px; padding-bottom: 20px; border-bottom: var(--border);
-      flex-wrap: wrap; gap: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+      padding-bottom: 20px;
+      border-bottom: var(--border);
+      flex-wrap: wrap;
+      gap: 20px;
     }
-    .page-title h1 { font-size: 2rem; background: var(--gradient); -webkit-background-clip: text; color: transparent; font-weight: 700; }
-    .page-title p { color: var(--text-muted); font-size: 1rem; }
-    
+
+    .page-title h1 {
+      font-size: 2rem;
+      background: var(--gradient);
+      -webkit-background-clip: text;
+      color: transparent;
+      font-weight: 700;
+    }
+
+    .page-title p {
+      color: var(--text-muted);
+      font-size: 1rem;
+    }
+
     /* Buttons */
     .btn-primary {
-      background: var(--gradient); color: white; border: none; padding: 12px 24px;
-      border-radius: 50px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
-      box-shadow: 0 4px 15px rgba(236, 72, 153, 0.3); transition: 0.3s; text-decoration: none; font-size: 0.95rem;
+      background: var(--gradient);
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 50px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 15px rgba(236, 72, 153, 0.3);
+      transition: 0.3s;
+      text-decoration: none;
+      font-size: 0.95rem;
     }
-    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(236, 72, 153, 0.4); }
-    
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(236, 72, 153, 0.4);
+    }
+
     .btn-ghost {
-      background: transparent; border: 1px solid var(--text-muted); color: var(--text-muted);
-      padding: 10px 20px; border-radius: 50px; cursor: pointer; transition: 0.3s;
+      background: transparent;
+      border: 1px solid var(--text-muted);
+      color: var(--text-muted);
+      padding: 10px 20px;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: 0.3s;
     }
-    .btn-ghost:hover { border-color: var(--primary); color: var(--primary); background: rgba(79, 70, 229, 0.05); }
+
+    .btn-ghost:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: rgba(79, 70, 229, 0.05);
+    }
 
     /* ---------- GRID LAYOUT ---------- */
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 25px; }
-    
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 25px;
+    }
+
     /* Card Styles */
     .card {
-      background: var(--bg-card); backdrop-filter: blur(12px);
-      border: var(--border); border-radius: var(--radius); overflow: hidden;
-      box-shadow: var(--shadow); transition: transform 0.3s ease, box-shadow 0.3s ease;
-      display: flex; flex-direction: column;
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      border: var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      display: flex;
+      flex-direction: column;
     }
-    .card:hover { transform: translateY(-5px); box-shadow: 0 15px 30px rgba(0,0,0,0.12); }
-    
-    .card-img-wrapper { position: relative; height: 220px; overflow: hidden; }
-    .card-img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
-    .card:hover .card-img { transform: scale(1.05); }
-    
-    .card-body { padding: 24px; flex-grow: 1; display: flex; flex-direction: column; }
-    
-    .card-title { font-size: 1.25rem; font-weight: 700; margin-bottom: 8px; color: var(--text-main); }
-    .card-location { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
-    
-    /* Badges */
-    .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 15px; }
-    .tag { 
-      font-size: 0.75rem; padding: 4px 10px; border-radius: 20px; font-weight: 600;
-      background: rgba(79, 70, 229, 0.1); color: var(--primary);
-    }
-    .tag.feature { background: rgba(236, 72, 153, 0.1); color: var(--accent); }
 
-    .card-desc { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 20px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-    
-    .card-actions { margin-top: auto; display: flex; gap: 10px; }
-    .btn-sm { padding: 8px 16px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer; border: none; flex: 1; transition: 0.2s; }
-    .btn-action { background: var(--text-main); color: var(--bg-body); }
-    .btn-action:hover { opacity: 0.9; }
-    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text-main); }
-    .btn-outline:hover { background: var(--bg-body); border-color: var(--primary); color: var(--primary); }
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.12);
+    }
+
+    .card-img-wrapper {
+      position: relative;
+      height: 220px;
+      overflow: hidden;
+    }
+
+    .card-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s ease;
+    }
+
+    .card:hover .card-img {
+      transform: scale(1.05);
+    }
+
+    .card-body {
+      padding: 24px;
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--text-main);
+    }
+
+    .card-location {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Badges */
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 15px;
+    }
+
+    .tag {
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-weight: 600;
+      background: rgba(79, 70, 229, 0.1);
+      color: var(--primary);
+    }
+
+    .tag.feature {
+      background: rgba(236, 72, 153, 0.1);
+      color: var(--accent);
+    }
+
+    .card-desc {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-actions {
+      margin-top: auto;
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-sm {
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      flex: 1;
+      transition: 0.2s;
+    }
+
+    .btn-action {
+      background: var(--text-main);
+      color: var(--bg-body);
+    }
+
+    .btn-action:hover {
+      opacity: 0.9;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-main);
+    }
+
+    .btn-outline:hover {
+      background: var(--bg-body);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
 
     /* ---------- MODAL ---------- */
     .modal {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(5px);
-      display: none; align-items: center; justify-content: center; z-index: 2000; opacity: 0; transition: opacity 0.3s;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      opacity: 0;
+      transition: opacity 0.3s;
     }
-    .modal.show { display: flex; opacity: 1; }
-    
+
+    .modal.show {
+      display: flex;
+      opacity: 1;
+    }
+
     .modal-box {
-      background: var(--bg-glass); width: 90%; max-width: 500px;
-      padding: 30px; border-radius: 24px; border: var(--border);
-      box-shadow: 0 20px 50px rgba(0,0,0,0.2); transform: scale(0.9); transition: transform 0.3s;
+      background: var(--bg-glass);
+      width: 90%;
+      max-width: 500px;
+      padding: 30px;
+      border-radius: 24px;
+      border: var(--border);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+      transform: scale(0.9);
+      transition: transform 0.3s;
     }
-    .modal.show .modal-box { transform: scale(1); }
-    
-    .form-group { margin-bottom: 15px; }
-    .form-group label { display: block; font-size: 0.9rem; font-weight: 500; margin-bottom: 6px; color: var(--text-main); }
-    input, textarea {
-      width: 100%; padding: 12px; border-radius: 12px; border: 1px solid rgba(0,0,0,0.1);
-      background: rgba(255,255,255,0.5); font-family: var(--font); transition: 0.3s;
+
+    .modal.show .modal-box {
+      transform: scale(1);
     }
-    input:focus, textarea:focus { border-color: var(--primary); outline: none; background: #fff; }
-    
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 500;
+      margin-bottom: 6px;
+      color: var(--text-main);
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(0, 0, 0, 0.1);
+      background: rgba(255, 255, 255, 0.5);
+      font-family: var(--font);
+      transition: 0.3s;
+    }
+
+    input:focus,
+    textarea:focus {
+      border-color: var(--primary);
+      outline: none;
+      background: #fff;
+    }
+
     /* ---------- ALERTS & LOADING ---------- */
-    .alert { padding: 12px; border-radius: 12px; margin-top: 10px; font-size: 0.9rem; text-align: center; }
-    .alert-success { background: #dcfce7; color: #166534; }
-    .alert-error { background: #fee2e2; color: #991b1b; }
-    
-    .loading-state { text-align: center; padding: 60px; color: var(--text-muted); }
-    .spinner { font-size: 2rem; color: var(--primary); margin-bottom: 10px; }
+    .alert {
+      padding: 12px;
+      border-radius: 12px;
+      margin-top: 10px;
+      font-size: 0.9rem;
+      text-align: center;
+    }
+
+    .alert-success {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .alert-error {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .loading-state {
+      text-align: center;
+      padding: 60px;
+      color: var(--text-muted);
+    }
+
+    .spinner {
+      font-size: 2rem;
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
 
     /* ---------- NAV BACK BUTTON ---------- */
-    .nav-back { position: absolute; top: 20px; left: 5vw; display: flex; align-items: center; gap: 8px; color: var(--text-muted); font-size: 0.9rem; font-weight: 500; }
-    .nav-back:hover { color: var(--primary); }
+    .nav-back {
+      position: absolute;
+      top: 20px;
+      left: 5vw;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    .nav-back:hover {
+      color: var(--primary);
+    }
+
+
+    /* ========== MOBILE RESPONSIVE STYLES ========== */
+    @media (max-width: 1024px) {
+      .grid {
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 20px;
+      }
+
+      .filters-grid {
+        grid-template-columns: 1fr;
+      }
+    }
 
     @media (max-width: 768px) {
-      .page-header { flex-direction: column; align-items: flex-start; }
-      .nav-back { position: relative; top: 0; left: 0; margin-bottom: 10px; }
+      .container {
+        padding: 15px 4vw;
+      }
+
+      .page-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+        padding-bottom: 15px;
+        margin-bottom: 25px;
+      }
+
+      .page-title h1 {
+        font-size: 1.6rem;
+      }
+
+      .page-title p {
+        font-size: 0.9rem;
+      }
+
+      .nav-back {
+        position: relative;
+        top: 0;
+        left: 0;
+        margin-bottom: 15px;
+        font-size: 0.9rem;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+
+      .card {
+        border-radius: 16px;
+      }
+
+      .card-img-wrapper {
+        height: 200px;
+      }
+
+      .card-body {
+        padding: 20px;
+      }
+
+      .card-title {
+        font-size: 1.15rem;
+      }
+
+      .card-location {
+        font-size: 0.85rem;
+      }
+
+      .card-desc {
+        font-size: 0.85rem;
+        -webkit-line-clamp: 4;
+      }
+
+      .btn-primary {
+        padding: 10px 20px;
+        font-size: 0.9rem;
+      }
+
+      .btn-ghost {
+        padding: 8px 16px;
+        font-size: 0.85rem;
+      }
+
+      .btn-sm {
+        padding: 10px 16px;
+        font-size: 0.85rem;
+      }
+
+      .filters-section {
+        padding: 18px;
+        margin-bottom: 25px;
+        border-radius: 16px;
+      }
+
+      .filters-grid {
+        gap: 12px;
+      }
+
+      .filter-group label {
+        font-size: 0.85rem;
+      }
+
+      .filter-group input,
+      .filter-group select {
+        padding: 10px;
+        font-size: 0.9rem;
+      }
+
+      .modal-box {
+        width: 95%;
+        max-width: 450px;
+        padding: 25px;
+        border-radius: 20px;
+      }
+
+      .form-group label {
+        font-size: 0.85rem;
+      }
+
+      input,
+      textarea {
+        padding: 11px;
+        font-size: 0.9rem;
+        border-radius: 10px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        padding: 12px 3vw;
+      }
+
+      .page-title h1 {
+        font-size: 1.4rem;
+      }
+
+      .page-title p {
+        font-size: 0.85rem;
+      }
+
+      .card-img-wrapper {
+        height: 180px;
+      }
+
+      .card-body {
+        padding: 16px;
+      }
+
+      .card-title {
+        font-size: 1.05rem;
+      }
+
+      .card-location,
+      .card-desc {
+        font-size: 0.8rem;
+      }
+
+      .tag {
+        font-size: 0.7rem;
+        padding: 4px 8px;
+      }
+
+      .btn-primary {
+        padding: 9px 18px;
+        font-size: 0.85rem;
+      }
+
+      .btn-ghost {
+        padding: 7px 14px;
+        font-size: 0.8rem;
+      }
+
+      .btn-sm {
+        padding: 9px 14px;
+        font-size: 0.8rem;
+      }
+
+      .card-actions {
+        gap: 8px;
+      }
+
+      .filters-section {
+        padding: 15px;
+      }
+
+      .filters-section h3 {
+        font-size: 1.1rem;
+        margin-bottom: 15px;
+      }
+
+      .modal-box {
+        width: 98%;
+        padding: 20px;
+      }
+
+      .modal-box h3 {
+        font-size: 1.2rem;
+      }
+
+      input,
+      textarea {
+        padding: 10px;
+        font-size: 0.85rem;
+      }
     }
   </style>
 </head>
+
 <body>
 
   <div class="container">
-    
+
     <a href="index.html" class="nav-back"><i class="fa-solid fa-arrow-left"></i> Back to Dashboard</a>
 
     <header class="page-header" style="margin-top: 20px;">
       <div class="page-title">
-        <h1><i class="fa-solid fa-house-chimney" style="color:var(--primary); margin-right:10px;"></i> Accommodation</h1>
+        <h1><i class="fa-solid fa-house-chimney" style="color:var(--primary); margin-right:10px;"></i> Accommodation
+        </h1>
         <p>Find SDA, SIL & accessible homes tailored to your needs.</p>
       </div>
       <div style="display:flex; gap:12px;">
         <button id="refreshBtn" class="btn-ghost"><i class="fa-solid fa-rotate-right"></i> Refresh</button>
-        <a href="/postpage/accommodationpost.html" class="btn-primary"><i class="fa-solid fa-plus"></i> Post Property</a>
+        <a href="/postpage/accommodationpost.html" class="btn-primary"><i class="fa-solid fa-plus"></i> Post
+          Property</a>
       </div>
     </header>
 
     <!-- Search and Filter Section -->
-    <div class="filters-section" style="background: var(--bg-glass); backdrop-filter: blur(12px); border: var(--border); border-radius: var(--radius); padding: 24px; margin-bottom: 30px; box-shadow: var(--shadow);">
-      <h3 style="margin-bottom: 20px; font-size: 1.25rem; font-weight: 600; color: var(--text-main);">Search & Filter Listings</h3>
-      <div class="filters-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; align-items: end;">
+    <div class="filters-section"
+      style="background: var(--bg-glass); backdrop-filter: blur(12px); border: var(--border); border-radius: var(--radius); padding: 24px; margin-bottom: 30px; box-shadow: var(--shadow);">
+      <h3 style="margin-bottom: 20px; font-size: 1.25rem; font-weight: 600; color: var(--text-main);">Search & Filter
+        Listings</h3>
+      <div class="filters-grid"
+        style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; align-items: end;">
         <div class="filter-group">
-          <label for="searchInput" style="display: block; font-size: 0.9rem; font-weight: 500; margin-bottom: 6px; color: var(--text-main);">Search</label>
-          <input type="text" id="searchInput" placeholder="Search title, location, description..." style="width: 100%; padding: 12px; border-radius: 12px; border: 1px solid rgba(0,0,0,0.1); background: rgba(255,255,255,0.5); font-family: var(--font); transition: 0.3s;">
+          <label for="searchInput"
+            style="display: block; font-size: 0.9rem; font-weight: 500; margin-bottom: 6px; color: var(--text-main);">Search</label>
+          <input type="text" id="searchInput" placeholder="Search title, location, description..."
+            style="width: 100%; padding: 12px; border-radius: 12px; border: 1px solid rgba(0,0,0,0.1); background: rgba(255,255,255,0.5); font-family: var(--font); transition: 0.3s;">
         </div>
         <div class="filter-group">
-          <label for="locationFilter" style="display: block; font-size: 0.9rem; font-weight: 500; margin-bottom: 6px; color: var(--text-main);">Location</label>
-          <input type="text" id="locationFilter" placeholder="e.g., Sydney, Melbourne..." style="width: 100%; padding: 12px; border-radius: 12px; border: 1px solid rgba(0,0,0,0.1); background: rgba(255,255,255,0.5); font-family: var(--font); transition: 0.3s;">
+          <label for="locationFilter"
+            style="display: block; font-size: 0.9rem; font-weight: 500; margin-bottom: 6px; color: var(--text-main);">Location</label>
+          <input type="text" id="locationFilter" placeholder="e.g., Sydney, Melbourne..."
+            style="width: 100%; padding: 12px; border-radius: 12px; border: 1px solid rgba(0,0,0,0.1); background: rgba(255,255,255,0.5); font-family: var(--font); transition: 0.3s;">
         </div>
         <div class="filter-group">
-          <label for="designCategoryFilter" style="display: block; font-size: 0.9rem; font-weight: 500; margin-bottom: 6px; color: var(--text-main);">Design Category</label>
-          <select id="designCategoryFilter" style="width: 100%; padding: 12px; border-radius: 12px; border: 1px solid rgba(0,0,0,0.1); background: rgba(255,255,255,0.5); font-family: var(--font); transition: 0.3s;">
+          <label for="designCategoryFilter"
+            style="display: block; font-size: 0.9rem; font-weight: 500; margin-bottom: 6px; color: var(--text-main);">Design
+            Category</label>
+          <select id="designCategoryFilter"
+            style="width: 100%; padding: 12px; border-radius: 12px; border: 1px solid rgba(0,0,0,0.1); background: rgba(255,255,255,0.5); font-family: var(--font); transition: 0.3s;">
             <option value="">All Categories</option>
             <option value="SDA">SDA</option>
             <option value="SIL">SIL</option>
@@ -187,15 +634,19 @@
           </select>
         </div>
         <div class="filter-group">
-          <label for="silFilter" style="display: block; font-size: 0.9rem; font-weight: 500; margin-bottom: 6px; color: var(--text-main);">SIL Available</label>
-          <select id="silFilter" style="width: 100%; padding: 12px; border-radius: 12px; border: 1px solid rgba(0,0,0,0.1); background: rgba(255,255,255,0.5); font-family: var(--font); transition: 0.3s;">
+          <label for="silFilter"
+            style="display: block; font-size: 0.9rem; font-weight: 500; margin-bottom: 6px; color: var(--text-main);">SIL
+            Available</label>
+          <select id="silFilter"
+            style="width: 100%; padding: 12px; border-radius: 12px; border: 1px solid rgba(0,0,0,0.1); background: rgba(255,255,255,0.5); font-family: var(--font); transition: 0.3s;">
             <option value="">Any</option>
             <option value="Yes">Yes</option>
             <option value="No">No</option>
           </select>
         </div>
         <div class="filter-group" style="display: flex; gap: 8px; align-items: end;">
-          <button id="applyFilters" class="btn-primary" style="flex: 1; padding: 12px 16px; font-size: 0.9rem;">Apply Filters</button>
+          <button id="applyFilters" class="btn-primary" style="flex: 1; padding: 12px 16px; font-size: 0.9rem;">Apply
+            Filters</button>
           <button id="clearFilters" class="btn-ghost" style="padding: 12px 16px; font-size: 0.9rem;">Clear</button>
         </div>
       </div>
@@ -222,22 +673,22 @@
     <div class="modal-box">
       <h3 style="margin-bottom:5px; font-size:1.4rem;">Express Interest</h3>
       <p id="modalTitle" style="color:var(--text-muted); font-size:0.9rem; margin-bottom:20px;">Loading property...</p>
-      
+
       <div class="form-group">
         <label>Your Name</label>
         <input id="i_name" placeholder="Full Name" />
       </div>
-      
+
       <div class="form-group">
         <label>Contact Email</label>
         <input id="i_email" type="email" placeholder="email@example.com" />
       </div>
-      
+
       <div class="form-group">
         <label>Phone Number</label>
         <input id="i_phone" type="tel" placeholder="0400 000 000" />
       </div>
-      
+
       <div class="form-group">
         <label>Message (Optional)</label>
         <textarea id="i_message" rows="3" placeholder="I am interested in this property..."></textarea>
@@ -252,65 +703,65 @@
     </div>
   </div>
 
-<script>
-const API_BASE = "/accommodation";
-let currentPostId = null;
+  <script>
+    const API_BASE = "/accommodation";
+    let currentPostId = null;
 
-// Load Posts
-async function loadPublicPosts(filters = {}){
-  const loading = document.getElementById("loadingState");
-  const empty = document.getElementById("emptyState");
-  const grid = document.getElementById("grid");
+    // Load Posts
+    async function loadPublicPosts(filters = {}) {
+      const loading = document.getElementById("loadingState");
+      const empty = document.getElementById("emptyState");
+      const grid = document.getElementById("grid");
 
-  loading.style.display = "block";
-  empty.style.display = "none";
-  grid.innerHTML = "";
+      loading.style.display = "block";
+      empty.style.display = "none";
+      grid.innerHTML = "";
 
-  try {
-    // Build query string from filters
-    const params = new URLSearchParams();
-    if (filters.search) params.append('search', filters.search);
-    if (filters.location) params.append('location', filters.location);
-    if (filters.designCategory) params.append('designCategory', filters.designCategory);
-    if (filters.silAvailability) params.append('silAvailability', filters.silAvailability);
+      try {
+        // Build query string from filters
+        const params = new URLSearchParams();
+        if (filters.search) params.append('search', filters.search);
+        if (filters.location) params.append('location', filters.location);
+        if (filters.designCategory) params.append('designCategory', filters.designCategory);
+        if (filters.silAvailability) params.append('silAvailability', filters.silAvailability);
 
-    const queryString = params.toString();
-    const url = `${API_BASE}/public${queryString ? '?' + queryString : ''}`;
+        const queryString = params.toString();
+        const url = `${API_BASE}/public${queryString ? '?' + queryString : ''}`;
 
-    const res = await fetch(url);
-    const data = await res.json();
-    
-    loading.style.display = "none";
+        const res = await fetch(url);
+        const data = await res.json();
 
-    if (!data.success || !data.data || data.data.length === 0){
-      empty.style.display = "block";
-      return;
-    }
+        loading.style.display = "none";
 
-    // GSAP Animation for cards
-    const posts = data.data;
-    posts.forEach((post, index) => {
-      const card = document.createElement("div");
-      card.className = "card";
-      
-      // Handle Image
-      const imgUrl = (post.photos && post.photos.length > 0) ? post.photos[0] : null;
-      const imgHtml = imgUrl 
-        ? `<div class="card-img-wrapper"><img src="${imgUrl}" class="card-img" alt="Property"></div>` 
-        : `<div class="card-img-wrapper" style="background:var(--gradient); display:flex; align-items:center; justify-content:center; color:white;"><i class="fa-solid fa-image fa-2x"></i></div>`;
+        if (!data.success || !data.data || data.data.length === 0) {
+          empty.style.display = "block";
+          return;
+        }
 
-      // Handle Tags
-      let tagsHtml = `<span class="tag">${escapeHtml(post.designCategory || "SDA")}</span>`;
-      if(post.silAvailability === "Yes") tagsHtml += `<span class="tag feature">SIL Available</span>`;
-      
-      // Accessibility features (show max 2)
-      if(post.accessibilityFeatures && post.accessibilityFeatures.length > 0) {
-         post.accessibilityFeatures.slice(0, 2).forEach(f => {
-           tagsHtml += `<span class="tag" style="background:rgba(16, 185, 129, 0.1); color:#10b981;">${escapeHtml(f)}</span>`;
-         });
-      }
+        // GSAP Animation for cards
+        const posts = data.data;
+        posts.forEach((post, index) => {
+          const card = document.createElement("div");
+          card.className = "card";
 
-      card.innerHTML = `
+          // Handle Image
+          const imgUrl = (post.photos && post.photos.length > 0) ? post.photos[0] : null;
+          const imgHtml = imgUrl
+            ? `<div class="card-img-wrapper"><img src="${imgUrl}" class="card-img" alt="Property"></div>`
+            : `<div class="card-img-wrapper" style="background:var(--gradient); display:flex; align-items:center; justify-content:center; color:white;"><i class="fa-solid fa-image fa-2x"></i></div>`;
+
+          // Handle Tags
+          let tagsHtml = `<span class="tag">${escapeHtml(post.designCategory || "SDA")}</span>`;
+          if (post.silAvailability === "Yes") tagsHtml += `<span class="tag feature">SIL Available</span>`;
+
+          // Accessibility features (show max 2)
+          if (post.accessibilityFeatures && post.accessibilityFeatures.length > 0) {
+            post.accessibilityFeatures.slice(0, 2).forEach(f => {
+              tagsHtml += `<span class="tag" style="background:rgba(16, 185, 129, 0.1); color:#10b981;">${escapeHtml(f)}</span>`;
+            });
+          }
+
+          card.innerHTML = `
         ${imgHtml}
         <div class="card-body">
           <div class="card-title">${escapeHtml(post.title || "Untitled Property")}</div>
@@ -328,130 +779,131 @@ async function loadPublicPosts(filters = {}){
           </div>
         </div>
       `;
-      grid.appendChild(card);
-      
-      // Store post data in element for easy retrieval if needed
-      card.dataset.post = JSON.stringify(post);
+          grid.appendChild(card);
+
+          // Store post data in element for easy retrieval if needed
+          card.dataset.post = JSON.stringify(post);
+        });
+
+        // Animate entries
+        gsap.from(".card", {
+          y: 30, opacity: 0, duration: 0.6, stagger: 0.1, ease: "power2.out"
+        });
+
+      } catch (err) {
+        console.error(err);
+        loading.style.display = "none";
+        grid.innerHTML = `<div class="alert alert-error">Failed to load listings. Please try again later.</div>`;
+      }
+    }
+
+    // Modal Logic
+    function openInterestModal(id, title) {
+      currentPostId = id;
+      document.getElementById("modalTitle").innerText = title;
+
+      // Reset Form
+      document.getElementById("modalStatus").innerHTML = "";
+      document.getElementById("i_message").value = "";
+
+      // Show Modal
+      const modal = document.getElementById("modal");
+      modal.classList.add("show");
+      gsap.from(".modal-box", { scale: 0.9, opacity: 0, duration: 0.3 });
+    }
+
+    document.getElementById("closeModal").addEventListener("click", () => {
+      document.getElementById("modal").classList.remove("show");
     });
 
-    // Animate entries
-    gsap.from(".card", {
-      y: 30, opacity: 0, duration: 0.6, stagger: 0.1, ease: "power2.out"
-    });
+    // Send Interest Logic
+    document.getElementById("sendInterest").addEventListener("click", async () => {
+      const btn = document.getElementById("sendInterest");
+      const status = document.getElementById("modalStatus");
 
-  } catch (err) {
-    console.error(err);
-    loading.style.display = "none";
-    grid.innerHTML = `<div class="alert alert-error">Failed to load listings. Please try again later.</div>`;
-  }
-}
+      const name = document.getElementById("i_name").value.trim();
+      const email = document.getElementById("i_email").value.trim();
+      const phone = document.getElementById("i_phone").value.trim();
+      const message = document.getElementById("i_message").value.trim();
 
-// Modal Logic
-function openInterestModal(id, title){
-  currentPostId = id;
-  document.getElementById("modalTitle").innerText = title;
-  
-  // Reset Form
-  document.getElementById("modalStatus").innerHTML = "";
-  document.getElementById("i_message").value = "";
-  
-  // Show Modal
-  const modal = document.getElementById("modal");
-  modal.classList.add("show");
-  gsap.from(".modal-box", { scale: 0.9, opacity: 0, duration: 0.3 });
-}
+      if (!name || (!email && !phone)) {
+        status.innerHTML = `<div class="alert alert-error">Please enter Name and Email/Phone.</div>`;
+        return;
+      }
 
-document.getElementById("closeModal").addEventListener("click", () => {
-  document.getElementById("modal").classList.remove("show");
-});
+      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Sending...`;
+      btn.disabled = true;
 
-// Send Interest Logic
-document.getElementById("sendInterest").addEventListener("click", async () => {
-  const btn = document.getElementById("sendInterest");
-  const status = document.getElementById("modalStatus");
-  
-  const name = document.getElementById("i_name").value.trim();
-  const email = document.getElementById("i_email").value.trim();
-  const phone = document.getElementById("i_phone").value.trim();
-  const message = document.getElementById("i_message").value.trim();
+      try {
+        const res = await fetch(`${API_BASE}/${currentPostId}/interest`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, email, phone, message })
+        });
+        const data = await res.json();
 
-  if(!name || (!email && !phone)) {
-    status.innerHTML = `<div class="alert alert-error">Please enter Name and Email/Phone.</div>`;
-    return;
-  }
-
-  btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Sending...`;
-  btn.disabled = true;
-
-  try {
-    const res = await fetch(`${API_BASE}/${currentPostId}/interest`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, email, phone, message })
-    });
-    const data = await res.json();
-
-    if(data.success) {
-      status.innerHTML = `<div class="alert alert-success"><i class="fa-solid fa-check"></i> Interest Sent!</div>`;
-      setTimeout(() => {
-        document.getElementById("modal").classList.remove("show");
+        if (data.success) {
+          status.innerHTML = `<div class="alert alert-success"><i class="fa-solid fa-check"></i> Interest Sent!</div>`;
+          setTimeout(() => {
+            document.getElementById("modal").classList.remove("show");
+            btn.disabled = false;
+            btn.innerText = "Send Interest";
+          }, 2000);
+        } else {
+          throw new Error(data.message);
+        }
+      } catch (e) {
+        status.innerHTML = `<div class="alert alert-error">Error: ${e.message}</div>`;
         btn.disabled = false;
         btn.innerText = "Send Interest";
-      }, 2000);
-    } else {
-      throw new Error(data.message);
+      }
+    });
+
+    // Simple Details Alert (For MVP)
+    function showDetails(id) {
+      // In a real app, fetch full details or open a specific page.
+      // For now, we find the data from the rendered cards or re-fetch.
+      // Since we aren't storing state globally in a complex way, we'll just alert for now 
+      // to match your previous functionality but keep it safe.
+      alert("Redirecting to full details page... (Functionality to be linked)");
     }
-  } catch(e) {
-    status.innerHTML = `<div class="alert alert-error">Error: ${e.message}</div>`;
-    btn.disabled = false;
-    btn.innerText = "Send Interest";
-  }
-});
 
-// Simple Details Alert (For MVP)
-function showDetails(id) {
-  // In a real app, fetch full details or open a specific page.
-  // For now, we find the data from the rendered cards or re-fetch.
-  // Since we aren't storing state globally in a complex way, we'll just alert for now 
-  // to match your previous functionality but keep it safe.
-  alert("Redirecting to full details page... (Functionality to be linked)");
-}
+    // Helpers
+    function escapeHtml(text) {
+      if (!text) return "";
+      return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+    }
 
-// Helpers
-function escapeHtml(text) {
-  if (!text) return "";
-  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
-}
+    document.getElementById("refreshBtn").addEventListener("click", () => loadPublicPosts(getCurrentFilters()));
 
-document.getElementById("refreshBtn").addEventListener("click", () => loadPublicPosts(getCurrentFilters()));
+    // Filter event listeners
+    document.getElementById("applyFilters").addEventListener("click", () => {
+      const filters = getCurrentFilters();
+      loadPublicPosts(filters);
+    });
 
-// Filter event listeners
-document.getElementById("applyFilters").addEventListener("click", () => {
-  const filters = getCurrentFilters();
-  loadPublicPosts(filters);
-});
+    document.getElementById("clearFilters").addEventListener("click", () => {
+      document.getElementById("searchInput").value = "";
+      document.getElementById("locationFilter").value = "";
+      document.getElementById("designCategoryFilter").value = "";
+      document.getElementById("silFilter").value = "";
+      loadPublicPosts();
+    });
 
-document.getElementById("clearFilters").addEventListener("click", () => {
-  document.getElementById("searchInput").value = "";
-  document.getElementById("locationFilter").value = "";
-  document.getElementById("designCategoryFilter").value = "";
-  document.getElementById("silFilter").value = "";
-  loadPublicPosts();
-});
+    // Helper to get current filter values
+    function getCurrentFilters() {
+      return {
+        search: document.getElementById("searchInput").value.trim(),
+        location: document.getElementById("locationFilter").value.trim(),
+        designCategory: document.getElementById("designCategoryFilter").value,
+        silAvailability: document.getElementById("silFilter").value
+      };
+    }
 
-// Helper to get current filter values
-function getCurrentFilters() {
-  return {
-    search: document.getElementById("searchInput").value.trim(),
-    location: document.getElementById("locationFilter").value.trim(),
-    designCategory: document.getElementById("designCategoryFilter").value,
-    silAvailability: document.getElementById("silFilter").value
-  };
-}
+    // Init
+    loadPublicPosts();
 
-// Init
-loadPublicPosts();
-
-</script>
+  </script>
 </body>
+
 </html>
