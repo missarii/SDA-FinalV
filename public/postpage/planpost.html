@@ -326,7 +326,7 @@ box-shadow: 0 2px 8px rgba(236, 72, 153, 0.3);
 </footer>
 </div>
 <script>
-const API_BASE = "/plan";
+const API_BASE = "/plan-manage";
 let userEmail = null;
 let editingId = null;
 let selectedFiles = [];
@@ -334,7 +334,7 @@ let currentFilter = "all";
 // ---------- INIT ----------
 async function init(){
   // Get user info from token
-  const token = localStorage.getItem('token');
+  token = localStorage.getItem('token');
   if (!token) {
     alert("Please login first");
     window.location.href = "/index.html";
@@ -440,7 +440,10 @@ els.createBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Creating.
 try {
 const res = await fetch(`${API_BASE}/post`, {
 method: "POST",
-headers: {"Content-Type": "application/json"},
+headers: {
+"Content-Type": "application/json",
+"Authorization": `Bearer ${token}`
+},
 body: JSON.stringify(data)
     });
 const result = await res.json();
@@ -472,7 +475,10 @@ els.updateBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Saving...
 try {
 const res = await fetch(`${API_BASE}/${editingId}`, {
 method: "PATCH",
-headers: {"Content-Type": "application/json"},
+headers: {
+"Content-Type": "application/json",
+"Authorization": `Bearer ${token}`
+},
 body: JSON.stringify(data)
     });
 const result = await res.json();
@@ -495,7 +501,9 @@ els.resetBtn.addEventListener("click", resetForm);
 // ---------- LOAD MY POSTS ----------
 async function loadMyPosts(){
 try {
-const res = await fetch(`${API_BASE}/mine?email=${encodeURIComponent(userEmail)}`);
+const res = await fetch(`${API_BASE}/mine?email=${encodeURIComponent(userEmail)}`, {
+      headers: { "Authorization": `Bearer ${token}` }
+    });
 const data = await res.json();
 if (!data.success){
 els.postsList.innerHTML = `<div class="alert alert-error">Failed to load posts</div>`;
@@ -559,7 +567,9 @@ await deletePost(id);
 // ---------- EDIT POST ----------
 async function loadPostForEdit(id){
 try {
-const res = await fetch(`${API_BASE}/${id}`);
+const res = await fetch(`${API_BASE}/${id}`, {
+      headers: { "Authorization": `Bearer ${token}` }
+    });
 const data = await res.json();
 if (!data.success){
 showFormAlert("Failed to load post", "error");
@@ -586,7 +596,10 @@ return;
 try {
 const res = await fetch(`${API_BASE}/${id}`, {
 method: "DELETE",
-headers: {"Content-Type": "application/json"},
+headers: {
+"Content-Type": "application/json",
+"Authorization": `Bearer ${token}`
+},
 body: JSON.stringify({})
     });
 const data = await res.json();

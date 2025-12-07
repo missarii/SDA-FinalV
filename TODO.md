@@ -1,10 +1,24 @@
-# Social Section Filters Enhancement
+# TODO: Fix Access Token Issue in Plan Management
 
-## Tasks
-- [x] Add filters-section HTML to public/social.html after the header, before loadingState.
-- [x] Update loadActivities function to accept filters object and pass to API with query params.
-- [x] Add getCurrentFilters function.
-- [x] Update event listeners for refresh, apply, clear to use filters.
-- [x] Remove old currentSearch/currentType variables and related listeners.
-- [x] Test the filters work with backend.
-- [x] Ensure UI matches accommodation design.
+## Backend Fixes (subservers/plan-manage.js)
+- [x] Add missing `import jsonwebtoken from 'jsonwebtoken';`
+- [x] Add `authenticate` middleware to GET `/:id` route
+- [x] Add `authenticate` middleware to DELETE `/:id` route
+- [x] Update DELETE route logic to use `req.user.email` instead of `req.body.posterEmail`
+- [x] Add `authenticate` middleware to GET `/mine` route
+- [x] Update GET `/mine` to use `req.user.email` and remove email query parameter
+
+## Frontend Fixes (public/postpage/planpost.html)
+- [x] Store token globally in `init()` after fetching user info
+- [x] Add Authorization header to POST `/post` fetch in createBtn
+- [x] Add Authorization header to PATCH `/:id` fetch in updateBtn
+- [x] Add Authorization header to GET `/:id` fetch in loadPostForEdit
+- [x] Add Authorization header to DELETE `/:id` fetch in deletePost
+- [x] Update `loadMyPosts()` to remove `?email=` query parameter
+
+## Testing
+- [x] Test login and access to planpost.html
+- [x] Test creating a new post
+- [x] Test editing an existing post
+- [x] Test deleting a post
+- [x] Verify no "Access token required" errors

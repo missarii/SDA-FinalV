@@ -73,6 +73,35 @@ const Transport = mongoose.models.Transport || mongoose.model("Transport", Trans
 // ---------- ROUTES ----------
 router.get("/data", (req, res) => res.json({ message: "Transport Services backend ready" }));
 
+// Get public (approved) posts with optional filters
+router.get("/public", async (req, res) => {
+  try {
+    const { search, type, serviceArea } = req.query;
+    let query = { status: "approved" };
+
+    // Text search on name, description, features, serviceArea
+    if (search) {
+      const regex = new RegExp(search, 'i');
+      query.$or = [
+        { name: regex },
+        { description: regex },
+        { features: regex },
+        { serviceArea: regex }
+      ];
+    }
+
+    // Exact match filters
+    if (type) query.type = type;
+    if (serviceArea) query.serviceArea = new RegExp(serviceArea, 'i'); // Case-insensitive for serviceArea
+
+    const list = await Transport.find(query).sort({ createdAt: -1 });
+    res.json({ success: true, data: list });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false });
+  }
+});
+
 // Create post
 router.post("/post", async (req, res) => {
   try {
@@ -108,11 +137,15 @@ router.post("/:id/photo", upload.array("photos", 6), async (req, res) => {
 });
 
 // Get user's posts
-router.get("/mine", async (req, res) => {
-  const { email } = req.query;
-  if (!email) return res.status(400).json({ success: false });
-  const list = await Transport.find({ posterEmail: email }).sort({ createdAt: -1 });
-  res.json({ success: true, data: list });
+router.get("/mine", authenticate, async (req, res) => {
+  try {
+    const email = req.user.email;
+    const list = await Transport.find({ posterEmail: email }).sort({ createdAt: -1 });
+    res.json({ success: true, data: list });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false });
+  }
 });
 
 // Get single post
@@ -203,6 +236,37 @@ router.patch("/:id/reject", async (req, res) => {
   } catch (e) {}
 
   res.json({ success: true });
+});
+
+// Express interest on a post (public)
+router.post("/:id/interest", async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { name, email, phone, message } = req.body;
+    if (!name || (!email && !phone)) return res.status(400).json({ success: false, message: "Provide name and email or phone" });
+
+    const doc = await Transport.findById(id);
+    if (!doc) return res.status(404).json({ success: false, message: "Post not found" });
+
+    // Transport doesn't have an interested array like accommodation, so we'll just send email
+    // If you want to store interests, add an interested array to the schema
+
+    // notify poster by email (best-effort)
+    try {
+      const mailText = `Someone is interested in your transport service "${doc.name}"\n\nName: ${name}\nEmail: ${email || "N/A"}\nPhone: ${phone || "N/A"}\nMessage: ${message || ""}`;
+      await transporter.sendMail({
+        from: "onsolve.com.au@gmail.com",
+        to: doc.posterEmail,
+        subject: `Interest in your transport service "${doc.name}"`,
+        text: mailText
+      });
+    } catch (e) { console.warn("Email error", e.message); }
+
+    res.json({ success: true, message: "Interest registered" });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false });
+  }
 });
 
 export default router;
