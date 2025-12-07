@@ -94,119 +94,7 @@ const authenticate = (req, res, next) => {
 // ---------- ROUTES ----------
 router.get("/data", (req, res) => res.json({ message: "Social Programs backend ready" }));
 
-// create a new post (JSON).
-router.post("/post", authenticate, async (req, res) => {
-  try {
-    const data = req.body;
-    const userEmail = req.user.email;
-
-    const doc = await Social.create({
-      posterEmail: userEmail,
-      activityName: data.activityName || "",
-      type: data.type || "",
-      location: data.location || "",
-      date: data.date || "",
-      contactPhone: data.contactPhone || "",
-      contactEmail: data.contactEmail || "",
-      features: data.features || "",
-      description: data.description || "",
-      photos: []
-    });
-
-    res.json({ success: true, message: "Post created (pending approval)", post: doc });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ success: false, message: "Server error" });
-  }
-});
-
-// Upload photos (max 6)
-router.post("/:id/photo", upload.array("photos", 6), async (req, res) => {
-  try {
-    const doc = await Social.findById(req.params.id);
-    if (!doc || !req.files?.length) return res.status(400).json({ success: false });
-    const newUrls = req.files.map(f => `/uploads/${f.filename}`);
-    doc.photos = [...doc.photos,, ...newUrls].slice(0, 6);
-    doc.updatedAt = new Date();
-    await doc.save();
-    res.json({ success: true, photos: doc.photos });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ success: false });
-  }
-});
-
-// get posts by poster email
-router.get("/mine", authenticate, async (req, res) => {
-  try {
-    const email = req.user.email;
-    const list = await Social.find({ posterEmail: email }).sort({ createdAt: -1 });
-    res.json({ success: true, data: list });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ success: false });
-  }
-});
-
-// Get single post
-router.get("/:id", async (req, res) => {
-  const doc = await Social.findById(req.params.id);
-  if (!doc) return res.status(404).json({ success: false });
-  res.json({ success: true, data: doc });
-});
-
-// Update post
-router.patch("/:id", async (req, res) => {
-  const doc = await Social.findById(req.params.id);
-  if (!doc) return res.status(404).json({ success: false });
-  if (req.body.posterEmail !== doc.posterEmail) return res.status(401).json({ success: false });
-
-  Object.assign(doc, req.body);
-  if (doc.status === "rejected") doc.status = "pending";
-  doc.updatedAt = new Date();
-  await doc.save();
-  res.json({ success: true, post: doc });
-});
-
-// delete a post (poster or admin)
-router.delete("/:id", authenticate, async (req, res) => {
-  try {
-    const { id } = req.params;
-    const doc = await Social.findById(id);
-    if (!doc) return res.status(404).json({ success: false, message: "Not found" });
-    
-    // Allow deletion if it's the poster or an admin
-    if (doc.posterEmail !== req.user.email && req.user.email !== "admin@onsolve.au") {
-        return res.status(403).json({ success: false, message: "Unauthorized" });
-    }
-
-    // remove photo files
-    for (const p of doc.photos || []) {
-      const filename = path.basename(p);
-      const full = path.join(UPLOAD_DIR, filename);
-      try { await fs.unlink(full); } catch (_) {}
-    }
-    await Social.findByIdAndDelete(id);
-    res.json({ success: true, message: "Deleted" });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ success: false, message: "Server error" });
-  }
-});
-
-// Delete single photo
-router.delete("/:id/photo", async (req, res) => {
-  const { photoUrl, posterEmail } = req.body;
-  const doc = await Social.findById(req.params.id);
-  if (!doc || posterEmail !== doc.posterEmail) return res.status(401).json({ success: false });
-
-  doc.photos = doc.photos.filter(u => u !== photoUrl);
-  await doc.save();
-  try { await fs.unlink(path.join(UPLOAD_DIR, path.basename(photoUrl))); } catch (_) {}
-  res.json({ success: true, photos: doc.photos });
-});
-
-// get pending posts (admin)
+// get pending posts (admin) - moved before parameterized routes
 router.get("/pending", authenticate, async (req, res) => {
   if (req.user.email !== "admin@onsolve.au") return res.status(403).json({ success: false, message: "Admin access required" });
   try {
@@ -218,7 +106,7 @@ router.get("/pending", authenticate, async (req, res) => {
   }
 });
 
-// get public (approved) posts with optional filters
+// get public (approved) posts with optional filters - moved before parameterized routes
 router.get("/public", async (req, res) => {
   try {
     console.log("Public route called with query:", req.query);
@@ -249,6 +137,175 @@ router.get("/public", async (req, res) => {
   }
 });
 
+// get posts by poster email - moved before parameterized routes
+router.get("/mine", authenticate, async (req, res) => {
+  try {
+    const email = req.user.email;
+    const list = await Social.find({ posterEmail: email }).sort({ createdAt: -1 });
+    res.json({ success: true, data: list });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false });
+  }
+});
+
+// get all posts (admin only - for management) - moved before parameterized routes
+router.get("/admin/all", authenticate, async (req, res) => {
+    if (req.user.email !== "admin@onsolve.au") return res.status(403).json({ success: false, message: "Admin access required" });
+  try {
+    const list = await Social.find({}).sort({ createdAt: -1 });
+    res.json({ success: true, data: list });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false, message: "Server error" });
+  }
+});
+
+// create a new post (JSON).
+router.post("/post", authenticate, async (req, res) => {
+  try {
+    const data = req.body;
+    const userEmail = req.user.email;
+
+    const doc = await Social.create({
+      posterEmail: userEmail,
+      activityName: data.activityName || "",
+      type: data.type || "",
+      location: data.location || "",
+      date: data.date || "",
+      contactPhone: data.contactPhone || "",
+      contactEmail: data.contactEmail || "",
+      features: data.features || "",
+      description: data.description || "",
+      photos: []
+    });
+
+    res.json({ success: true, message: "Post created (pending approval)", post: doc });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false, message: "Server error" });
+  }
+});
+
+// upload photos for a post
+router.post("/:id/photo", authenticate, upload.array("photos", 6), async (req, res) => {
+  try {
+    const { id } = req.params;
+    const doc = await Social.findById(id);
+    if (!doc) return res.status(404).json({ success: false, message: "Post not found" });
+
+    if (doc.posterEmail !== req.user.email) {
+      return res.status(403).json({ success: false, message: "Unauthorized" });
+    }
+
+    const urls = (req.files || []).map(f => `/uploads/${f.filename}`);
+    doc.photos.push(...urls);
+    doc.updatedAt = new Date();
+    await doc.save();
+
+    res.json({ success: true, message: "Photo(s) uploaded", photos: doc.photos });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false, message: "Upload error" });
+  }
+});
+
+// Get single post - parameterized route at the end
+router.get("/:id", async (req, res) => {
+  const doc = await Social.findById(req.params.id);
+  if (!doc) return res.status(404).json({ success: false });
+  res.json({ success: true, data: doc });
+});
+
+// edit a post (poster can edit their own post)
+router.patch("/:id", authenticate, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const body = req.body;
+    const doc = await Social.findById(id);
+    if (!doc) return res.status(404).json({ success: false, message: "Not found" });
+    if (doc.posterEmail !== req.user.email) {
+      return res.status(403).json({ success: false, message: "Unauthorized" });
+    }
+
+    // allow edit only if it's the poster
+    const allowed = [
+      "activityName","type","location","date","contactPhone","contactEmail","features","description"
+    ];
+    for (const key of allowed) {
+      if (body[key] !== undefined) doc[key] = body[key];
+    }
+    // if editing after rejection, set back to pending for re-review
+    if (doc.status === "rejected") doc.status = "pending";
+    doc.updatedAt = new Date();
+    await doc.save();
+    res.json({ success: true, message: "Updated", post: doc });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false });
+  }
+});
+
+// delete a post (poster or admin)
+router.delete("/:id", authenticate, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const doc = await Social.findById(id);
+    if (!doc) return res.status(404).json({ success: false, message: "Not found" });
+    
+    // Allow deletion if it's the poster or an admin
+    if (doc.posterEmail !== req.user.email && req.user.email !== "admin@onsolve.au") {
+        return res.status(403).json({ success: false, message: "Unauthorized" });
+    }
+
+    // remove photo files
+    for (const p of doc.photos || []) {
+      const filename = path.basename(p);
+      const full = path.join(UPLOAD_DIR, filename);
+      try { await fs.unlink(full); } catch (_) {}
+    }
+    await Social.findByIdAndDelete(id);
+    res.json({ success: true, message: "Deleted" });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false, message: "Server error" });
+  }
+});
+
+// delete a specific photo from a post
+router.delete("/:id/photo", authenticate, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { photoUrl } = req.body;
+    if (!photoUrl) return res.status(400).json({ success: false, message: "photoUrl required" });
+    
+    const doc = await Social.findById(id);
+    if (!doc) return res.status(404).json({ success: false, message: "Post not found" });
+    
+    // Allow deletion if it's the poster or an admin
+    if (doc.posterEmail !== req.user.email && req.user.email !== "admin@onsolve.au") {
+        return res.status(403).json({ success: false, message: "Unauthorized" });
+    }
+
+    // Remove from array
+    doc.photos = doc.photos.filter(p => p !== photoUrl);
+    doc.updatedAt = new Date();
+    await doc.save();
+
+    // Delete physical file
+    const filename = path.basename(photoUrl);
+    const full = path.join(UPLOAD_DIR, filename);
+    try { await fs.unlink(full); } catch (e) { console.warn("File delete failed:", e.message); }
+
+    res.json({ success: true, message: "Photo deleted", photos: doc.photos });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false, message: "Server error" });
+  }
+});
+
+
+
 // approve a post (admin only)
 router.patch("/:id/approve", async (req, res) => {
   try {
@@ -272,8 +329,9 @@ router.patch("/:id/approve", async (req, res) => {
 });
 
 // reject a post with note
-router.patch("/:id/reject", async (req, res) => {
+router.patch("/:id/reject", authenticate, async (req, res) => {
   try {
+    if (req.user.email !== "admin@onsolve.au") return res.status(403).json({ success: false, message: "Admin access required" });
     const { id } = req.params;
     const { note } = req.body;
     const doc = await Social.findById(id);
@@ -347,19 +405,6 @@ router.get("/:id/interested", authenticate, async (req, res) => {
   }
 });
 
-// get all posts (admin only - for management)
-router.get("/admin/all", async (req, res) => {
-  try {
-    const list = await Social.find({}).sort({ createdAt: -1 });
-    res.json({ success: true, data: list });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ success: false, message: "Server error" });
-  }
-});
-
-
-
 // express interest on a post (public)
 router.post("/:id/interest", async (req, res) => {
   try {
@@ -386,18 +431,6 @@ router.post("/:id/interest", async (req, res) => {
     } catch (e) { console.warn("Email error", e.message); }
 
     res.json({ success: true, message: "Interest registered" });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ success: false });
-  }
-});
-
-// get single post
-router.get("/:id", async (req, res) => {
-  try {
-    const doc = await Social.findById(req.params.id);
-    if (!doc) return res.status(404).json({ success: false, message: "Not found" });
-    res.json({ success: true, data: doc });
   } catch (err) {
     console.error(err);
     res.status(500).json({ success: false });

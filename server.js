@@ -33,7 +33,13 @@ const authenticateToken = (req, res, next) => {
 };
 // ----------------- DB -----------------
 const MONGO_URL = process.env.MONGO_URL || "mongodb+srv://missari:missari123@cluster0.2uqs2.mongodb.net/sda_revamp";
-mongoose.connect(MONGO_URL, { autoIndex: true })
+mongoose.connect(MONGO_URL, {
+  autoIndex: true,
+  serverSelectionTimeoutMS: 5000, // Keep trying to send operations for 5 seconds
+  socketTimeoutMS: 45000, // Close sockets after 45 seconds of inactivity
+  bufferCommands: false, // Disable mongoose buffering
+  maxPoolSize: 10, // Maintain up to 10 socket connections
+})
   .then(async () => {
     console.log("MongoDB Connected");
     // Create admin user if not exists
@@ -44,8 +50,35 @@ mongoose.connect(MONGO_URL, { autoIndex: true })
       await User.create({ name: "Admin", email: adminEmail, password: hashed });
       console.log("Admin user created");
     }
+
+    // ----------------- SUBSERVERS (defensive) -----------------
+    const subservers = ["accommodation", "assistive", "cleaning", "early-childhood",
+       "support", "gardening", "transport", "plan-manage", "therapy", "employment", "social"];
+    for (const name of subservers) {
+    try {
+    // dynamic import so missing files don't crash the entire server
+    const modulePath = `./subservers/${name}.js`;
+    // eslint-disable-next-line no-await-in-loop
+    const imported = await import(modulePath);
+    const router = imported.default || imported.router || imported;
+    app.use(`/${name}`, router);
+    console.log(`Mounted /${name} from ${modulePath}`);
+      } catch (err) {
+    console.warn(`Could not load ./subservers/${name}.js — mounting placeholder. Error:`, err.message);
+    // placeholder router returning 501 so the app doesn't crash
+    const placeholder = express.Router();
+    placeholder.all("/*", (req, res) => res.status(501).json({ error: `${name} subserver not implemented` }));
+    app.use(`/${name}`, placeholder);
+      }
+    }
+    // ----------------- START -----------------
+    const PORT = process.env.PORT || 3000;
+    app.listen(PORT, () => console.log(`Server started on ${PORT}`));
   })
-  .catch(err => console.error("MongoDB connection error:", err));
+  .catch(err => {
+    console.error("MongoDB connection error:", err);
+    process.exit(1); // Exit if MongoDB connection fails
+  });
 // ----------------- MODEL -----------------
 const UserSchema = new mongoose.Schema({
 name: String,
@@ -137,26 +170,3 @@ return res.status(500).json({ success: false, message: "Login failed" });
 app.get("/me", authenticateToken, (req, res) => {
   res.json({ success: true, name: req.user.name, email: req.user.email, isAdmin: req.user.isAdmin });
 });
-// ----------------- SUBSERVERS (defensive) -----------------
-const subservers = ["accommodation", "assistive", "cleaning", "early-childhood",
-   "support", "gardening", "transport", "plan-manage", "therapy", "employment", "social"];
-for (const name of subservers) {
-try {
-// dynamic import so missing files don't crash the entire server
-const modulePath = `./subservers/${name}.js`;
-// eslint-disable-next-line no-await-in-loop
-const imported = await import(modulePath);
-const router = imported.default || imported.router || imported;
-app.use(`/${name}`, router);
-console.log(`Mounted /${name} from ${modulePath}`);
-  } catch (err) {
-console.warn(`Could not load ./subservers/${name}.js — mounting placeholder. Error:`, err.message);
-// placeholder router returning 501 so the app doesn't crash
-const placeholder = express.Router();
-placeholder.all("/*", (req, res) => res.status(501).json({ error: `${name} subserver not implemented` }));
-app.use(`/${name}`, placeholder);
-  }
-}
-// ----------------- START -----------------
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log(`Server started on ${PORT}`));
