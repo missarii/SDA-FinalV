@@ -132,19 +132,21 @@ router.post("/post", authenticate, async (req, res) => {
 });
 
 // Upload single profile photo
-router.post("/:id/photo", authenticate, upload.single("photos"), async (req, res) => {
+router.post("/:id/photo", authenticate, upload.array("photos", 1), async (req, res) => {
   try {
-    if (!req.file) return res.status(400).json({ success: false, message: "No file uploaded" });
+    if (!req.files || req.files.length === 0) return res.status(400).json({ success: false, message: "No file uploaded" });
+    const file = req.files[0];
+
     const doc = await Therapy.findById(req.params.id);
     if (!doc) return res.status(404).json({ success: false });
     if (doc.posterEmail !== req.user.email) return res.status(403).json({ success: false, message: "Unauthorized" });
 
     // Delete old photo if exists
     if (doc.photo) {
-      try { await fs.unlink(path.join(UPLOAD_DIR, path.basename(doc.photo))); } catch (_) {}
+      try { await fs.unlink(path.join(UPLOAD_DIR, path.basename(doc.photo))); } catch (_) { }
     }
 
-    doc.photo = `/uploads/${req.file.filename}`;
+    doc.photo = `/uploads/${file.filename}`;
     doc.updatedAt = new Date();
     await doc.save();
 
@@ -190,14 +192,14 @@ router.delete("/:id", authenticate, async (req, res) => {
 
     // Allow deletion if it's the poster or an admin
     if (doc.posterEmail !== req.user.email && req.user.email !== "admin@onsolve.au") {
-        return res.status(403).json({ success: false, message: "Unauthorized" });
+      return res.status(403).json({ success: false, message: "Unauthorized" });
     }
 
     // remove photo file
     if (doc.photo) {
       const filename = path.basename(doc.photo);
       const full = path.join(UPLOAD_DIR, filename);
-      try { await fs.unlink(full); } catch (_) {}
+      try { await fs.unlink(full); } catch (_) { }
     }
     await Therapy.findByIdAndDelete(id);
     res.json({ success: true, message: "Deleted" });
@@ -214,7 +216,7 @@ router.delete("/:id/photo", authenticate, async (req, res) => {
   if (!doc || doc.posterEmail !== req.user.email) return res.status(403).json({ success: false, message: "Unauthorized" });
 
   if (doc.photo === photoUrl) {
-    try { await fs.unlink(path.join(UPLOAD_DIR, path.basename(photoUrl))); } catch (_) {}
+    try { await fs.unlink(path.join(UPLOAD_DIR, path.basename(photoUrl))); } catch (_) { }
     doc.photo = null;
     await doc.save();
   }
@@ -223,7 +225,7 @@ router.delete("/:id/photo", authenticate, async (req, res) => {
 
 // get all posts (admin only - for management)
 router.get("/admin/all", authenticate, async (req, res) => {
-    if (req.user.email !== "admin@onsolve.au") return res.status(403).json({ success: false, message: "Admin access required" });
+  if (req.user.email !== "admin@onsolve.au") return res.status(403).json({ success: false, message: "Admin access required" });
   try {
     const list = await Therapy.find({}).sort({ createdAt: -1 });
     res.json({ success: true, data: list });
@@ -295,6 +297,57 @@ router.patch("/:id/reject", authenticate, async (req, res) => {
   } catch (err) {
     console.error(err);
     res.status(500).json({ success: false });
+  }
+});
+
+// Submit interest (Public)
+router.post("/:id/interest", async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { name, email, phone, message } = req.body;
+
+    if (!name || (!email && !phone)) {
+      return res.status(400).json({ success: false, message: "Name and contact info required" });
+    }
+
+    const doc = await Therapy.findById(id);
+    if (!doc) return res.status(404).json({ success: false, message: "Post not found" });
+
+    doc.interested.push({ name, email, phone, message });
+    await doc.save();
+
+    // Optional: Email the therapist immediately
+    try {
+      await transporter.sendMail({
+        from: "onsolve.com.au@gmail.com",
+        to: doc.posterEmail,
+        subject: "New Interest in your Therapy Services",
+        text: `Hi ${doc.fullName},\n\n${name} is interested in your services.\n\nMessage: ${message}\nContact: ${email || ""} ${phone || ""}\n\nLog in to your dashboard to view full details.`
+      });
+    } catch (e) {
+      console.warn("Email send failed", e.message);
+    }
+
+    res.json({ success: true, message: "Interest sent" });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false, message: "Server error" });
+  }
+});
+
+// Get interests for a post (Authenticated, Poster only)
+router.get("/:id/interest", authenticate, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const doc = await Therapy.findById(id);
+
+    if (!doc) return res.status(404).json({ success: false, message: "Post not found" });
+    if (doc.posterEmail !== req.user.email && req.user.email !== "admin@onsolve.au") return res.status(403).json({ success: false, message: "Unauthorized" });
+
+    res.json({ success: true, data: doc.interested });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false, message: "Server error" });
   }
 });
 

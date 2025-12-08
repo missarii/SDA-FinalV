@@ -1,24 +1,15 @@
-# TODO: Fix Access Token Issue in Plan Management
+# Therapy Section Fixes TODO
 
-## Backend Fixes (subservers/plan-manage.js)
-- [x] Add missing `import jsonwebtoken from 'jsonwebtoken';`
-- [x] Add `authenticate` middleware to GET `/:id` route
-- [x] Add `authenticate` middleware to DELETE `/:id` route
-- [x] Update DELETE route logic to use `req.user.email` instead of `req.body.posterEmail`
-- [x] Add `authenticate` middleware to GET `/mine` route
-- [x] Update GET `/mine` to use `req.user.email` and remove email query parameter
+## 1. Fix adminpanel/the.html logout button and sizing
+- [ ] Update header structure to include logout button like acc.html and cle.html
+- [ ] Adjust CSS in the_style.css to match smaller sizes (header padding, font sizes)
 
-## Frontend Fixes (public/postpage/planpost.html)
-- [x] Store token globally in `init()` after fetching user info
-- [x] Add Authorization header to POST `/post` fetch in createBtn
-- [x] Add Authorization header to PATCH `/:id` fetch in updateBtn
-- [x] Add Authorization header to GET `/:id` fetch in loadPostForEdit
-- [x] Add Authorization header to DELETE `/:id` fetch in deletePost
-- [x] Update `loadMyPosts()` to remove `?email=` query parameter
+## 2. Adjust public/therapy.html UI sizing
+- [x] Update CSS variables and styles to match accommodation.html (smaller max-width, font sizes, paddings, grid gaps)
 
-## Testing
-- [x] Test login and access to planpost.html
-- [x] Test creating a new post
-- [x] Test editing an existing post
-- [x] Test deleting a post
-- [x] Verify no "Access token required" errors
+## 3. Display interest messages in therapypost.html
+- [x] Add "View Interests" button in post actions
+- [x] Implement modal to display interested users' messages
+
+## 4. Implement Details modal in therapy.html
+- [x] Fetch therapist data and display in modal (exclude contact phone/email)

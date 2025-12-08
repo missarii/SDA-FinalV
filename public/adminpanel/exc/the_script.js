@@ -28,31 +28,31 @@ async function loadPosts() {
     document.getElementById("posts").innerHTML = filtered.map(p => `
       <div class="card">
         <div class="profile-header">
-          ${p.photo ? `<img src="${p.photo}" class="profile-photo" alt="${escape(p.fullName)}" />` : `<div style="width:140px;height:140px;border-radius:50%;background:#e2e8f0;display:grid;place-items:center;"><i class="fa-solid fa-user-doctor fa-5x" style="color:#94a3b8"></i></div>`}
+          ${p.photo ? `<img src="${p.photo}" class="profile-photo" alt="${escapeHtml(p.fullName)}" />` : `<div style="width:140px;height:140px;border-radius:50%;background:#e2e8f0;display:grid;place-items:center;"><i class="fa-solid fa-user-doctor fa-5x" style="color:#94a3b8"></i></div>`}
           <div>
-            <div class="name">${escape(p.fullName)}</div>
-            <div class="location"><i class="fa-solid fa-location-dot"></i> ${escape(p.locationServed)}</div>
-            <div class="qualifications"><i class="fa-solid fa-certificate"></i> ${escape(p.qualifications).replace(/\n/g, "<br>")}</div>
+            <div class="name">${escapeHtml(p.fullName)}</div>
+            <div class="location"><i class="fa-solid fa-location-dot"></i> ${escapeHtml(p.locationServed)}</div>
+            <div class="qualifications"><i class="fa-solid fa-certificate"></i> ${escapeHtml(p.qualifications).replace(/\n/g, "<br>")}</div>
           </div>
           <div class="status status-${p.status}" style="margin-left:auto;">${p.status.toUpperCase()}</div>
         </div>
 
         <div class="services">
-          ${p.services.map(s => `<span class="service-tag">${escape(s)}</span>`).join("")}
+          ${p.services.map(s => `<span class="service-tag">${escapeHtml(s)}</span>`).join("")}
         </div>
 
         ${p.languages?.length ? `<div style="margin:20px 0; font-size:1.05rem; color:var(--muted);"><i class="fa-solid fa-language"></i> Languages: ${p.languages.join(", ")}</div>` : ""}
 
-        <div class="description">${escape(p.description).replace(/\n/g, "<br>")}</div>
+        <div class="description">${escapeHtml(p.description).replace(/\n/g, "<br>")}</div>
 
-        ${p.status === "rejected" && p.rejectionNote ? `<div class="note">Rejection Reason: ${escape(p.rejectionNote)}</div>` : ""}
+        ${p.status === "rejected" && p.rejectionNote ? `<div class="note">Rejection Reason: ${escapeHtml(p.rejectionNote)}</div>` : ""}
 
         <div class="actions">
           ${p.status !== "approved" ? `<button class="btn btn-success" onclick="approve('${p._id}')">Approve</button>` : ""}
           ${p.status !== "rejected" ? `<button class="btn btn-danger" onclick="reject('${p._id}')">Reject</button>` : ""}
           <button class="btn btn-ghost" onclick="edit('${p._id}')">Edit Details</button>
           <button class="btn btn-ghost" onclick="del('${p._id}')">Delete</button>
-          ${p.status === "approved" ? `<button class="btn btn-primary" onclick="viewInterested('${p._id}')">View Interested (${p.interested?.length || 0})</button>` : ""}
+          <button class="btn btn-primary" onclick="viewInterested('${p._id}')">View Interested (${p.interested?.length || 0})</button>
           ${p.status === "approved" ? `<a href="/therapy.html?id=${p._id}" target="_blank" class="btn btn-primary">View Live</a>` : ""}
         </div>
       </div>
@@ -64,8 +64,8 @@ async function loadPosts() {
   }
 }
 
-function escape(str) {
-  return String(str || "").replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[m]);
+function escapeHtml(str) {
+  return String(str || "").replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m]);
 }
 
 async function approve(id) {
@@ -117,7 +117,7 @@ async function del(id) {
 
 async function viewInterested(id) {
   try {
-    const res = await fetch(`${API_BASE}/${id}/interested`, {
+    const res = await fetch(`${API_BASE}/${id}/interest`, {
       headers: { Authorization: `Bearer ${token}` }
     });
     const data = await res.json();
@@ -135,7 +135,7 @@ async function viewInterested(id) {
 
     let msg = "Interested Users:\n\n";
     users.forEach((u, i) => {
-      msg += `${i+1}. ${u.name}\n`;
+      msg += `${i + 1}. ${u.name}\n`;
       msg += `   Email: ${u.email || "N/A"}\n`;
       msg += `   Phone: ${u.phone || "N/A"}\n`;
       msg += `   Message: ${u.message || "N/A"}\n`;
@@ -160,7 +160,7 @@ document.querySelectorAll(".filter-btn").forEach(btn => {
 });
 
 document.getElementById("refreshBtn").onclick = loadPosts;
-document.getElementById("logoutBtn").onclick = () => { localStorage.clear(); location.href="/index.html"; };
+document.getElementById("logoutBtn").onclick = () => { localStorage.clear(); location.href = "/index.html"; };
 
 // Auto refresh every 20 seconds
 setInterval(loadPosts, 20000);
