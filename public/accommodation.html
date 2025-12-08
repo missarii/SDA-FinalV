@@ -587,7 +587,7 @@
 
   <div class="container">
 
-    <a href="index.html" class="nav-back"><i class="fa-solid fa-arrow-left"></i> Back to Dashboard</a>
+    <a href="main.html" class="nav-back"><i class="fa-solid fa-arrow-left"></i> Back to Dashboard</a>
 
     <header class="page-header" style="margin-top: 20px;">
       <div class="page-title">
@@ -699,6 +699,15 @@
       <div style="display:flex; gap:10px; margin-top:20px;">
         <button id="sendInterest" class="btn-primary" style="flex:1; justify-content:center;">Send Interest</button>
         <button id="closeModal" class="btn-ghost" style="flex:1; text-align:center;">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="detailsModal" class="modal">
+    <div class="modal-box" style="max-width: 700px;">
+      <div id="detailsContent"></div>
+      <div style="margin-top:20px; text-align:right;">
+        <button id="closeDetailsModal" class="btn-ghost">Close</button>
       </div>
     </div>
   </div>
@@ -859,14 +868,65 @@
       }
     });
 
-    // Simple Details Alert (For MVP)
+    // Details Modal Logic
     function showDetails(id) {
-      // In a real app, fetch full details or open a specific page.
-      // For now, we find the data from the rendered cards or re-fetch.
-      // Since we aren't storing state globally in a complex way, we'll just alert for now 
-      // to match your previous functionality but keep it safe.
-      alert("Redirecting to full details page... (Functionality to be linked)");
+      const card = document.querySelector(`.card button[onclick='showDetails("${id}")']`).closest('.card');
+      if (!card) return;
+
+      const post = JSON.parse(card.dataset.post);
+
+      const detailsModal = document.getElementById("detailsModal");
+      const content = document.getElementById("detailsContent");
+
+      // Build photos HTML
+      let photosHtml = '';
+      if (post.photos && post.photos.length > 0) {
+        photosHtml = `<div class="thumbs" style="display:flex; gap:10px; overflow-x:auto; padding-bottom:10px; margin-bottom:15px;">
+          ${post.photos.map(url => `<img src="${url}" style="height:150px; border-radius:10px; object-fit:cover;">`).join('')}
+        </div>`;
+      }
+
+      // Build features HTML
+      let featuresHtml = '';
+      if (post.accessibilityFeatures && post.accessibilityFeatures.length > 0) {
+        featuresHtml = `<div style="margin-bottom:15px;"><strong>Accessibility Features:</strong><br>
+          <div class="tags" style="margin-top:5px;">
+            ${post.accessibilityFeatures.map(f => `<span class="tag" style="background:rgba(16, 185, 129, 0.1); color:#10b981;">${escapeHtml(f)}</span>`).join('')}
+          </div>
+        </div>`;
+      }
+
+      content.innerHTML = `
+        <h2 style="margin-bottom:5px;">${escapeHtml(post.title)}</h2>
+        <div style="color:var(--text-muted); margin-bottom:15px;"><i class="fa-solid fa-location-dot"></i> ${escapeHtml(post.location)}</div>
+        
+        ${photosHtml}
+        
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:15px;">
+           <span class="tag">${escapeHtml(post.designCategory || "SDA")}</span>
+           ${post.silAvailability === "Yes" ? `<span class="tag feature">SIL Available</span>` : ''}
+           <span class="tag">Funding: ${escapeHtml(post.fundingEligibility)}</span>
+        </div>
+
+        ${featuresHtml}
+
+        <div style="background:rgba(0,0,0,0.03); padding:15px; border-radius:10px; margin-bottom:15px;">
+          <strong>Description:</strong>
+          <p style="white-space: pre-wrap; margin-top:5px; color:var(--text-muted);">${escapeHtml(post.description)}</p>
+        </div>
+        
+        <div style="font-size:0.9rem; color:var(--text-muted);">
+           <strong>Available From:</strong> ${post.stayLength ? new Date(post.stayLength).toLocaleDateString() : 'Immediate'}
+        </div>
+      `;
+
+      detailsModal.classList.add("show");
+      gsap.from("#detailsModal .modal-box", { scale: 0.9, opacity: 0, duration: 0.3 });
     }
+
+    document.getElementById("closeDetailsModal").addEventListener("click", () => {
+      document.getElementById("detailsModal").classList.remove("show");
+    });
 
     // Helpers
     function escapeHtml(text) {

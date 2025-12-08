@@ -123,8 +123,8 @@
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
-      gap: 34px;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 24px;
     }
 
     .card {
@@ -146,7 +146,7 @@
 
     .card-img-wrapper {
       position: relative;
-      height: 240px;
+      height: 200px;
       overflow: hidden;
     }
 
@@ -611,7 +611,7 @@
 
 <body>
   <div class="container">
-    <a href="index.html" class="nav-back">Back to Dashboard</a>
+    <a href="main.html" class="nav-back">Back to Dashboard</a>
 
     <header class="page-header" style="margin-top: 20px;">
       <div class="page-title">
@@ -715,9 +715,21 @@
     </div>
   </div>
 
+  <div id="galleryModal" class="modal">
+    <div class="modal-box" style="max-width: 800px; width: 95%;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+        <h3 id="galleryTitle" style="font-size:1.4rem;">Gallery</h3>
+        <button id="closeGallery" class="btn-ghost" style="padding:8px 16px;">Close</button>
+      </div>
+      <div id="galleryGrid"
+        style="display:grid; grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); gap:16px;"></div>
+    </div>
+  </div>
+
   <script>
     const API_BASE = "/gardening";
     let currentProviderId = null;
+    let allProviders = [];
 
     async function loadProviders() {
       const loading = document.getElementById("loadingState");
@@ -737,6 +749,7 @@
           return;
         }
 
+        allProviders = data;
         data.forEach(provider => {
           const card = document.createElement("div");
           card.className = "card";
@@ -774,7 +787,7 @@
             <button class="btn-sm btn-action" onclick='openContactModal("${provider._id}", "${escapeHtml(provider.providerName)}")'>
               Get Quote
             </button>
-            <button class="btn-sm btn-outline" onclick='alert("Full profile coming soon!")'>
+            <button class="btn-sm btn-outline" onclick='viewGallery("${provider._id}")'>
               View Gallery
             </button>
           </div>
@@ -803,6 +816,38 @@
 
     document.getElementById("closeModal").onclick = () => {
       document.getElementById("modal").classList.remove("show");
+    };
+
+    // Gallery Modal Logic
+    function viewGallery(id) {
+      const provider = allProviders.find(p => p._id === id);
+      if (!provider) return;
+
+      const galleryGrid = document.getElementById("galleryGrid");
+      galleryGrid.innerHTML = "";
+      document.getElementById("galleryTitle").textContent = `${provider.providerName} - Gallery`;
+
+      if (provider.photos && provider.photos.length > 0) {
+        provider.photos.forEach(url => {
+          const img = document.createElement("img");
+          img.src = url;
+          img.style.width = "100%";
+          img.style.height = "200px";
+          img.style.objectFit = "cover";
+          img.style.borderRadius = "12px";
+          img.style.cursor = "pointer";
+          img.onclick = () => window.open(url, "_blank");
+          galleryGrid.appendChild(img);
+        });
+      } else {
+        galleryGrid.innerHTML = "<p>No photos available.</p>";
+      }
+
+      document.getElementById("galleryModal").classList.add("show");
+    }
+
+    document.getElementById("closeGallery").onclick = () => {
+      document.getElementById("galleryModal").classList.remove("show");
     };
 
     document.getElementById("sendInterest").onclick = async () => {
@@ -852,8 +897,8 @@
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;");
+        .replace(/'/g, "&#039;")
+        .replace(/"/g, "&quot;");
     }
 
     document.getElementById("refreshBtn").addEventListener("click", () => loadProviders(getCurrentFilters()));
