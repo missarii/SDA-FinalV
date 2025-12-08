@@ -38,7 +38,7 @@ const storage = multer.diskStorage({
     cb(null, safe);
   }
 });
-const upload = multer({ 
+const upload = multer({
   storage,
   limits: { fileSize: 10 * 1024 * 1024 }, // 10MB max
   fileFilter: (_req, file, cb) => {
@@ -64,6 +64,13 @@ const CleaningSchema = new mongoose.Schema({
   description: String,
   testimonials: String,
   photos: [String],
+  messages: [{
+    name: String,
+    email: String,
+    phone: String,
+    message: String,
+    date: { type: Date, default: Date.now }
+  }],
   status: { type: String, enum: ["pending", "approved", "rejected"], default: "pending" },
   rejectionNote: String,
   createdAt: { type: Date, default: Date.now },
@@ -80,7 +87,7 @@ router.post("/post", async (req, res) => {
   try {
     const data = req.body;
     if (!data.posterEmail || !data.providerName) return res.status(400).json({ success: false, message: "Missing required fields" });
-    const doc = await Cleaning.create({ ...data, photos: [] });
+    const doc = await Cleaning.create({ ...data, photos: [], messages: [] });
     res.json({ success: true, post: doc });
   } catch (err) {
     console.error(err);
@@ -106,6 +113,34 @@ router.post("/:id/photo", upload.array("photos", 6), async (req, res) => {
   }
 });
 
+// Submit interest/message
+router.post("/:id/interest", async (req, res) => {
+  try {
+    const { name, email, phone, message } = req.body;
+    const doc = await Cleaning.findById(req.params.id);
+    if (!doc) return res.status(404).json({ success: false, message: "Provider not found" });
+
+    const newMessage = { name, email, phone, message, date: new Date() };
+    doc.messages.push(newMessage);
+    await doc.save();
+
+    // Optional: Email the provider
+    try {
+      await transporter.sendMail({
+        from: "onsolve.com.au@gmail.com",
+        to: doc.posterEmail,
+        subject: `New Inquiry for ${doc.providerName}`,
+        text: `You have a new inquiry from ${name}.\n\nMessage: ${message}\n\nContact: ${email} | ${phone}`
+      });
+    } catch (e) { console.log("Email failed:", e); }
+
+    res.json({ success: true, message: "Message sent successfully" });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false, message: "Server error" });
+  }
+});
+
 // Get pending
 router.get("/pending", async (req, res) => {
   const list = await Cleaning.find({ status: "pending" }).sort({ createdAt: -1 });
@@ -114,7 +149,7 @@ router.get("/pending", async (req, res) => {
 
 // Get approved (public)
 router.get("/public", async (req, res) => {
-  const list = await Cleaning.find({ status: "approved" }).sort({ createdAt: -1 });
+  const list = await Cleaning.find({ status: "approved" }).select("-messages").sort({ createdAt: -1 });
   res.json({ success: true, data: list });
 });
 
@@ -156,7 +191,7 @@ router.patch("/:id/reject", async (req, res) => {
       subject: "Your Cleaning Service Post Was Rejected",
       text: `Reason: ${note || "No reason provided"}`
     });
-  } catch (e) {}
+  } catch (e) { }
 
   res.json({ success: true });
 });
@@ -183,7 +218,7 @@ router.delete("/:id", async (req, res) => {
 
   // Delete photos from disk
   for (const p of doc.photos) {
-    try { await fs.unlink(path.join(UPLOAD_DIR, path.basename(p))); } catch (_) {}
+    try { await fs.unlink(path.join(UPLOAD_DIR, path.basename(p))); } catch (_) { }
   }
   await Cleaning.findByIdAndDelete(req.params.id);
   res.json({ success: true });
@@ -197,7 +232,7 @@ router.delete("/:id/photo", async (req, res) => {
 
   doc.photos = doc.photos.filter(u => u !== photoUrl);
   await doc.save();
-  try { await fs.unlink(path.join(UPLOAD_DIR, path.basename(photoUrl))); } catch (_) {}
+  try { await fs.unlink(path.join(UPLOAD_DIR, path.basename(photoUrl))); } catch (_) { }
   res.json({ success: true, photos: doc.photos });
 });
 

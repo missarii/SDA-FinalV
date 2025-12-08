@@ -540,7 +540,7 @@
 
 <body>
   <div class="container">
-    <a href="index.html" class="nav-back"><i class="fa-solid fa-arrow-left"></i> Back to Dashboard</a>
+    <a href="main.html" class="nav-back"><i class="fa-solid fa-arrow-left"></i> Back to Dashboard</a>
 
     <header class="page-header" style="margin-top: 20px;">
       <div class="page-title">
@@ -599,6 +599,42 @@
     </div>
   </div>
 
+  <!-- Profile Modal -->
+  <div id="profileModal" class="modal">
+    <div class="modal-box" style="max-width: 700px;">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:20px;">
+        <h2 id="p_name" style="margin:0; font-size:1.8rem;">Provider Name</h2>
+        <button id="closeProfile" class="btn-ghost" style="padding:5px 10px; border:none;"><i
+            class="fa-solid fa-xmark fa-xl"></i></button>
+      </div>
+
+      <div style="max-height: 70vh; overflow-y: auto; padding-right: 5px;">
+        <div id="p_photos" class="grid"
+          style="grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap:10px; margin-bottom:20px;"></div>
+
+        <div style="margin-bottom:15px; color:var(--text-muted); display:flex; gap:15px; align-items:center;">
+          <span id="p_location"><i class="fa-solid fa-location-dot"></i> Location</span>
+        </div>
+
+        <div id="p_tags" class="tags"></div>
+
+        <h4 style="margin-bottom:8px;">About</h4>
+        <p id="p_desc" style="color:var(--text-muted); margin-bottom:20px; white-space: pre-line;"></p>
+
+        <div id="p_testimonials_section" style="display:none; margin-bottom:20px;">
+          <h4 style="margin-bottom:8px;">Testimonials</h4>
+          <div id="p_testimonials"
+            style="background:rgba(0,0,0,0.03); padding:15px; border-radius:12px; font-style:italic; color:var(--text-muted);">
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:20px; padding-top:20px; border-top:var(--border); display:flex; justify-content:flex-end;">
+        <button id="p_contactBtn" class="btn-primary">Contact Provider</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const API_BASE = "/cleaning";
     let currentProviderId = null;
@@ -653,7 +689,7 @@
             <button class="btn-sm btn-action" onclick='openContactModal("${provider._id}", "${escapeHtml(provider.providerName)}")'>
               Contact Provider
             </button>
-            <button class="btn-sm btn-outline" onclick='alert("Detailed profile coming soon!")'>
+            <button class="btn-sm btn-outline" onclick='openProfileModal("${provider._id}")'>
               View Profile
             </button>
           </div>
@@ -701,17 +737,23 @@
       btn.disabled = true;
 
       try {
-        const res = await fetch(`${API_BASE}/${currentProviderId}`, { method: "GET" });
-        const { data: provider } = await res.json();
+        const res = await fetch(`${API_BASE}/${currentProviderId}/interest`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, email, phone, message })
+        });
+        const result = await res.json();
 
-        // Since cleaning.js doesn't have /interest endpoint yet, we'll just show success for now
-        // When you add /interest route later, replace this block
-        status.innerHTML = `<div class="alert alert-success">Thank you! Your message has been sent to ${escapeHtml(provider.providerName)}.</div>`;
-        setTimeout(() => {
-          document.getElementById("modal").classList.remove("show");
-          btn.disabled = false;
-          btn.innerHTML = "Send Message";
-        }, 2500);
+        if (result.success) {
+          status.innerHTML = `<div class="alert alert-success">Message sent successfully!</div>`;
+          setTimeout(() => {
+            document.getElementById("modal").classList.remove("show");
+            btn.disabled = false;
+            btn.innerHTML = "Send Message";
+          }, 2000);
+        } else {
+          throw new Error(result.message || "Failed to send");
+        }
 
       } catch (e) {
         status.innerHTML = `<div class="alert alert-error">Unable to send. Please try again later.</div>`;
@@ -729,6 +771,75 @@
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#039;");
     }
+
+    async function openProfileModal(id) {
+      const modal = document.getElementById("profileModal");
+      const content = modal.querySelector(".modal-box");
+
+      // Reset/Loading state
+      document.getElementById("p_name").textContent = "Loading...";
+      document.getElementById("p_photos").innerHTML = "";
+      document.getElementById("p_desc").textContent = "";
+
+      modal.classList.add("show");
+      gsap.from(content, { scale: 0.9, opacity: 0, duration: 0.35 });
+
+      try {
+        const res = await fetch(`${API_BASE}/${id}`);
+        const { success, data: provider } = await res.json();
+
+        if (!success) throw new Error("Failed to load");
+
+        document.getElementById("p_name").textContent = provider.providerName;
+        document.getElementById("p_location").innerHTML = `<i class="fa-solid fa-location-dot"></i> ${escapeHtml(provider.serviceArea)}`;
+        document.getElementById("p_desc").textContent = provider.description || "No description available.";
+
+        // Tags
+        let tagsHtml = "";
+        if (provider.services) {
+          provider.services.forEach(s => {
+            const tagClass = s.toLowerCase().includes("sda") ? "tag sda" : "tag";
+            tagsHtml += `<span class="${tagClass}">${escapeHtml(s)}</span>`;
+          });
+        }
+        document.getElementById("p_tags").innerHTML = tagsHtml;
+
+        // Testimonials
+        if (provider.testimonials) {
+          document.getElementById("p_testimonials_section").style.display = "block";
+          document.getElementById("p_testimonials").textContent = provider.testimonials;
+        } else {
+          document.getElementById("p_testimonials_section").style.display = "none";
+        }
+
+        // Photos
+        const photoGrid = document.getElementById("p_photos");
+        if (provider.photos && provider.photos.length > 0) {
+          photoGrid.style.display = "grid";
+          photoGrid.innerHTML = provider.photos.map(url =>
+            `<div style="height:120px; border-radius:10px; overflow:hidden; cursor:pointer;" onclick="window.open('${url}', '_blank')">
+               <img src="${url}" style="width:100%; height:100%; object-fit:cover; transition:0.3s;" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">
+             </div>`
+          ).join("");
+        } else {
+          photoGrid.style.display = "none";
+        }
+
+        // Contact Button
+        document.getElementById("p_contactBtn").onclick = () => {
+          modal.classList.remove("show");
+          openContactModal(provider._id, provider.providerName);
+        };
+
+      } catch (err) {
+        console.error(err);
+        document.getElementById("p_name").textContent = "Error loading profile";
+      }
+    }
+
+    document.getElementById("closeProfile").onclick = () => {
+      document.getElementById("profileModal").classList.remove("show");
+    };
 
     document.getElementById("refreshBtn").addEventListener("click", loadPublicProviders);
     loadPublicProviders();
