@@ -250,6 +250,51 @@
       color: var(--primary);
     }
 
+    /* ---------- FILTERS ---------- */
+    .filters-section {
+      background: var(--bg-glass);
+      backdrop-filter: blur(12px);
+      border: var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 30px;
+      box-shadow: var(--shadow);
+    }
+
+    .filters-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      align-items: end;
+    }
+
+    .filter-group label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 500;
+      margin-bottom: 6px;
+      color: var(--text-main);
+    }
+
+    .filter-group input,
+    .filter-group select {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(0, 0, 0, 0.1);
+      background: rgba(255, 255, 255, 0.5);
+      font-family: var(--font);
+      transition: 0.3s;
+    }
+
+    .filter-group input:focus,
+    .filter-group select:focus {
+      border-color: var(--primary);
+      outline: none;
+      background: #fff;
+    }
+
+    /* ---------- MODAL ---------- */
     .modal {
       position: fixed;
       inset: 0;
@@ -338,20 +383,41 @@
       color: var(--text-muted);
     }
 
-    .spinner {
-      font-size: 2.2rem;
-      color: var(--primary);
-      margin-bottom: 12px;
-      animation: spin 1s linear infinite;
+    /* New Preloader Style */
+    .pulse-loader {
+      width: 60px;
+      height: 60px;
+      margin: 0 auto 20px;
+      position: relative;
     }
 
-    @keyframes spin {
-      from {
-        transform: rotate(0deg);
+    .pulse-ring {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 4px solid var(--primary);
+      opacity: 0;
+      animation: pulse 1.5s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+
+    .pulse-ring:nth-child(2) {
+      animation-delay: 0.5s;
+    }
+
+    @keyframes pulse {
+      0% {
+        transform: scale(0.5);
+        opacity: 0;
       }
 
-      to {
-        transform: rotate(360deg);
+      50% {
+        opacity: 1;
+      }
+
+      100% {
+        transform: scale(1.2);
+        opacity: 0;
       }
     }
 
@@ -376,6 +442,10 @@
       .grid {
         grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
         gap: 22px;
+      }
+
+      .filters-grid {
+        grid-template-columns: 1fr;
       }
     }
 
@@ -463,6 +533,11 @@
       textarea {
         padding: 11px;
         font-size: 0.9rem;
+      }
+
+      .filters-section {
+        padding: 18px;
+        margin-bottom: 25px;
       }
     }
 
@@ -553,15 +628,51 @@
       </div>
     </header>
 
+    <!-- Search and Filter Section -->
+    <div class="filters-section">
+      <h3 style="margin-bottom: 20px; font-size: 1.25rem; font-weight: 600; color: var(--text-main);">Search & Filter
+        Services</h3>
+      <div class="filters-grid">
+        <div class="filter-group">
+          <label for="searchInput">Search</label>
+          <input type="text" id="searchInput" placeholder="Search provider name, description..." />
+        </div>
+        <div class="filter-group">
+          <label for="locationFilter">Location</label>
+          <input type="text" id="locationFilter" placeholder="e.g., Sydney, Melbourne..." />
+        </div>
+        <div class="filter-group">
+          <label for="serviceFilter">Service Type</label>
+          <select id="serviceFilter">
+            <option value="">All Services</option>
+            <option value="Residential Cleaning">Residential Cleaning</option>
+            <option value="SDA Cleaning">SDA Cleaning</option>
+            <option value="NDIS-Funded Cleaning">NDIS-Funded Cleaning</option>
+            <option value="End of Lease Cleaning">End of Lease Cleaning</option>
+            <option value="Commercial Cleaning">Commercial Cleaning</option>
+            <option value="Specialised Cleaning">Specialised Cleaning</option>
+          </select>
+        </div>
+        <div class="filter-group" style="display: flex; gap: 8px; align-items: end;">
+          <button id="applyFilters" class="btn-primary"
+            style="flex: 1; padding: 12px 16px; font-size: 0.9rem;">Apply</button>
+          <button id="clearFilters" class="btn-ghost" style="padding: 12px 16px; font-size: 0.9rem;">Clear</button>
+        </div>
+      </div>
+    </div>
+
     <div id="loadingState" class="loading-state">
-      <i, class="fa-solid fa-circle-notch spinner"></i>
-        <p>Finding trusted cleaning providers in your area...</p>
+      <div class="pulse-loader">
+        <div class="pulse-ring"></div>
+        <div class="pulse-ring"></div>
+      </div>
+      <p>Finding trusted cleaning providers in your area...</p>
     </div>
 
     <div id="emptyState" class="loading-state" style="display:none">
       <i class="fa-solid fa-spray-can-sparkles" style="font-size:3.5rem; margin-bottom:18px; opacity:0.3"></i>
-      <h3>No Cleaning Services Listed Yet</h3>
-      <p>Be the first to offer your professional cleaning services!</p>
+      <h3>No Cleaning Services Found</h3>
+      <p>Try adjusting your filters or check back later.</p>
       <br>
       <a href="/postpage/cleaningpost.html" class="btn-primary">List Your Cleaning Business</a>
     </div>
@@ -638,11 +749,13 @@
   <script>
     const API_BASE = "/cleaning";
     let currentProviderId = null;
+    let allProviders = []; // Store all providers for client-side filtering
 
     async function loadPublicProviders() {
       const loading = document.getElementById("loadingState");
       const empty = document.getElementById("emptyState");
       const grid = document.getElementById("grid");
+
       loading.style.display = "block";
       empty.style.display = "none";
       grid.innerHTML = "";
@@ -652,31 +765,75 @@
         const { success, data } = await res.json();
 
         loading.style.display = "none";
-        if (!success || !data || data.length === 0) {
+
+        if (!success || !data) {
           empty.style.display = "block";
           return;
         }
 
-        data.forEach(provider => {
-          const card = document.createElement("div");
-          card.className = "card";
+        allProviders = data;
+        filterAndRenderProviders(); // Initial render
 
-          const mainPhoto = provider.photos?.[0] || null;
-          const imgHtml = mainPhoto
-            ? `<div class="card-img-wrapper"><img src="${mainPhoto}" class="card-img" alt="${escapeHtml(provider.providerName)}"></div>`
-            : `<div class="card-img-wrapper" style="background:var(--gradient); display:flex; align-items:center; justify-content:center; color:white;">
+      } catch (err) {
+        console.error(err);
+        loading.style.display = "none";
+        grid.innerHTML = `<div class="alert alert-error">Failed to load providers. Please try again later.</div>`;
+      }
+    }
+
+    function filterAndRenderProviders() {
+      const grid = document.getElementById("grid");
+      const empty = document.getElementById("emptyState");
+
+      // Get filter values
+      const searchTerm = document.getElementById("searchInput").value.toLowerCase();
+      const locationTerm = document.getElementById("locationFilter").value.toLowerCase();
+      const serviceType = document.getElementById("serviceFilter").value;
+
+      // Filter logic
+      const filtered = allProviders.filter(provider => {
+        const matchesSearch = !searchTerm ||
+          (provider.providerName && provider.providerName.toLowerCase().includes(searchTerm)) ||
+          (provider.description && provider.description.toLowerCase().includes(searchTerm));
+
+        const matchesLocation = !locationTerm ||
+          (provider.serviceArea && provider.serviceArea.toLowerCase().includes(locationTerm));
+
+        const matchesService = !serviceType ||
+          (provider.services && provider.services.includes(serviceType));
+
+        return matchesSearch && matchesLocation && matchesService;
+      });
+
+      // Render
+      grid.innerHTML = "";
+      if (filtered.length === 0) {
+        empty.style.display = "block";
+        return;
+      } else {
+        empty.style.display = "none";
+      }
+
+      filtered.forEach(provider => {
+        const card = document.createElement("div");
+        card.className = "card";
+
+        const mainPhoto = provider.photos?.[0] || null;
+        const imgHtml = mainPhoto
+          ? `<div class="card-img-wrapper"><img src="${mainPhoto}" class="card-img" alt="${escapeHtml(provider.providerName)}"></div>`
+          : `<div class="card-img-wrapper" style="background:var(--gradient); display:flex; align-items:center; justify-content:center; color:white;">
              <i class="fa-solid fa-broom fa-3x"></i>
            </div>`;
 
-          let tagsHtml = "";
-          if (provider.services) {
-            provider.services.forEach(s => {
-              const tagClass = s.toLowerCase().includes("sda") ? "tag sda" : "tag";
-              tagsHtml += `<span class="${tagClass}">${escapeHtml(s)}</span>`;
-            });
-          }
+        let tagsHtml = "";
+        if (provider.services) {
+          provider.services.forEach(s => {
+            const tagClass = s.toLowerCase().includes("sda") ? "tag sda" : "tag";
+            tagsHtml += `<span class="${tagClass}">${escapeHtml(s)}</span>`;
+          });
+        }
 
-          card.innerHTML = `
+        card.innerHTML = `
         ${imgHtml}
         <div class="card-body">
           <div class="card-title">${escapeHtml(provider.providerName)}</div>
@@ -695,17 +852,25 @@
           </div>
         </div>
       `;
-          grid.appendChild(card);
-        });
+        grid.appendChild(card);
+      });
 
-        gsap.from(".card", { y: 40, opacity: 0, duration: 0.7, stagger: 0.12, ease: "power3.out" });
-
-      } catch (err) {
-        console.error(err);
-        loading.style.display = "none";
-        grid.innerHTML = `<div class="alert alert-error">Failed to load providers. Please try again later.</div>`;
-      }
+      gsap.from(".card", { y: 40, opacity: 0, duration: 0.7, stagger: 0.12, ease: "power3.out" });
     }
+
+    // Event Listeners for Filters
+    document.getElementById("applyFilters").addEventListener("click", filterAndRenderProviders);
+    document.getElementById("clearFilters").addEventListener("click", () => {
+      document.getElementById("searchInput").value = "";
+      document.getElementById("locationFilter").value = "";
+      document.getElementById("serviceFilter").value = "";
+      filterAndRenderProviders();
+    });
+
+    // Also trigger on Enter key for inputs
+    document.getElementById("searchInput").addEventListener("keyup", (e) => { if (e.key === 'Enter') filterAndRenderProviders() });
+    document.getElementById("locationFilter").addEventListener("keyup", (e) => { if (e.key === 'Enter') filterAndRenderProviders() });
+
 
     function openContactModal(id, name) {
       currentProviderId = id;
@@ -780,16 +945,24 @@
       document.getElementById("p_name").textContent = "Loading...";
       document.getElementById("p_photos").innerHTML = "";
       document.getElementById("p_desc").textContent = "";
+      document.getElementById("p_tags").innerHTML = "";
+      document.getElementById("p_testimonials_section").style.display = "none";
 
       modal.classList.add("show");
       gsap.from(content, { scale: 0.9, opacity: 0, duration: 0.35 });
 
-      try {
-        const res = await fetch(`${API_BASE}/${id}`);
-        const { success, data: provider } = await res.json();
+      // Find provider data from local cache first if possible, or fetch
+      let provider = allProviders.find(p => p._id === id);
 
-        if (!success) throw new Error("Failed to load");
+      if (!provider) {
+        try {
+          const res = await fetch(`${API_BASE}/${id}`);
+          const { success, data } = await res.json();
+          if (success) provider = data;
+        } catch (e) { console.error(e); }
+      }
 
+      if (provider) {
         document.getElementById("p_name").textContent = provider.providerName;
         document.getElementById("p_location").innerHTML = `<i class="fa-solid fa-location-dot"></i> ${escapeHtml(provider.serviceArea)}`;
         document.getElementById("p_desc").textContent = provider.description || "No description available.";
@@ -804,36 +977,32 @@
         }
         document.getElementById("p_tags").innerHTML = tagsHtml;
 
+        // Photos
+        const photosContainer = document.getElementById("p_photos");
+        if (provider.photos && provider.photos.length > 0) {
+          provider.photos.forEach(url => {
+            const img = document.createElement("img");
+            img.src = url;
+            img.className = "card-img";
+            img.style.borderRadius = "12px";
+            img.style.height = "150px";
+            img.style.width = "100%";
+            img.style.objectFit = "cover";
+            photosContainer.appendChild(img);
+          });
+        }
+
         // Testimonials
         if (provider.testimonials) {
           document.getElementById("p_testimonials_section").style.display = "block";
-          document.getElementById("p_testimonials").textContent = provider.testimonials;
-        } else {
-          document.getElementById("p_testimonials_section").style.display = "none";
+          document.getElementById("p_testimonials").textContent = `"${provider.testimonials}"`;
         }
 
-        // Photos
-        const photoGrid = document.getElementById("p_photos");
-        if (provider.photos && provider.photos.length > 0) {
-          photoGrid.style.display = "grid";
-          photoGrid.innerHTML = provider.photos.map(url =>
-            `<div style="height:120px; border-radius:10px; overflow:hidden; cursor:pointer;" onclick="window.open('${url}', '_blank')">
-               <img src="${url}" style="width:100%; height:100%; object-fit:cover; transition:0.3s;" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">
-             </div>`
-          ).join("");
-        } else {
-          photoGrid.style.display = "none";
-        }
-
-        // Contact Button
+        // Contact Button in Profile
         document.getElementById("p_contactBtn").onclick = () => {
           modal.classList.remove("show");
           openContactModal(provider._id, provider.providerName);
         };
-
-      } catch (err) {
-        console.error(err);
-        document.getElementById("p_name").textContent = "Error loading profile";
       }
     }
 
@@ -841,7 +1010,9 @@
       document.getElementById("profileModal").classList.remove("show");
     };
 
-    document.getElementById("refreshBtn").addEventListener("click", loadPublicProviders);
+    document.getElementById("refreshBtn").onclick = loadPublicProviders;
+
+    // Initial Load
     loadPublicProviders();
   </script>
 </body>
