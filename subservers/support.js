@@ -22,7 +22,7 @@ const storage = multer.diskStorage({
   filename: (_req, file, cb) => {
     // sanitize filename
     const safeName = file.originalname.replace(/[^a-zA-Z0-9.\-_]/g, "_");
-    cb(null, `${Date.now()}-${Math.round(Math.random()*1e6)}-${safeName}`);
+    cb(null, `${Date.now()}-${Math.round(Math.random() * 1e6)}-${safeName}`);
   }
 });
 
@@ -152,6 +152,8 @@ router.get("/public", async (req, res) => {
       location: post.location || post.address || post.serviceArea || '',
       specialities: post.specialities || (Array.isArray(post.types) ? post.types.join(', ') : ''),
       description: post.description || '',
+      languages: post.languages || [],
+      availability: post.availability || '',
       photos: post.photos || [],
       createdAt: post.createdAt,
       updatedAt: post.updatedAt
@@ -205,7 +207,7 @@ router.post("/", upload.array("photos", 8), async (req, res) => {
       contactPhone: body.contactPhone,
       contactEmail: body.contactEmail,
       ndisRegistered: body.ndisRegistered,
-      languages: body.languages ? (Array.isArray(body.languages) ? body.languages : String(body.languages).split(',').map(s=>s.trim()).filter(Boolean)) : [],
+      languages: body.languages ? (Array.isArray(body.languages) ? body.languages : String(body.languages).split(',').map(s => s.trim()).filter(Boolean)) : [],
       types,
       specialities: body.specialities || body.types,
       description: body.description,
@@ -238,7 +240,7 @@ router.post("/post", async (req, res) => {
       contactPhone: body.contactPhone,
       contactEmail: body.contactEmail,
       ndisRegistered: body.ndisRegistered,
-      languages: body.languages ? (Array.isArray(body.languages) ? body.languages : String(body.languages).split(',').map(s=>s.trim()).filter(Boolean)) : [],
+      languages: body.languages ? (Array.isArray(body.languages) ? body.languages : String(body.languages).split(',').map(s => s.trim()).filter(Boolean)) : [],
       types,
       specialities: body.specialities || body.types,
       description: body.description,
@@ -261,11 +263,11 @@ router.put("/:id", upload.array("photos", 8), async (req, res) => {
     if (!post) return res.status(404).json({ success: false, error: "Not found" });
 
     // update primitive fields
-    ["title","name","location","address","serviceArea","availableHours","availability","contactPhone","contactEmail","description","posterEmail","ndisRegistered","specialities"].forEach(k => {
+    ["title", "name", "location", "address", "serviceArea", "availableHours", "availability", "contactPhone", "contactEmail", "description", "posterEmail", "ndisRegistered", "specialities"].forEach(k => {
       if (body[k] !== undefined) post[k] = body[k];
     });
     if (body.languages !== undefined) post.languages = (body.languages || "").split(",").map(s => s.trim()).filter(Boolean);
-    if (body.types !== undefined) post.types = (body.types || "").split(",").map(s=>s.trim()).filter(Boolean);
+    if (body.types !== undefined) post.types = (body.types || "").split(",").map(s => s.trim()).filter(Boolean);
 
     // append new photos if any
     const newPhotos = (req.files || []).map(f => `/uploads/${path.basename(f.path)}`);
@@ -287,11 +289,11 @@ router.patch("/:id", async (req, res) => {
     const post = await Support.findById(req.params.id);
     if (!post) return res.status(404).json({ success: false, error: "Not found" });
 
-    ["title","name","location","address","serviceArea","availableHours","availability","contactPhone","contactEmail","description","posterEmail","ndisRegistered","specialities"].forEach(k => {
+    ["title", "name", "location", "address", "serviceArea", "availableHours", "availability", "contactPhone", "contactEmail", "description", "posterEmail", "ndisRegistered", "specialities"].forEach(k => {
       if (body[k] !== undefined) post[k] = body[k];
     });
-    if (body.languages !== undefined) post.languages = Array.isArray(body.languages) ? body.languages : String(body.languages).split(',').map(s=>s.trim()).filter(Boolean);
-    if (body.types !== undefined) post.types = (body.types || "").split(",").map(s=>s.trim()).filter(Boolean);
+    if (body.languages !== undefined) post.languages = Array.isArray(body.languages) ? body.languages : String(body.languages).split(',').map(s => s.trim()).filter(Boolean);
+    if (body.types !== undefined) post.types = (body.types || "").split(",").map(s => s.trim()).filter(Boolean);
 
     post.updatedAt = new Date();
     await post.save();
@@ -335,8 +337,8 @@ router.delete("/:id/photo", async (req, res) => {
     // attempt unlink
     try {
       const filePath = path.join(__dirname, "..", "public", photoUrl.replace(/^\//, ""));
-      await fs.unlink(filePath).catch(()=>{});
-    } catch(e){}
+      await fs.unlink(filePath).catch(() => { });
+    } catch (e) { }
     await doc.save();
     return res.json({ success: true, photo: null });
   } catch (err) {
@@ -358,8 +360,8 @@ router.delete("/:id", authenticate, async (req, res) => {
     for (const p of post.photos || []) {
       try {
         const filePath = path.join(__dirname, "..", "public", p.replace(/^\//, ""));
-        await fs.unlink(filePath).catch(()=>{});
-      } catch(e){ /* ignore */ }
+        await fs.unlink(filePath).catch(() => { });
+      } catch (e) { /* ignore */ }
     }
 
     await post.deleteOne();
@@ -379,7 +381,7 @@ router.patch("/:id/admin-edit", async (req, res) => {
 
     // Admin can edit any field
     const allowed = [
-      "name","location","address","serviceArea","availableHours","availability","contactPhone","contactEmail","description","posterEmail","ndisRegistered","specialities"
+      "name", "location", "address", "serviceArea", "availableHours", "availability", "contactPhone", "contactEmail", "description", "posterEmail", "ndisRegistered", "specialities"
     ];
     for (const key of allowed) {
       if (body[key] !== undefined) post[key] = body[key];
