@@ -11,12 +11,12 @@ async function loadPosts() {
     try {
       const res = await fetch(`${API_BASE}/admin/all`, { headers: { Authorization: `Bearer ${token}` } });
       if (res.ok) posts = (await res.json()).data || [];
-    } catch(e) {
-      const [p,a] = await Promise.all([
-        fetch(`${API_BASE}/pending`).then(r=>r.json()),
-        fetch(`${API_BASE}/public`).then(r=>r.json())
+    } catch (e) {
+      const [p, a] = await Promise.all([
+        fetch(`${API_BASE}/pending`).then(r => r.json()),
+        fetch(`${API_BASE}/public`).then(r => r.json())
       ]);
-      posts = [...(p.data||[]), ...(a.data||[])];
+      posts = [...(p.data || []), ...(a.data || [])];
     }
 
     const filtered = currentFilter === "all" ? posts : posts.filter(p => p.status === currentFilter);
@@ -52,7 +52,7 @@ async function loadPosts() {
           ${post.weight ? `<span class="badge">Weight: ${escape(post.weight)}</span>` : ""}
         </div>
 
-        ${post.photos?.length ? `<div class="photos">${post.photos.map(p=>`<img src="${p}" loading="lazy"/>`).join("")}</div>` : ""}
+        ${post.photos?.length ? `<div class="photos">${post.photos.map(p => `<img src="${p}" loading="lazy"/>`).join("")}</div>` : ""}
 
         ${post.status === "rejected" && post.rejectionNote ? `
           <div class="rejection-note">
@@ -61,9 +61,9 @@ async function loadPosts() {
 
         <div class="actions">
           ${post.status !== "approved" ? `<button class="btn btn-success" onclick="approve('${post._id}')">Approve</button>` : ""}
-          ${post.status !== "rejected" ? `<button class="btn btn-danger" onclick="reject('${post._id}')">Reject</button>` : ""}
-          <button class="btn btn-ghost" onclick="edit('${post._id}')">Edit</button>
-          <button class="btn btn-danger" onclick="del('${post._id}')">Delete</button>
+          ${post.status !== "rejected" ? `<button class="btn btn-danger" onclick="openReject('${post._id}')">Reject</button>` : ""}
+          <button class="btn btn-ghost" onclick="openEdit('${post._id}')">Edit</button>
+          <button class="btn btn-danger" onclick="deletePost('${post._id}')">Delete</button>
           ${post.status === "approved" ? `<a href="/assistive.html?id=${post._id}" target="_blank" class="btn btn-primary">View Live</a>` : ""}
         </div>
       </div>
@@ -74,7 +74,7 @@ async function loadPosts() {
   }
 }
 
-function escape(s) { return String(s||"").replace(/[&<>"']/g, c => "&#"+c.charCodeAt(0)+";"); }
+function escape(s) { return String(s || "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";"); }
 
 async function approve(id) {
   if (!confirm("Approve this listing? It will appear publicly.")) return;
@@ -137,7 +137,7 @@ async function viewInterested(id) {
 
     let msg = "Interested Users:\n\n";
     users.forEach((u, i) => {
-      msg += `${i+1}. ${u.name}\n`;
+      msg += `${i + 1}. ${u.name}\n`;
       msg += `   Email: ${u.email || "N/A"}\n`;
       msg += `   Phone: ${u.phone || "N/A"}\n`;
       msg += `   Message: ${u.message || "N/A"}\n`;
@@ -158,7 +158,7 @@ document.querySelectorAll(".filter-btn").forEach(b => b.onclick = () => {
   loadPosts();
 });
 document.getElementById("refreshBtn").onclick = loadPosts;
-document.getElementById("logoutBtn").onclick = () => { localStorage.clear(); location.href="/index.html"; };
+document.getElementById("logoutBtn").onclick = () => { localStorage.clear(); location.href = "/index.html"; };
 
 setInterval(loadPosts, 20000);
 loadPosts();

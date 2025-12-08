@@ -117,6 +117,7 @@ router.get("/pending", async (req, res) => {
 });
 
 // Get approved (public) with optional filters
+// Get approved (public) with optional filters
 router.get("/public", async (req, res) => {
   try {
     const { search, serviceArea, category, maxPrice } = req.query;
@@ -134,27 +135,28 @@ router.get("/public", async (req, res) => {
 
     // Exact match filters
     if (category) query.category = category;
-    if (serviceArea) query.serviceArea = new RegExp(serviceArea, 'i'); // Case-insensitive for serviceArea
+    if (serviceArea) query.serviceArea = new RegExp(serviceArea, 'i');
 
-    // Price filter (assuming price is stored as string, convert to number for comparison)
+    // Fetch all matching approved posts first
+    let list = await Assistive.find(query).sort({ createdAt: -1 });
+
+    // Filter by price in memory to avoid MongoDB aggregation errors with mixed types
     if (maxPrice) {
       const maxPriceNum = parseFloat(maxPrice);
       if (!isNaN(maxPriceNum)) {
-        // Extract numeric part from price string (e.g., "$500" -> 500)
-        query.$expr = {
-          $lte: [
-            { $toDouble: { $substr: ["$price", 1, -1] } }, // Remove first character ($) and convert to double
-            maxPriceNum
-          ]
-        };
+        list = list.filter(item => {
+          if (!item.price) return true; // Include items without price
+          // Remove non-numeric characters (except dot) to handle "$500", "500", "AUD 500"
+          const priceVal = parseFloat(item.price.toString().replace(/[^0-9.]/g, ''));
+          return isNaN(priceVal) || priceVal <= maxPriceNum;
+        });
       }
     }
 
-    const list = await Assistive.find(query).sort({ createdAt: -1 });
     res.json({ success: true, data: list });
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ success: false });
+    console.error("Error in /public route:", err);
+    res.status(500).json({ success: false, message: "Server error fetching posts" });
   }
 });
 
@@ -223,7 +225,7 @@ router.delete("/:id", authenticate, async (req, res) => {
     return res.status(401).json({ success: false });
 
   for (const p of doc.photos) {
-    try { await fs.unlink(path.join(UPLOAD_DIR, path.basename(p))); } catch (_) {}
+    try { await fs.unlink(path.join(UPLOAD_DIR, path.basename(p))); } catch (_) { }
   }
   await Assistive.findByIdAndDelete(req.params.id);
   res.json({ success: true });
@@ -239,7 +241,7 @@ router.delete("/:id/photo", authenticate, async (req, res) => {
   doc.photos = doc.photos.filter(p => p !== photoUrl);
   doc.updatedAt = new Date();
   await doc.save();
-  try { await fs.unlink(path.join(UPLOAD_DIR, path.basename(photoUrl))); } catch (_) {}
+  try { await fs.unlink(path.join(UPLOAD_DIR, path.basename(photoUrl))); } catch (_) { }
   res.json({ success: true, photos: doc.photos });
 });
 
@@ -270,6 +272,7 @@ router.post("/:id/interest", async (req, res) => {
   const { name, email, phone, message } = req.body;
   const doc = await Assistive.findById(req.params.id);
   if (!doc) return res.status(404).json({ success: false });
+  if (!doc.interested) doc.interested = [];
   doc.interested.push({ name, email, phone, message });
   await doc.save();
   try {

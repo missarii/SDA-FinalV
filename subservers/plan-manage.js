@@ -267,6 +267,7 @@ router.post("/:id/interest", async (req, res) => {
     if (!doc) return res.status(404).json({ success: false, message: "Post not found" });
 
     const entry = { name, email, phone, message };
+    if (!doc.interested) doc.interested = [];
     doc.interested.push(entry);
     await doc.save();
 

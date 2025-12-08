@@ -91,17 +91,59 @@ router.post("/post", authenticate, async (req, res) => {
   }
 });
 
-// Upload photo (max 1)
-router.post("/:id/photo", upload.single("photos"), async (req, res) => {
+// Upload photo (append to array)
+router.post("/:id/photo", upload.array("photos"), async (req, res) => {
   try {
     const doc = await ECI.findById(req.params.id);
-    if (!doc || !req.file) return res.status(400).json({ success: false });
-    const url = `/uploads/${req.file.filename}`;
-    doc.photos = [url]; // Only one photo allowed
+    if (!doc) return res.status(404).json({ success: false });
+
+    const files = req.files || (req.file ? [req.file] : []);
+    if (files.length === 0) return res.status(400).json({ success: false });
+
+    const newPhotos = files.map(f => `/uploads/${f.filename}`);
+    doc.photos = [...(doc.photos || []), ...newPhotos];
     doc.updatedAt = new Date();
     await doc.save();
     res.json({ success: true, photos: doc.photos });
   } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false });
+  }
+});
+
+// Submit interest
+router.post("/:id/interest", async (req, res) => {
+  try {
+    const { name, email, phone, message } = req.body;
+    const doc = await ECI.findById(req.params.id);
+    if (!doc) return res.status(404).json({ success: false });
+
+    if (!doc.interested) doc.interested = [];
+    doc.interested.push({ name, email, phone, message });
+    await doc.save();
+
+    // Optional: Email notification to poster could go here
+
+    res.json({ success: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false, message: "Server error" });
+  }
+});
+
+// Get interested users (poster or admin)
+router.get("/:id/interested", authenticate, async (req, res) => {
+  try {
+    const doc = await ECI.findById(req.params.id);
+    if (!doc) return res.status(404).json({ success: false });
+
+    if (doc.posterEmail !== req.user.email && req.user.email !== "admin@onsolve.au") {
+      return res.status(403).json({ success: false, message: "Unauthorized" });
+    }
+
+    res.json({ success: true, data: doc.interested || [] });
+  } catch (err) {
+    console.error(err);
     res.status(500).json({ success: false });
   }
 });
@@ -169,7 +211,7 @@ router.patch("/:id/approve", async (req, res) => {
       subject: "Your ECI listing was approved!",
       text: `Great news! "${doc.name}" is now live.`
     });
-  } catch (e) {}
+  } catch (e) { }
   res.json({ success: true });
 });
 
@@ -185,7 +227,7 @@ router.patch("/:id/reject", async (req, res) => {
       subject: "Your ECI listing was rejected",
       text: `Reason: ${note || "No reason provided"}`
     });
-  } catch (e) {}
+  } catch (e) { }
   res.json({ success: true });
 });
 
@@ -202,7 +244,7 @@ router.patch("/:id", authenticate, async (req, res) => {
 
     // allow edit only if it's the poster
     const allowed = [
-      "name","address","serviceArea","availableHours","contactPhone","contactEmail","types","description"
+      "name", "address", "serviceArea", "availableHours", "contactPhone", "contactEmail", "types", "description"
     ];
     for (const key of allowed) {
       if (body[key] !== undefined) doc[key] = body[key];
@@ -226,7 +268,7 @@ router.delete("/:id", authenticate, async (req, res) => {
     return res.status(403).json({ success: false, message: "Unauthorized" });
 
   for (const p of doc.photos) {
-    try { await fs.unlink(path.join(UPLOAD_DIR, path.basename(p))); } catch (_) {}
+    try { await fs.unlink(path.join(UPLOAD_DIR, path.basename(p))); } catch (_) { }
   }
   await ECI.findByIdAndDelete(req.params.id);
   res.json({ success: true });
@@ -240,13 +282,13 @@ router.delete("/:id/photo", async (req, res) => {
 
   doc.photos = [];
   await doc.save();
-  try { await fs.unlink(path.join(UPLOAD_DIR, path.basename(photoUrl))); } catch (_) {}
+  try { await fs.unlink(path.join(UPLOAD_DIR, path.basename(photoUrl))); } catch (_) { }
   res.json({ success: true, photos: [] });
 });
 
 // get all posts (admin only - for management)
 router.get("/admin/all", authenticate, async (req, res) => {
-    if (req.user.email !== "admin@onsolve.au") return res.status(403).json({ success: false, message: "Admin access required" });
+  if (req.user.email !== "admin@onsolve.au") return res.status(403).json({ success: false, message: "Admin access required" });
   try {
     const list = await ECI.find({}).sort({ createdAt: -1 });
     res.json({ success: true, data: list });
@@ -267,7 +309,7 @@ router.patch("/:id/admin-edit", authenticate, async (req, res) => {
 
     // Admin can edit any field
     const allowed = [
-      "name","address","serviceArea","availableHours","contactPhone","contactEmail","types","description","status","rejectionNote"
+      "name", "address", "serviceArea", "availableHours", "contactPhone", "contactEmail", "types", "description", "status", "rejectionNote"
     ];
     for (const key of allowed) {
       if (body[key] !== undefined) doc[key] = body[key];

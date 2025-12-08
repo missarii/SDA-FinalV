@@ -11,12 +11,12 @@ async function loadPosts() {
     try {
       const res = await fetch(`${API_BASE}/admin/all`, { headers: { Authorization: `Bearer ${token}` } });
       if (res.ok) posts = (await res.json()).data || [];
-    } catch(e) {
-      const [p,a] = await Promise.all([
-        fetch(`${API_BASE}/pending`).then(r=>r.json()),
-        fetch(`${API_BASE}/public`).then(r=>r.json())
+    } catch (e) {
+      const [p, a] = await Promise.all([
+        fetch(`${API_BASE}/pending`).then(r => r.json()),
+        fetch(`${API_BASE}/public`).then(r => r.json())
       ]);
-      posts = [...(p.data||[]), ...(a.data||[])];
+      posts = [...(p.data || []), ...(a.data || [])];
     }
 
     const filtered = currentFilter === "all" ? posts : posts.filter(p => p.status === currentFilter);
@@ -48,7 +48,7 @@ async function loadPosts() {
 
         ${post.types?.length ? `<div class="meta">${post.types.map(t => `<span class="tag">${escape(t)}</span>`).join("")}</div>` : ""}
 
-        ${post.photos?.length ? `<div class="photos"><img src="${post.photos[0]}" /></div>` : ""}
+        ${post.photos?.length ? `<div class="photos"><img src="${post.photos[0]}" /></div>` : `<div class="photos" style="display:inline-block; width:100px; height:100px; background:#f1f5f9; border-radius:12px; display:flex; align-items:center; justify-content:center; color:var(--muted); margin:12px 0;"><i class="fas fa-user fa-2x"></i></div>`}
 
         ${post.status === "rejected" && post.rejectionNote ? `
           <div class="rejection-note">
@@ -72,19 +72,19 @@ async function loadPosts() {
   }
 }
 
-function escape(s) { return String(s||"").replace(/[&<>"']/g, c => "&#"+c.charCodeAt(0)+";"); }
+function escape(s) { return String(s || "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";"); }
 
-function approve(id) { if(confirm("Approve this ECI provider?")) fetch(`${API_BASE}/${id}/approve`, {method:"PATCH",headers:{Authorization:`Bearer ${token}`}}).then(loadPosts); }
-function reject(id) { const note = prompt("Rejection reason (sent to provider):"); if(note!==null) fetch(`${API_BASE}/${id}/reject`, {method:"PATCH",headers:{"Content-Type":"application/json",Authorization:`Bearer ${token}`},body:JSON.stringify({note})}).then(loadPosts); }
+function approve(id) { if (confirm("Approve this ECI provider?")) fetch(`${API_BASE}/${id}/approve`, { method: "PATCH", headers: { Authorization: `Bearer ${token}` } }).then(loadPosts); }
+function reject(id) { const note = prompt("Rejection reason (sent to provider):"); if (note !== null) fetch(`${API_BASE}/${id}/reject`, { method: "PATCH", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ note }) }).then(loadPosts); }
 function edit(id) {
-  fetch(`${API_BASE}/${id}`).then(r=>r.json()).then(res => {
+  fetch(`${API_BASE}/${id}`).then(r => r.json()).then(res => {
     const p = res.data;
     const name = prompt("Edit Name:", p.name);
     const desc = prompt("Edit Description:", p.description);
-    if(name && desc) fetch(`${API_BASE}/${id}/admin-edit`, {method:"PATCH",headers:{"Content-Type":"application/json",Authorization:`Bearer ${token}`},body:JSON.stringify({name,description:desc})}).then(loadPosts);
+    if (name && desc) fetch(`${API_BASE}/${id}/admin-edit`, { method: "PATCH", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ name, description: desc }) }).then(loadPosts);
   });
 }
-function del(id) { if(confirm("Permanently delete this ECI provider?")) fetch(`${API_BASE}/${id}`, {method:"DELETE",headers:{Authorization:`Bearer ${token}`},body:JSON.stringify({adminOverride:true})}).then(loadPosts); }
+function del(id) { if (confirm("Permanently delete this ECI provider?")) fetch(`${API_BASE}/${id}`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` }, body: JSON.stringify({ adminOverride: true }) }).then(loadPosts); }
 
 async function viewInterested(id) {
   try {
@@ -95,7 +95,7 @@ async function viewInterested(id) {
     if (users.length === 0) { alert("No interested users yet"); return; }
     let msg = "Interested Users:\n\n";
     users.forEach((u, i) => {
-      msg += `${i+1}. ${u.name}\n`;
+      msg += `${i + 1}. ${u.name}\n`;
       msg += `   Email: ${u.email || "N/A"}\n`;
       msg += `   Phone: ${u.phone || "N/A"}\n`;
       msg += `   Message: ${u.message || "N/A"}\n`;
@@ -115,7 +115,7 @@ document.querySelectorAll(".filter-btn").forEach(b => b.onclick = () => {
   loadPosts();
 });
 document.getElementById("refreshBtn").onclick = loadPosts;
-document.getElementById("logoutBtn").onclick = () => { localStorage.clear(); location.href="/index.html"; };
+document.getElementById("logoutBtn").onclick = () => { localStorage.clear(); location.href = "/index.html"; };
 
 setInterval(loadPosts, 20000);
 loadPosts();
