@@ -52,7 +52,7 @@
     }
 
     .container {
-      max-width: 1340px;
+      max-width: 1200px;
       margin: 0 auto;
       padding: 20px 5vw;
     }
@@ -69,9 +69,10 @@
     }
 
     .page-title h1 {
-      font-size: 3rem;
+      font-size: 2rem;
       background: var(--gradient);
       -webkit-background-clip: text;
+      background-clip: text;
       color: transparent;
       font-weight: 700;
     }
@@ -86,17 +87,17 @@
       background: var(--gradient);
       color: white;
       border: none;
-      padding: 16px 38px;
+      padding: 12px 24px;
       border-radius: 50px;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 12px;
-      box-shadow: 0 8px 30px rgba(236, 72, 153, 0.4);
+      gap: 8px;
+      box-shadow: 0 4px 15px rgba(236, 72, 153, 0.3);
       transition: all 0.35s;
       text-decoration: none;
-      font-size: 1.06rem;
+      font-size: 0.95rem;
     }
 
     .btn-primary:hover {
@@ -146,7 +147,7 @@
 
     .card-img-wrapper {
       position: relative;
-      height: 260px;
+      height: 220px;
       overflow: hidden;
       background: var(--gradient);
     }
@@ -226,6 +227,7 @@
       flex-grow: 1;
       display: -webkit-box;
       -webkit-line-clamp: 4;
+      line-clamp: 4;
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
@@ -536,6 +538,16 @@
     </div>
   </div>
 
+  <!-- Details Modal -->
+  <div id="detailsModal" class="modal">
+    <div class="modal-box" style="max-width: 700px;">
+      <div id="detailsContent"></div>
+      <div style="margin-top:20px; text-align:right;">
+        <button id="closeDetailsModal" class="btn-ghost">Close</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const API_BASE = "/social";
     let currentActivityId = null;
@@ -577,12 +589,8 @@
           const card = document.createElement("div");
           card.className = "card";
 
-          const mainPhoto = activity.photos?.[0] || null;
-          const imgHtml = mainPhoto
-            ? `<div class="card-img-wrapper"><img src="${mainPhoto}" class="card-img" alt="${escapeHtml(activity.activityName)}"></div>`
-            : `<div class="card-img-wrapper" style="display:flex; align-items:center; justify-content:center; color:white;">
-             <i class="fa-solid fa-heart fa-5x" style="opacity:0.9"></i>
-           </div>`;
+          const mainPhoto = activity.photos?.[0] || "https://placehold.co/600x400/e2e8f0/1e293b?text=Social+Activity";
+          const imgHtml = `<div class="card-img-wrapper"><img src="${mainPhoto}" class="card-img" alt="${escapeHtml(activity.activityName)}"></div>`;
 
           let badgeClass = "badge-group";
           if (activity.type === "Sports Activities") badgeClass = "badge-sports";
@@ -604,7 +612,7 @@
             <button class="btn-sm btn-action" onclick='openInterestModal("${activity._id}", "${escapeHtml(activity.activityName)}")'>
               I'm Interested
             </button>
-            <button class="btn-sm btn-outline" onclick='alert("Full event details coming soon!")'>
+            <button class="btn-sm btn-outline" onclick='showDetails("${activity._id}")'>
               View Details
             </button>
           </div>
@@ -634,6 +642,61 @@
     document.getElementById("closeModal").onclick = () => {
       document.getElementById("modal").classList.remove("show");
     };
+
+    document.getElementById("closeDetailsModal").onclick = () => {
+      document.getElementById("detailsModal").classList.remove("show");
+    };
+
+    async function showDetails(id) {
+      const modal = document.getElementById("detailsModal");
+      const content = document.getElementById("detailsContent");
+      content.innerHTML = '<div class="loading-state"><div class="spinner"><i class="fa-solid fa-spinner fa-spin"></i></div><p>Loading details...</p></div>';
+      modal.classList.add("show");
+
+      try {
+        const res = await fetch(`${API_BASE}/${id}`);
+        const { success, data } = await res.json();
+
+        if (!success || !data) {
+          content.innerHTML = '<div class="alert alert-error">Failed to load details.</div>';
+          return;
+        }
+
+        const post = data;
+
+        const photosHtml = post.photos && post.photos.length
+          ? `<div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:10px; margin-bottom:20px;">
+              ${post.photos.map(p => `<img src="${p}" style="width:100%; height:120px; object-fit:cover; border-radius:10px; cursor:pointer;" onclick="window.open('${p}', '_blank')">`).join('')}
+             </div>`
+          : '';
+
+        content.innerHTML = `
+          <h2 style="font-size:2rem; margin-bottom:10px;">${escapeHtml(post.activityName)}</h2>
+          <div style="display:flex; gap:10px; margin-bottom:20px; flex-wrap:wrap;">
+            <span class="type-badge badge-group">${escapeHtml(post.type)}</span>
+            <span style="color:var(--primary); font-weight:600;"><i class="fa-regular fa-calendar"></i> ${formatDate(post.date)}</span>
+            <span style="color:var(--text-muted);"><i class="fa-solid fa-location-dot"></i> ${escapeHtml(post.location)}</span>
+          </div>
+          
+          ${photosHtml}
+
+          <div style="margin-bottom:20px;">
+            <h3 style="font-size:1.2rem; margin-bottom:10px;">About this Activity</h3>
+            <p style="color:var(--text-muted); white-space:pre-line;">${escapeHtml(post.description)}</p>
+          </div>
+
+          ${post.features ? `
+          <div style="margin-bottom:20px;">
+            <h3 style="font-size:1.2rem; margin-bottom:10px;">Features</h3>
+            <p style="color:var(--text-muted);"><i class="fa-solid fa-star" style="color:var(--warning); margin-right:5px;"></i> ${escapeHtml(post.features)}</p>
+          </div>` : ''}
+        `;
+
+      } catch (e) {
+        console.error(e);
+        content.innerHTML = '<div class="alert alert-error">Error loading details.</div>';
+      }
+    }
 
     document.getElementById("sendInterest").onclick = async () => {
       const btn = document.getElementById("sendInterest");
