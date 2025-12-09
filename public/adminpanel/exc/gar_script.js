@@ -19,18 +19,22 @@ async function loadPosts() {
         const json = await res.json();
         posts = json.data || [];
       }
-    } catch(e) {
+    } catch (e) {
       // Fallback if needed
       posts = [];
     }
 
     const filtered = currentFilter === "all" ? posts : posts.filter(p => p.status === currentFilter);
 
+    // Update total count
+    document.getElementById("totalCount").textContent = posts.length;
+
     if (filtered.length === 0) {
+      const filterText = currentFilter === "all" ? "" : ` with status '${currentFilter}'`;
       document.getElementById("posts").innerHTML = `
         <div class="empty">
           <i class="fas fa-inbox"></i>
-          No ${currentFilter === "all" ? "" : currentFilter} posts found
+          <p>No gardening posts found${filterText}</p>
         </div>`;
       return;
     }
@@ -89,7 +93,7 @@ async function loadPosts() {
 }
 
 function escapeHtml(str) {
-  return String(str || "").replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[m]);
+  return String(str || "").replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m]);
 }
 
 async function approve(id) {

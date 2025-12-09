@@ -72,6 +72,7 @@
       font-size: 2.6rem;
       background: var(--gradient);
       -webkit-background-clip: text;
+      background-clip: text;
       color: transparent;
       font-weight: 700;
     }
@@ -231,6 +232,7 @@
       flex-grow: 1;
       display: -webkit-box;
       -webkit-line-clamp: 4;
+      line-clamp: 4;
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
@@ -715,14 +717,23 @@
     </div>
   </div>
 
-  <div id="galleryModal" class="modal">
+  <!-- Details Modal -->
+  <div id="detailsModal" class="modal">
     <div class="modal-box" style="max-width: 800px; width: 95%;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
-        <h3 id="galleryTitle" style="font-size:1.4rem;">Gallery</h3>
-        <button id="closeGallery" class="btn-ghost" style="padding:8px 16px;">Close</button>
+      <div style="display:flex; justify-content:space-between; align-items:start; margin-bottom:20px;">
+        <h3 id="d_providerName" style="font-size:1.6rem; font-weight:700; color:var(--text-main);">Provider Name</h3>
+        <button id="closeDetails"
+          style="background:none; border:none; font-size:1.8rem; cursor:pointer; color:var(--text-muted); padding:0 10px;">&times;</button>
       </div>
-      <div id="galleryGrid"
-        style="display:grid; grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); gap:16px;"></div>
+
+      <div id="d_content" style="max-height: 70vh; overflow-y: auto; padding-right: 10px;">
+        <!-- Dynamic Content -->
+      </div>
+
+      <div style="margin-top:25px; display:flex; gap:12px; justify-content:flex-end;">
+        <button class="btn-ghost" id="d_closeBtn" style="padding:12px 24px;">Close</button>
+        <button class="btn-primary" id="d_contactBtn" style="padding:12px 24px;">Get Quote</button>
+      </div>
     </div>
   </div>
 
@@ -749,12 +760,21 @@
           return;
         }
 
+        console.log(`Loaded ${data.length} approved gardening providers`);
         allProviders = data;
-        data.forEach(provider => {
+
+        data.forEach((provider, index) => {
+          console.log(`Provider ${index + 1}: ${provider.providerName}`, {
+            photos: provider.photos?.length || 0,
+            photoUrls: provider.photos
+          });
+
           const card = document.createElement("div");
           card.className = "card";
 
           const mainPhoto = provider.photos?.[0] || null;
+          console.log(`  Main photo for ${provider.providerName}:`, mainPhoto);
+
           const imgHtml = mainPhoto
             ? `<div class="card-img-wrapper"><img src="${mainPhoto}" class="card-img" alt="${escapeHtml(provider.providerName)}"></div>`
             : `<div class="card-img-wrapper" style="background:var(--gradient); display:flex; align-items:center; justify-content:center; color:white;">
@@ -784,16 +804,20 @@
           ${tagsHtml ? `<div class="tags">${tagsHtml}</div>` : ""}
           <div class="card-desc">${escapeHtml(provider.description)}</div>
           <div class="card-actions">
-            <button class="btn-sm btn-action" onclick='openContactModal("${provider._id}", "${escapeHtml(provider.providerName)}")'>
+            <button class="btn-sm btn-action" onclick='openContactModal("${provider._id}", "${escapeHtml(provider.providerName).replace(/"/g, '&quot;')}")'>
               Get Quote
             </button>
-            <button class="btn-sm btn-outline" onclick='viewGallery("${provider._id}")'>
-              View Gallery
+            <button class="btn-sm btn-outline" data-provider-id="${provider._id}">
+              View Details
             </button>
           </div>
         </div>
       `;
           grid.appendChild(card);
+
+          // Add event listener for View Details button
+          const detailsBtn = card.querySelector('[data-provider-id]');
+          detailsBtn.addEventListener('click', () => openDetailsModal(provider));
         });
 
         gsap.from(".card", { y: 70, opacity: 0, duration: 0.9, stagger: 0.15, ease: "power4.out" });
@@ -818,36 +842,74 @@
       document.getElementById("modal").classList.remove("show");
     };
 
-    // Gallery Modal Logic
-    function viewGallery(id) {
-      const provider = allProviders.find(p => p._id === id);
-      if (!provider) return;
+    // Details Modal Logic
+    function openDetailsModal(provider) {
+      const modal = document.getElementById("detailsModal");
+      const content = document.getElementById("d_content");
+      document.getElementById("d_providerName").textContent = provider.providerName || "Gardening Service";
 
-      const galleryGrid = document.getElementById("galleryGrid");
-      galleryGrid.innerHTML = "";
-      document.getElementById("galleryTitle").textContent = `${provider.providerName} - Gallery`;
-
+      // Build photos gallery
+      let photosHtml = "";
       if (provider.photos && provider.photos.length > 0) {
-        provider.photos.forEach(url => {
-          const img = document.createElement("img");
-          img.src = url;
-          img.style.width = "100%";
-          img.style.height = "200px";
-          img.style.objectFit = "cover";
-          img.style.borderRadius = "12px";
-          img.style.cursor = "pointer";
-          img.onclick = () => window.open(url, "_blank");
-          galleryGrid.appendChild(img);
-        });
-      } else {
-        galleryGrid.innerHTML = "<p>No photos available.</p>";
+        photosHtml = `<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:12px; margin-bottom:25px;">
+          ${provider.photos.map(p => `<img src="${p}" style="width:100%; height:150px; object-fit:cover; border-radius:14px; cursor:pointer; box-shadow:0 4px 12px rgba(0,0,0,0.1); transition:transform 0.3s;" onclick="window.open('${p}', '_blank')" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">`).join("")}
+        </div>`;
       }
 
-      document.getElementById("galleryModal").classList.add("show");
+      // Build services tags
+      let servicesHtml = "";
+      if (provider.services && provider.services.length > 0) {
+        servicesHtml = `<div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:20px;">
+          ${provider.services.map(s => `<span class="tag" style="background:rgba(22, 163, 74, 0.12); color:#16a34a; padding:6px 14px; border-radius:20px; font-size:0.85rem; font-weight:600;">${escapeHtml(s)}</span>`).join("")}
+        </div>`;
+      }
+
+      // Build testimonials section
+      let testimonialsHtml = "";
+      if (provider.testimonials && provider.testimonials.trim()) {
+        testimonialsHtml = `<div style="background:rgba(22, 163, 74, 0.05); border-left:4px solid var(--primary); padding:16px; border-radius:12px; margin-top:20px;">
+          <strong style="color:var(--text-main); display:block; margin-bottom:8px;"><i class="fa-solid fa-quote-left" style="margin-right:8px; color:var(--primary);"></i>Client Testimonials:</strong>
+          <div style="color:var(--text-muted); line-height:1.7; font-style:italic;">${escapeHtml(provider.testimonials).replace(/\n/g, "<br>")}</div>
+        </div>`;
+      }
+
+      content.innerHTML = `
+        ${photosHtml}
+        <div style="background:rgba(22, 163, 74, 0.08); padding:12px 16px; border-radius:12px; margin-bottom:20px; display:inline-block;">
+          <span style="font-weight:600; color:var(--primary); font-size:0.95rem;"><i class="fa-solid fa-leaf" style="margin-right:6px;"></i>${escapeHtml(provider.type || "General Gardening")}</span>
+        </div>
+        ${servicesHtml}
+        <div style="margin-bottom:18px; color:var(--text-muted); font-size:0.95rem;">
+          <i class="fa-solid fa-map-location-dot" style="width:22px; text-align:center; color:var(--primary);"></i> <strong>Service Area:</strong> ${escapeHtml(provider.serviceArea || "Not specified")}
+        </div>
+        <div style="line-height:1.7; color:var(--text-main); margin-bottom:15px;">
+          <strong style="display:block; margin-bottom:10px; font-size:1.05rem;"><i class="fa-solid fa-info-circle" style="margin-right:8px; color:var(--primary);"></i>About This Service:</strong>
+          <div style="color:var(--text-muted);">${escapeHtml(provider.description || "No description available").replace(/\n/g, "<br>")}</div>
+        </div>
+        ${testimonialsHtml}
+        <div style="margin-top:25px; padding:16px; background:rgba(22, 163, 74, 0.05); border-radius:12px; text-align:center; color:var(--text-muted); font-size:0.9rem;">
+          <i class="fa-solid fa-shield-halved" style="color:var(--primary); margin-right:6px;"></i>
+          Contact details are shared after you request a quote
+        </div>
+      `;
+
+      // Setup contact button in details modal
+      const contactBtn = document.getElementById("d_contactBtn");
+      contactBtn.onclick = () => {
+        modal.classList.remove("show");
+        openContactModal(provider._id, provider.providerName);
+      };
+
+      modal.classList.add("show");
+      gsap.from("#detailsModal .modal-box", { scale: 0.9, opacity: 0, duration: 0.4, ease: "back.out(1.5)" });
     }
 
-    document.getElementById("closeGallery").onclick = () => {
-      document.getElementById("galleryModal").classList.remove("show");
+    document.getElementById("closeDetails").onclick = () => {
+      document.getElementById("detailsModal").classList.remove("show");
+    };
+
+    document.getElementById("d_closeBtn").onclick = () => {
+      document.getElementById("detailsModal").classList.remove("show");
     };
 
     document.getElementById("sendInterest").onclick = async () => {
@@ -924,6 +986,13 @@
         type: document.getElementById("typeFilter").value
       };
     }
+
+    // Close modals on outside click
+    window.onclick = (e) => {
+      if (e.target.classList.contains("modal")) {
+        e.target.classList.remove("show");
+      }
+    };
 
     // Init
     loadProviders();
