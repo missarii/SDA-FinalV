@@ -69,7 +69,7 @@
     }
 
     .page-title h1 {
-      font-size: 3.4rem;
+      font-size: 2rem;
       background: var(--gradient);
       -webkit-background-clip: text;
       color: transparent;
@@ -78,7 +78,7 @@
 
     .page-title p {
       color: var(--text-muted);
-      font-size: 1.26rem;
+      font-size: 1rem;
       margin-top: 18px;
     }
 
@@ -86,22 +86,22 @@
       background: var(--gradient);
       color: white;
       border: none;
-      padding: 19px 44px;
+      padding: 12px 24px;
       border-radius: 50px;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 16px;
-      box-shadow: 0 12px 38px rgba(234, 88, 12, 0.48);
-      transition: all 0.42s;
+      gap: 8px;
+      box-shadow: 0 4px 15px rgba(234, 88, 12, 0.3);
+      transition: all 0.3s;
       text-decoration: none;
-      font-size: 1.12rem;
+      font-size: 0.95rem;
     }
 
     .btn-primary:hover {
-      transform: translateY(-6px);
-      box-shadow: 0 26px 60px rgba(234, 88, 12, 0.65);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(234, 88, 12, 0.4);
     }
 
     .btn-ghost {
@@ -123,8 +123,8 @@
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(440px, 1fr));
-      gap: 44px;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 25px;
     }
 
     .card {
@@ -134,19 +134,19 @@
       border-radius: var(--radius);
       overflow: hidden;
       box-shadow: var(--shadow);
-      transition: all 0.6s ease;
+      transition: all 0.3s ease;
       display: flex;
       flex-direction: column;
     }
 
     .card:hover {
-      transform: translateY(-22px);
-      box-shadow: 0 40px 95px rgba(234, 88, 12, 0.35);
+      transform: translateY(-5px);
+      box-shadow: 0 15px 30px rgba(234, 88, 12, 0.2);
     }
 
     .card-img-wrapper {
       position: relative;
-      height: 280px;
+      height: 220px;
       overflow: hidden;
       background: var(--gradient);
     }
@@ -155,15 +155,15 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      transition: transform 0.9s ease;
+      transition: transform 0.5s ease;
     }
 
     .card:hover .card-img {
-      transform: scale(1.13);
+      transform: scale(1.05);
     }
 
     .card-body {
-      padding: 36px;
+      padding: 24px;
       flex-grow: 1;
       display: flex;
       flex-direction: column;
@@ -171,11 +171,11 @@
 
     .type-badge {
       align-self: flex-start;
-      padding: 10px 24px;
-      border-radius: 30px;
-      font-size: 0.9rem;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.75rem;
       font-weight: 700;
-      margin-bottom: 18px;
+      margin-bottom: 12px;
     }
 
     .badge-accessible {
@@ -194,25 +194,25 @@
     }
 
     .card-title {
-      font-size: 1.95rem;
+      font-size: 1.25rem;
       font-weight: 700;
-      margin-bottom: 14px;
+      margin-bottom: 8px;
       color: var(--text-main);
     }
 
     .card-location {
-      font-size: 1.12rem;
+      font-size: 0.9rem;
       color: var(--text-muted);
-      margin-bottom: 22px;
+      margin-bottom: 12px;
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 6px;
     }
 
     .features-preview {
-      font-size: 1rem;
+      font-size: 0.85rem;
       color: var(--primary);
-      margin-bottom: 20px;
+      margin-bottom: 12px;
       font-weight: 600;
       display: -webkit-box;
       -webkit-line-clamp: 2;
@@ -221,12 +221,12 @@
     }
 
     .card-desc {
-      font-size: 1.06rem;
+      font-size: 0.9rem;
       color: var(--text-muted);
-      margin-bottom: 32px;
+      margin-bottom: 20px;
       flex-grow: 1;
       display: -webkit-box;
-      -webkit-line-clamp: 4;
+      -webkit-line-clamp: 3;
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
@@ -234,18 +234,18 @@
     .card-actions {
       margin-top: auto;
       display: flex;
-      gap: 24px;
+      gap: 10px;
     }
 
     .btn-sm {
-      padding: 16px 34px;
-      border-radius: 20px;
-      font-size: 1.06rem;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
       border: none;
       flex: 1;
-      transition: 0.35s;
+      transition: 0.2s;
     }
 
     .btn-action {
@@ -518,6 +518,16 @@
       </div>
     </div>
 
+    <!-- Details Modal -->
+    <div id="detailsModal" class="modal">
+      <div class="modal-box" style="max-width: 700px;">
+        <div id="detailsContent"></div>
+        <div style="margin-top:20px; text-align:right;">
+          <button id="closeDetailsModal" class="btn-ghost">Close</button>
+        </div>
+      </div>
+    </div>
+
     <script>
       const API_BASE = "/transport";
       let currentTransportId = null;
@@ -572,12 +582,13 @@
             <button class="btn-sm btn-action" onclick='openContactModal("${service._id}", "${escapeHtml(service.name)}")'>
               Contact Provider
             </button>
-            <button class="btn-sm btn-outline" onclick='alert("Detailed listing coming soon!")'>
+            <button class="btn-sm btn-outline" data-view-details="${service._id}">
               View Details
             </button>
           </div>
         </div>
       `;
+            card.dataset.post = JSON.stringify(service);
             grid.appendChild(card);
           });
 
@@ -619,15 +630,32 @@
         btn.innerHTML = "Sending...";
         btn.disabled = true;
 
-        // transport.js currently lacks /interest route — simulate success
-        setTimeout(() => {
-          status.innerHTML = `<div class="alert alert-success">Success! Your transport request has been sent.</div>`;
-          setTimeout(() => {
-            document.getElementById("modal").classList.remove("show");
+        try {
+          const res = await fetch(`${API_BASE}/${currentTransportId}/interest`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name, email, phone, message })
+          });
+          const data = await res.json();
+
+          if (data.success) {
+            status.innerHTML = `<div class="alert alert-success">Success! Your transport request has been sent.</div>`;
+            setTimeout(() => {
+              document.getElementById("modal").classList.remove("show");
+              btn.disabled = false;
+              btn.innerHTML = "Send Message";
+            }, 2000);
+          } else {
+            status.innerHTML = `<div class="alert alert-error">${data.message || "Failed to send message"}</div>`;
             btn.disabled = false;
             btn.innerHTML = "Send Message";
-          }, 3500);
-        }, 1800);
+          }
+        } catch (err) {
+          console.error(err);
+          status.innerHTML = `<div class="alert alert-error">Error sending message. Please try again.</div>`;
+          btn.disabled = false;
+          btn.innerHTML = "Send Message";
+        }
       };
 
       function escapeHtml(text) {
@@ -639,6 +667,64 @@
           .replace(/"/g, "&quot;")
           .replace(/'/g, "&#039;");
       }
+
+      // Show Details Modal
+      function showDetails(id) {
+        const cards = document.querySelectorAll('.card');
+        let post = null;
+
+        for (const card of cards) {
+          if (card.dataset.post) {
+            const data = JSON.parse(card.dataset.post);
+            if (data._id === id) {
+              post = data;
+              break;
+            }
+          }
+        }
+
+        if (!post) return;
+
+        const detailsContent = document.getElementById('detailsContent');
+        const photosHtml = post.photos && post.photos.length > 0
+          ? `<div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap:10px; margin-bottom:20px;">
+              ${post.photos.map(p => `<img src="${p}" style="width:100%; height:150px; object-fit:cover; border-radius:12px;" />`).join('')}
+            </div>`
+          : '';
+
+        detailsContent.innerHTML = `
+          <h3 style="margin-bottom:10px; font-size:1.5rem;">${escapeHtml(post.name)}</h3>
+          <div style="color:var(--text-muted); margin-bottom:15px;">
+            <i class="fa-solid fa-location-dot"></i> ${escapeHtml(post.serviceArea)}
+          </div>
+          <div style="margin-bottom:15px;">
+            <span class="type-badge ${getBadgeClass(post.type)}">${escapeHtml(post.type)}</span>
+          </div>
+          ${photosHtml}
+          <div style="margin-bottom:15px;">
+            <strong>Features:</strong><br/>
+            ${escapeHtml(post.features).replace(/\n/g, '<br/>')}
+          </div>
+          <div style="margin-bottom:15px;">
+            <strong>Description:</strong><br/>
+            ${escapeHtml(post.description).replace(/\n/g, '<br/>')}
+          </div>
+        `;
+
+        document.getElementById('detailsModal').classList.add('show');
+      }
+
+      // Event delegation for View Details buttons
+      document.addEventListener('click', (e) => {
+        if (e.target.hasAttribute('data-view-details')) {
+          const id = e.target.getAttribute('data-view-details');
+          showDetails(id);
+        }
+      });
+
+      document.getElementById('closeDetailsModal').addEventListener('click', () => {
+        document.getElementById('detailsModal').classList.remove('show');
+      });
 
       document.getElementById("refreshBtn").addEventListener("click", loadTransportServices);
       loadTransportServices();

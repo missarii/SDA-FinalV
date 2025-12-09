@@ -19,7 +19,7 @@ async function loadPosts() {
         const json = await res.json();
         posts = json.data || [];
       }
-    } catch(e) {
+    } catch (e) {
       // Fallback if admin/all not available
       posts = [];
     }
@@ -42,7 +42,7 @@ async function loadPosts() {
       return `
         <div class="card">
           <div class="header">
-            ${post.photos && post.photos.length ? `<img src="${post.photos[0]}" class="logo" alt="${escape(post.name)}" />` : `<div style="width:160px;height:160px;border-radius:20px;background:#e2e8f0;display:grid;place-items:center;"><i class="fa-solid fa-bus fa-6x" style="color:#94a3b8"></i></div>`}
+            ${post.photos && post.photos.length ? `<img src="${post.photos[0]}" class="logo" alt="${escape(post.name)}" />` : `<div style="width:100px;height:100px;border-radius:12px;background:#e2e8f0;display:grid;place-items:center;"><i class="fa-solid fa-bus fa-3x" style="color:#94a3b8"></i></div>`}
             <div>
               <div class="name">${escape(post.name || "Unnamed Service")}</div>
               <div class="type">${escape(post.type || "Transport")}</div>
@@ -66,7 +66,8 @@ async function loadPosts() {
           <div class="actions">
             ${!isApproved ? `<button class="btn btn-success" onclick="approve('${post._id}')">Approve</button>` : ""}
             ${!isRejected ? `<button class="btn btn-danger" onclick="reject('${post._id}')">Reject</button>` : ""}
-            <button class="btn btn-ghost" onclick="del('${post._id}')">Delete</button>
+            <button class="btn btn-ghost" onclick="editPost('${post._id}')">Edit</button>
+            <button class="btn btn-danger" onclick="del('${post._id}')">Delete</button>
             ${isApproved ? `<a href="/transport.html?id=${post._id}" target="_blank" class="btn btn-primary">View Live</a>` : ""}
           </div>
         </div>
@@ -80,7 +81,7 @@ async function loadPosts() {
 }
 
 function escape(str) {
-  return String(str || "").replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[m]);
+  return String(str || "").replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m]);
 }
 
 async function approve(id) {
@@ -88,7 +89,7 @@ async function approve(id) {
   try {
     await fetch(`${API_BASE}/${id}/approve`, { method: "PATCH", headers: { Authorization: `Bearer ${token}` } });
     loadPosts();
-  } catch(e) {
+  } catch (e) {
     alert("Error approving post");
   }
 }
@@ -112,8 +113,43 @@ async function del(id) {
       body: JSON.stringify({ adminOverride: true })
     });
     loadPosts();
-  } catch(e) {
+  } catch (e) {
     alert("Error deleting post");
+  }
+}
+
+async function editPost(id) {
+  try {
+    const res = await fetch(`${API_BASE}/${id}`, { headers: { Authorization: `Bearer ${token}` } });
+    const data = await res.json();
+    if (!data.success) return alert("Failed to load post");
+
+    const post = data.data;
+    const newName = prompt("Edit Service Name:", post.name || "");
+    if (newName === null) return;
+
+    const newDesc = prompt("Edit Description:", post.description || "");
+    if (newDesc === null) return;
+
+    const newFeatures = prompt("Edit Features:", post.features || "");
+    if (newFeatures === null) return;
+
+    await fetch(`${API_BASE}/${id}/admin-edit`, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`
+      },
+      body: JSON.stringify({
+        name: newName.trim(),
+        description: newDesc.trim(),
+        features: newFeatures.trim()
+      })
+    });
+
+    loadPosts();
+  } catch (e) {
+    alert("Error editing post");
   }
 }
 

@@ -64,6 +64,13 @@ const TransportSchema = new mongoose.Schema({
   photos: [String], // up to 6 photos
   status: { type: String, enum: ["pending", "approved", "rejected"], default: "pending" },
   rejectionNote: String,
+  interested: [{
+    name: String,
+    email: String,
+    phone: String,
+    message: String,
+    date: { type: Date, default: Date.now }
+  }],
   createdAt: { type: Date, default: Date.now },
   updatedAt: { type: Date, default: Date.now }
 });
@@ -109,7 +116,7 @@ router.post("/post", async (req, res) => {
     const required = ["posterEmail", "name", "type", "description", "features", "serviceArea", "contactPhone", "contactEmail"];
     for (const f of required) if (!data[f]) return res.status(400).json({ success: false, message: `Missing ${f}` });
 
-    const doc = await Transport.create({ ...data, photos: [] });
+    const doc = await Transport.create({ ...data, photos: [], interested: [] });
     res.json({ success: true, post: doc });
   } catch (err) {
     console.error(err);
@@ -168,6 +175,20 @@ router.patch("/:id", async (req, res) => {
   res.json({ success: true, post: doc });
 });
 
+// Admin Edit (Title/Desc/etc)
+router.patch("/:id/admin-edit", async (req, res) => {
+  const doc = await Transport.findById(req.params.id);
+  if (!doc) return res.status(404).json({ success: false });
+
+  if (req.body.name) doc.name = req.body.name;
+  if (req.body.description) doc.description = req.body.description;
+  if (req.body.features) doc.features = req.body.features;
+
+  doc.updatedAt = new Date();
+  await doc.save();
+  res.json({ success: true, post: doc });
+});
+
 // Delete post
 router.delete("/:id", async (req, res) => {
   const doc = await Transport.findById(req.params.id);
@@ -176,7 +197,7 @@ router.delete("/:id", async (req, res) => {
     return res.status(401).json({ success: false });
 
   for (const url of doc.photos) {
-    try { await fs.unlink(path.join(UPLOAD_DIR, path.basename(url))); } catch (_) {}
+    try { await fs.unlink(path.join(UPLOAD_DIR, path.basename(url))); } catch (_) { }
   }
   await Transport.findByIdAndDelete(req.params.id);
   res.json({ success: true });
@@ -189,7 +210,7 @@ router.delete("/:id/photo", async (req, res) => {
   if (!doc || posterEmail !== doc.posterEmail) return res.status(401).json({ success: false });
 
   doc.photos = doc.photos.filter(p => p !== photoUrl);
-  try { await fs.unlink(path.join(UPLOAD_DIR, path.basename(photoUrl))); } catch (_) {}
+  try { await fs.unlink(path.join(UPLOAD_DIR, path.basename(photoUrl))); } catch (_) { }
   await doc.save();
   res.json({ success: true, photos: doc.photos });
 });
@@ -233,7 +254,7 @@ router.patch("/:id/reject", async (req, res) => {
       subject: "Your Transport Service Post Was Rejected",
       text: `Reason: ${note || "No reason provided"}\n\nYou may edit and resubmit your listing.`
     });
-  } catch (e) {}
+  } catch (e) { }
 
   res.json({ success: true });
 });
@@ -248,8 +269,10 @@ router.post("/:id/interest", async (req, res) => {
     const doc = await Transport.findById(id);
     if (!doc) return res.status(404).json({ success: false, message: "Post not found" });
 
-    // Transport doesn't have an interested array like accommodation, so we'll just send email
-    // If you want to store interests, add an interested array to the schema
+    // Add to interested array
+    if (!doc.interested) doc.interested = [];
+    doc.interested.push({ name, email, phone, message });
+    await doc.save();
 
     // notify poster by email (best-effort)
     try {

@@ -1067,6 +1067,31 @@
             <button class="faq-question">Is it free to join?</button>
             <div class="faq-answer">Yes, participants can join for free. Providers pay a small listing fee.</div>
           </div>
+          <div class="faq-item">
+            <button class="faq-question">How do I navigate the website?</button>
+            <div class="faq-answer">Use the top navigation menu to access different sections. The search bar in the
+              sidebar helps you find specific services across all categories.</div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-question">How does admin approval work?</button>
+            <div class="faq-answer">All posts are reviewed by our admin team before going live. This ensures quality and
+              safety. You'll be notified once your post is approved or if changes are needed.</div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-question">Can I edit my posts after approval?</button>
+            <div class="faq-answer">Yes, you can edit your approved posts from your post management page. Changes will
+              be reflected immediately without requiring re-approval.</div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-question">How do I contact service providers?</button>
+            <div class="faq-answer">Click on any listing to view details, then use the "Contact Provider" or "I'm
+              Interested" button to send a message directly to the provider.</div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-question">Is my data secure?</button>
+            <div class="faq-answer">Yes, we use industry-standard encryption and security measures. Your personal
+              information is never shared without your consent.</div>
+          </div>
         </div>
       </aside>
     </div>
@@ -1079,12 +1104,36 @@
     </section>
   </div>
   <footer class="footer">
-    <div class="footer-links">
-      <a href="mailto:info@unifiedsupport.local"><i class="fa-solid fa-envelope"></i> info@unifiedsupport.local</a>
-      <a href="#"><i class="fa-solid fa-phone"></i> +61 400 000 000</a>
-      <a href="#"><i class="fa-solid fa-location-dot"></i> Melbourne, AU</a>
+    <div style="max-width: 1280px; margin: 0 auto;">
+      <div
+        style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 30px; text-align: left; margin-bottom: 30px;">
+        <div>
+          <h4 style="color: var(--text-main); margin-bottom: 15px; font-size: 1.1rem;">Address</h4>
+          <p style="color: var(--text-muted); line-height: 1.8;">
+            <i class="fa-solid fa-location-dot" style="color: var(--primary); margin-right: 8px;"></i>
+            Albert Road Melbourne 3004
+          </p>
+        </div>
+        <div>
+          <h4 style="color: var(--text-main); margin-bottom: 15px; font-size: 1.1rem;">Email</h4>
+          <p style="color: var(--text-muted); line-height: 1.8;">
+            <i class="fa-solid fa-envelope" style="color: var(--primary); margin-right: 8px;"></i>
+            <a href="mailto:info@onsolve.com.au"
+              style="color: var(--text-muted); text-decoration: none;">info@onsolve.com.au</a>
+          </p>
+        </div>
+        <div>
+          <h4 style="color: var(--text-main); margin-bottom: 15px; font-size: 1.1rem;">Phone</h4>
+          <p style="color: var(--text-muted); line-height: 1.8;">
+            <i class="fa-solid fa-phone" style="color: var(--primary); margin-right: 8px;"></i>
+            <a href="tel:+61370347651" style="color: var(--text-muted); text-decoration: none;">(+61) 3703 476 51</a>
+          </p>
+        </div>
+      </div>
+      <div style="text-align: center; padding-top: 20px; border-top: 1px solid var(--border-color);">
+        <small>© <span id="year"></span> OnSolve. Built for Accessibility.</small>
+      </div>
     </div>
-    <small>© <span id="year"></span> Unified Support. Built for Accessibility.</small>
   </footer>
   <!-- Admin Modal -->
   <div id="adminModal"
@@ -1167,19 +1216,105 @@
         }
       );
     });
-    // 6. Search Mockup
-    function doSearch() {
+    // 6. Enhanced Search Across All Sections
+    async function doSearch() {
       const input = document.getElementById('q2');
       const results = document.getElementById('searchResults');
-      if (input.value.trim() === "") {
+      const searchTerm = input.value.trim().toLowerCase();
+
+      if (searchTerm === "") {
         results.innerHTML = "<span style='color:red'>Please enter a keyword.</span>";
         return;
       }
-      results.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Searching...`;
-      setTimeout(() => {
-        results.innerHTML = `Found 12 listings for <b>"${input.value}"</b>`;
-      }, 1000);
+
+      results.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Searching all sections...`;
+
+      try {
+        // Search across all sections
+        const sections = [
+          { name: 'Accommodation', endpoint: '/accommodation/public', page: 'accommodation.html' },
+          { name: 'Therapy', endpoint: '/therapy/public', page: 'therapy.html' },
+          { name: 'Support', endpoint: '/support/public', page: 'support.html' },
+          { name: 'Employment', endpoint: '/employment/public', page: 'employment.html' },
+          { name: 'Social', endpoint: '/social/public', page: 'social.html' },
+          { name: 'Transport', endpoint: '/transport/public', page: 'transport.html' },
+          { name: 'Assistive Tech', endpoint: '/assistive/public', page: 'assistive.html' },
+          { name: 'Early Childhood', endpoint: '/early-childhood/public', page: 'early-childhood.html' },
+          { name: 'Gardening', endpoint: '/gardening/public', page: 'gardening.html' },
+          { name: 'Cleaning', endpoint: '/cleaning/public', page: 'cleaning.html' },
+          { name: 'Plan Management', endpoint: '/plan-manage/public', page: 'plan-manage.html' }
+        ];
+
+        const searchPromises = sections.map(async section => {
+          try {
+            const res = await fetch(section.endpoint);
+            const data = await res.json();
+
+            if (data.success && data.data) {
+              // Search in various fields
+              const matches = data.data.filter(item => {
+                const searchableText = [
+                  item.title,
+                  item.name,
+                  item.location,
+                  item.description,
+                  item.jobTitle,
+                  item.activityName,
+                  item.serviceType,
+                  item.specialities,
+                  item.features
+                ].filter(Boolean).join(' ').toLowerCase();
+
+                return searchableText.includes(searchTerm);
+              });
+
+              return { section: section.name, count: matches.length, page: section.page };
+            }
+            return { section: section.name, count: 0, page: section.page };
+          } catch {
+            return { section: section.name, count: 0, page: section.page };
+          }
+        });
+
+        const searchResults = await Promise.all(searchPromises);
+        const totalResults = searchResults.reduce((sum, r) => sum + r.count, 0);
+
+        if (totalResults === 0) {
+          results.innerHTML = `
+            <div style="padding: 15px; background: rgba(239, 68, 68, 0.1); border-radius: 10px; color: var(--text-muted);">
+              <i class="fa-solid fa-search" style="color: #ef4444;"></i> No results found for "<b>${escapeHtml(input.value)}</b>"
+            </div>
+          `;
+        } else {
+          const resultsList = searchResults
+            .filter(r => r.count > 0)
+            .map(r => `
+              <div style="padding: 10px; background: rgba(79, 70, 229, 0.05); border-radius: 8px; margin-bottom: 8px; cursor: pointer; transition: 0.2s;"
+                   onclick="window.location.href='${r.page}'" 
+                   onmouseover="this.style.background='rgba(79, 70, 229, 0.1)'" 
+                   onmouseout="this.style.background='rgba(79, 70, 229, 0.05)'">
+                <div style="font-weight: 600; color: var(--primary); font-size: 0.9rem;">${r.section}</div>
+                <div style="font-size: 0.8rem; color: var(--text-muted);">${r.count} result${r.count > 1 ? 's' : ''}</div>
+              </div>
+            `).join('');
+
+          results.innerHTML = `
+            <div style="margin-bottom: 12px; font-weight: 600; color: var(--text-main);">
+              Found ${totalResults} result${totalResults > 1 ? 's' : ''} for "<span style="color: var(--primary);">${escapeHtml(input.value)}</span>"
+            </div>
+            ${resultsList}
+          `;
+        }
+      } catch (error) {
+        console.error('Search error:', error);
+        results.innerHTML = `<span style='color: #ef4444;'>Search failed. Please try again.</span>`;
+      }
     }
+
+    // Allow Enter key to trigger search in sidebar
+    document.getElementById('q2')?.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') doSearch();
+    });
     // Set Current Year
     document.getElementById('year').textContent = new Date().getFullYear();
     // 7. User Badge Display + Logout button logic
@@ -1298,7 +1433,7 @@
       if (e.key === 'Enter') searchJobs();
     });
 
-    // Load Featured Accommodations for "New Listings" section
+    // Load Featured Accommodations for "New Listings" section with images
     async function loadFeaturedAccommodations() {
       const container = document.getElementById('featuredAccom');
       if (!container) return;
@@ -1311,18 +1446,33 @@
           // Show only the 2 most recent listings
           const recentListings = data.data.slice(0, 2);
 
-          container.innerHTML = recentListings.map(listing => `
-            <div style="padding:12px; background:rgba(79,70,229,0.05); border-radius:12px; margin-bottom:10px; cursor:pointer; transition:0.2s;" 
-                 onclick="window.location.href='accommodation.html'">
-              <div style="font-weight:600; font-size:0.9rem; color:var(--text-main); margin-bottom:4px;">
-                ${escapeHtml(listing.title || 'Untitled Property')}
+          container.innerHTML = recentListings.map(listing => {
+            // Get the first photo or use a placeholder
+            const imageUrl = (listing.photos && listing.photos.length > 0)
+              ? listing.photos[0]
+              : 'https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=400&q=80';
+
+            return `
+              <div style="background:rgba(79,70,229,0.05); border-radius:12px; margin-bottom:12px; cursor:pointer; transition:0.3s; overflow:hidden; border: 1px solid rgba(79,70,229,0.1);" 
+                   onclick="window.location.href='accommodation.html'"
+                   onmouseover="this.style.transform='translateY(-3px)'; this.style.boxShadow='0 8px 20px rgba(79,70,229,0.15)'"
+                   onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none'">
+                <img src="${imageUrl}" 
+                     alt="${escapeHtml(listing.title || 'Property')}" 
+                     style="width:100%; height:120px; object-fit:cover; border-radius:12px 12px 0 0;" 
+                     onerror="this.src='https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=400&q=80'">
+                <div style="padding:12px;">
+                  <div style="font-weight:600; font-size:0.9rem; color:var(--text-main); margin-bottom:4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                    ${escapeHtml(listing.title || 'Untitled Property')}
+                  </div>
+                  <div style="font-size:0.8rem; color:var(--text-muted); display:flex; align-items:center; gap:6px;">
+                    <i class="fa-solid fa-location-dot" style="color:var(--primary);"></i>
+                    ${escapeHtml(listing.location || 'Location N/A')}
+                  </div>
+                </div>
               </div>
-              <div style="font-size:0.8rem; color:var(--text-muted); display:flex; align-items:center; gap:6px;">
-                <i class="fa-solid fa-location-dot"></i>
-                ${escapeHtml(listing.location || 'Location N/A')}
-              </div>
-            </div>
-          `).join('');
+            `;
+          }).join('');
         } else {
           // No listings available
           container.innerHTML = `
