@@ -1,482 +1,342 @@
-// subservers/employment.js
-import express from "express";
-import mongoose from "mongoose";
-import multer from "multer";
-import path from "path";
-import { fileURLToPath } from "url";
-import fs from "fs";
-import nodemailer from "nodemailer";
-import jsonwebtoken from "jsonwebtoken";
+import mongoose from 'mongoose';
+import express from 'express';
+import multer from 'multer';
+import path from 'path';
+import fs from 'fs';
+import { fileURLToPath } from 'url';
+import jsonwebtoken from 'jsonwebtoken';
 
-const router = express.Router();
-
-// ---------- NOTE ----------
-// Admin-key requirement removed so approve/reject do NOT require x-admin-key.
-// If you want to secure these endpoints later, implement JWT/session auth or
-// an admin login instead of a static header key.
-// --------------------------
-
-// create transporter (you may replace with env vars)
-const transporter = nodemailer.createTransport({
-  service: "gmail",
-  auth: {
-    user: "onsolve.com.au@gmail.com",
-    pass: "cgrayiylfrprbjgh"
-  }
-});
-
-// ---------- FILE PATH HELPERS ----------
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const UPLOAD_DIR = path.join(__dirname, "..", "public", "uploads");
 
-// ensure upload dir exists
-fs.mkdirSync(UPLOAD_DIR, { recursive: true });
+const router = express.Router();
+const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key-change-in-production";
 
-// ---------- MULTER ----------
+// ---------- SCHEMA ----------
+const EmploymentSchema = new mongoose.Schema({
+    posterEmail: { type: String, required: true },
+    employerName: { type: String, required: true },
+    registrationNumber: String,
+    bio: { type: String, required: true },
+    contactPhone: { type: String, required: true },
+    contactEmail: { type: String, required: true },
+    location: { type: String, required: true },
+    postType: { type: String, enum: ['Job Listing', 'Training Program'], default: 'Job Listing' },
+
+    // Job Specific
+    jobTitle: String,
+    industry: String,
+    workType: { type: String, enum: ['Full Time', 'Part Time'] },
+    mode: { type: String, enum: ['Online', 'Physical', 'Hybrid'] },
+    jobDescription: String,
+
+    // Program Specific
+    programName: String,
+    startDateTime: Date,
+    videoUrl: String,
+    programDescription: String,
+
+    // Media
+    profilePhoto: String, // Single URL
+    photos: [String],     // Gallery URLs
+
+    // Status
+    status: { type: String, enum: ['pending', 'approved', 'rejected'], default: 'pending' },
+    rejectionNote: String,
+
+    // Interested Users
+    interested: [{
+        name: String,
+        email: String,
+        phone: String,
+        message: String,
+        createdAt: { type: Date, default: Date.now }
+    }],
+
+    createdAt: { type: Date, default: Date.now },
+    updatedAt: { type: Date, default: Date.now }
+});
+
+const Employment = mongoose.models.Employment || mongoose.model('Employment', EmploymentSchema);
+
+// ---------- MULTER SETUP ----------
 const storage = multer.diskStorage({
-  destination: (_req, _file, cb) => cb(null, UPLOAD_DIR),
-  filename: (_req, file, cb) => {
-    const safe = `${Date.now()}-${file.originalname.replace(/\s+/g, "-")}`;
-    cb(null, safe);
-  }
+    destination: (req, file, cb) => {
+        const dir = path.join(__dirname, '../public/uploads');
+        if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+        cb(null, dir);
+    },
+    filename: (req, file, cb) => {
+        const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+        const ext = path.extname(file.originalname);
+        cb(null, 'emp-' + uniqueSuffix + ext);
+    }
 });
 const upload = multer({ storage });
 
-// ---------- MONGOOSE MODEL ----------
-const EmploymentSchema = new mongoose.Schema({
-  posterEmail: { type: String, required: true },
-  employerName: { type: String, required: true },
-  registrationNumber: String,
-  bio: { type: String, required: true },
-  contactPhone: String,
-  contactEmail: String,
-  location: String,
-  postType: { type: String, enum: ["Job Listing", "Training Program"], required: true },
+// ---------- MIDDLEWARE ----------
+const verifyToken = (req, res, next) => {
+    const authHeader = req.headers['authorization'];
+    const token = authHeader && authHeader.split(' ')[1]; // Bearer TOKEN
 
-  // Job-specific
-  jobTitle: String,
-  industry: String,
-  workType: String,
-  mode: String,
-  jobDescription: String,
+    if (!token) return res.status(401).json({ success: false, message: "Access token required" });
 
-  // Training-specific
-  programName: String,
-  startDateTime: Date,
-  videoUrl: String,
-  programDescription: String,
+    jsonwebtoken.verify(token, JWT_SECRET, (err, user) => {
+        if (err) return res.status(403).json({ success: false, message: "Invalid token" });
+        req.user = user;
+        next();
+    });
+};
 
-  photos: [String], // stored as /uploads/filename
-  status: { type: String, enum: ["pending", "approved", "rejected"], default: "pending" },
-  rejectionNote: String,
-  interested: [
-    {
-      name: String,
-      email: String,
-      phone: String,
-      message: String,
-      createdAt: { type: Date, default: Date.now }
+const isAdmin = (req, res, next) => {
+    if (req.user && (req.user.isAdmin || req.user.email === 'admin@onsolve.au')) {
+        next();
+    } else {
+        res.status(403).json({ success: false, message: "Admin access required" });
     }
-  ],
-  createdAt: { type: Date, default: Date.now },
-  updatedAt: { type: Date, default: Date.now }
-});
-const Employment = mongoose.models.Employment || mongoose.model("Employment", EmploymentSchema);
+};
 
 // ---------- ROUTES ----------
 
-// health
-router.get("/data", (req, res) => res.json({ message: "Employment backend working" }));
-
-// Middleware for authentication
-const authenticate = (req, res, next) => {
-  const authHeader = req.headers['authorization'];
-  const token = authHeader && authHeader.split(' ')[1];
-  if (!token) return res.status(401).json({ success: false, message: "Access token required" });
-
-  try {
-    const decoded = jsonwebtoken.verify(token, process.env.JWT_SECRET || "your-secret-key-change-in-production");
-    req.user = decoded;
-    next();
-  } catch (err) {
-    return res.status(403).json({ success: false, message: "Invalid token" });
-  }
-};
-
-// create a new post (JSON).
-router.post("/post", authenticate, async (req, res) => {
-  try {
-    const data = req.body;
-    const userEmail = req.user.email;
-
-    const doc = await Employment.create({
-      posterEmail: userEmail,
-      employerName: data.employerName || "",
-      registrationNumber: data.registrationNumber || "",
-      bio: data.bio || "",
-      contactPhone: data.contactPhone || "",
-      contactEmail: data.contactEmail || "",
-      location: data.location || "",
-      postType: data.postType || "Job Listing",
-
-      // Job fields
-      jobTitle: data.jobTitle || "",
-      industry: data.industry || "",
-      workType: data.workType || "",
-      mode: data.mode || "",
-      jobDescription: data.jobDescription || "",
-
-      // Training fields
-      programName: data.programName || "",
-      startDateTime: data.startDateTime || null,
-      videoUrl: data.videoUrl || "",
-      programDescription: data.programDescription || "",
-
-      photos: []
-    });
-
-    res.json({ success: true, message: "Post created (pending approval)", post: doc });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ success: false, message: "Server error" });
-  }
-});
-
-// upload photos for a post
-router.post("/:id/photo", authenticate, upload.array("photos", 1), async (req, res) => {
-  try {
-    const { id } = req.params;
-    const doc = await Employment.findById(id);
-    if (!doc) return res.status(404).json({ success: false, message: "Post not found" });
-
-    if (doc.posterEmail !== req.user.email) {
-      return res.status(403).json({ success: false, message: "Unauthorized" });
-    }
-
-    const urls = (req.files || []).map(f => `/uploads/${f.filename}`);
-    doc.photos = urls; // Only one logo
-    doc.updatedAt = new Date();
-    await doc.save();
-
-    res.json({ success: true, message: "Photo(s) uploaded", photos: doc.photos });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ success: false, message: "Upload error" });
-  }
-});
-
-// get pending posts (admin)
-router.get("/pending", authenticate, async (req, res) => {
-  if (req.user.email !== "admin@onsolve.au") return res.status(403).json({ success: false, message: "Admin access required" });
-  try {
-    const list = await Employment.find({ status: "pending" }).sort({ createdAt: -1 });
-    res.json({ success: true, data: list });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ success: false });
-  }
-});
-
-// get public (approved) posts with optional filters
-router.get("/public", async (req, res) => {
-  try {
-    const { search, location, postType, industry, workType, mode } = req.query;
-    let query = { status: "approved" };
-
-    // Text search on title, employer, description
-    if (search) {
-      const regex = new RegExp(search, 'i');
-      query.$or = [
-        { jobTitle: regex },
-        { programName: regex },
-        { employerName: regex },
-        { jobDescription: regex },
-        { programDescription: regex }
-      ];
-    }
-
-    // Exact match filters
-    if (postType) query.postType = postType;
-    if (industry) query.industry = new RegExp(industry, 'i');
-    if (workType) query.workType = workType;
-    if (mode) query.mode = mode;
-    if (location) query.location = new RegExp(location, 'i'); // Case-insensitive for location
-
-    const list = await Employment.find(query).sort({ createdAt: -1 });
-    res.json({ success: true, data: list });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ success: false });
-  }
-});
-
-// get posts by poster email
-router.get("/mine", authenticate, async (req, res) => {
-  try {
-    const email = req.user.email;
-    const list = await Employment.find({ posterEmail: email }).sort({ createdAt: -1 });
-    res.json({ success: true, data: list });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ success: false });
-  }
-});
-
-// approve a post (admin only)
-router.patch("/:id/approve", authenticate, async (req, res) => {
-  if (req.user.email !== "admin@onsolve.au") return res.status(403).json({ success: false, message: "Admin access required" });
-  try {
-    const { id } = req.params;
-    const doc = await Employment.findById(id);
-    if (!doc) return res.status(404).json({ success: false, message: "Not found" });
-
-    doc.status = "approved";
-    doc.rejectionNote = null;
-    doc.updatedAt = new Date();
-    await doc.save();
-
-    // optional email notify
+// 1. Public Get (Search & Filter)
+router.get('/public', async (req, res) => {
     try {
-      await transporter.sendMail({
-        from: "onsolve.com.au@gmail.com",
-        to: doc.posterEmail,
-        subject: "Your employment listing was approved",
-        text: `Your listing "${doc.jobTitle || doc.programName || "untitled"}" has been approved and is now public.`
-      });
-    } catch (e) {
-      console.warn("Email send failed", e.message);
-    }
+        const { search, location, postType, industry, workType, mode } = req.query;
+        let query = { status: 'approved' };
 
-    res.json({ success: true, message: "Approved", post: doc });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ success: false });
-  }
+        if (search) {
+            const regex = new RegExp(search, 'i');
+            query.$or = [
+                { jobTitle: regex },
+                { programName: regex },
+                { employerName: regex },
+                { jobDescription: regex },
+                { programDescription: regex }
+            ];
+        }
+        if (location) query.location = new RegExp(location, 'i');
+        if (postType) query.postType = postType;
+        if (industry) query.industry = new RegExp(industry, 'i');
+        if (workType) query.workType = workType;
+        if (mode) query.mode = mode;
+
+        const posts = await Employment.find(query).sort({ createdAt: -1 });
+        res.json({ success: true, data: posts });
+    } catch (err) {
+        res.status(500).json({ success: false, message: err.message });
+    }
 });
 
-// reject a post with note
-router.patch("/:id/reject", authenticate, async (req, res) => {
-  try {
-    if (req.user.email !== "admin@onsolve.au") return res.status(403).json({ success: false, message: "Admin access required" });
-    const { id } = req.params;
-    const { note } = req.body;
-    const doc = await Employment.findById(id);
-    if (!doc) return res.status(404).json({ success: false, message: "Not found" });
-
-    doc.status = "rejected";
-    doc.rejectionNote = note || "No note provided";
-    doc.updatedAt = new Date();
-    await doc.save();
-
-    // optional email
+// 2. Create Post
+router.post('/post', verifyToken, async (req, res) => {
     try {
-      await transporter.sendMail({
-        from: "onsolve.com.au@gmail.com",
-        to: doc.posterEmail,
-        subject: "Your employment listing was rejected",
-        text: `Your listing "${doc.jobTitle || doc.programName || "untitled"}" has been rejected. Note from admin: ${doc.rejectionNote}`
-      });
-    } catch (e) {
-      console.warn("Email send failed", e.message);
+        const newPost = new Employment({
+            ...req.body,
+            posterEmail: req.user.email, // Enforce poster email from token
+            status: 'pending'
+        });
+        await newPost.save();
+        res.json({ success: true, post: newPost });
+    } catch (err) {
+        res.status(400).json({ success: false, message: err.message });
     }
-
-    res.json({ success: true, message: "Rejected", post: doc });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ success: false });
-  }
 });
 
-// edit a post (poster can edit their own post)
-router.patch("/:id", authenticate, async (req, res) => {
-  try {
-    const { id } = req.params;
-    const body = req.body;
-    const doc = await Employment.findById(id);
-    if (!doc) return res.status(404).json({ success: false, message: "Not found" });
-    if (doc.posterEmail !== req.user.email) {
-      return res.status(403).json({ success: false, message: "Unauthorized" });
-    }
-
-    // allow edit only if it's the poster
-    const allowed = [
-      "employerName","registrationNumber","bio","contactPhone","contactEmail","location",
-      "postType","jobTitle","industry","workType","mode","jobDescription",
-      "programName","startDateTime","videoUrl","programDescription"
-    ];
-    for (const key of allowed) {
-      if (body[key] !== undefined) doc[key] = body[key];
-    }
-    // if editing after rejection, set back to pending for re-review
-    if (doc.status === "rejected") doc.status = "pending";
-    doc.updatedAt = new Date();
-    await doc.save();
-    res.json({ success: true, message: "Updated", post: doc });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ success: false });
-  }
-});
-
-// delete a post (poster or admin)
-router.delete("/:id", authenticate, async (req, res) => {
-  try {
-    const { id } = req.params;
-    const doc = await Employment.findById(id);
-    if (!doc) return res.status(404).json({ success: false, message: "Not found" });
-
-    // Allow deletion if it's the poster or an admin
-    if (doc.posterEmail !== req.user.email && req.user.email !== "admin@onsolve.au") {
-        return res.status(403).json({ success: false, message: "Unauthorized" });
-    }
-
-    // remove photo files
-    for (const p of doc.photos || []) {
-      const filename = path.basename(p);
-      const full = path.join(UPLOAD_DIR, filename);
-      try { await fs.unlink(full); } catch (_) {}
-    }
-    await Employment.findByIdAndDelete(id);
-    res.json({ success: true, message: "Deleted" });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ success: false, message: "Server error" });
-  }
-});
-
-// delete a specific photo from a post
-router.delete("/:id/photo", authenticate, async (req, res) => {
-  try {
-    const { id } = req.params;
-    const { photoUrl } = req.body;
-    if (!photoUrl) return res.status(400).json({ success: false, message: "photoUrl required" });
-
-    const doc = await Employment.findById(id);
-    if (!doc) return res.status(404).json({ success: false, message: "Post not found" });
-
-    // Allow deletion if it's the poster or an admin
-    if (doc.posterEmail !== req.user.email && req.user.email !== "admin@onsolve.au") {
-        return res.status(403).json({ success: false, message: "Unauthorized" });
-    }
-
-    // Remove from array
-    doc.photos = doc.photos.filter(p => p !== photoUrl);
-    doc.updatedAt = new Date();
-    await doc.save();
-
-    // Delete physical file
-    const filename = path.basename(photoUrl);
-    const full = path.join(UPLOAD_DIR, filename);
-    try { await fs.unlink(full); } catch (e) { console.warn("File delete failed:", e.message); }
-
-    res.json({ success: true, message: "Photo deleted", photos: doc.photos });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ success: false, message: "Server error" });
-  }
-});
-
-// admin edit post (full edit capability)
-router.patch("/:id/admin-edit", authenticate, async (req, res) => {
-  try {
-    if (req.user.email !== "admin@onsolve.au") return res.status(403).json({ success: false, message: "Admin access required" });
-    const { id } = req.params;
-    const body = req.body;
-    const doc = await Employment.findById(id);
-    if (!doc) return res.status(404).json({ success: false, message: "Not found" });
-
-    // Admin can edit any field
-    const allowed = [
-      "employerName","registrationNumber","bio","contactPhone","contactEmail","location",
-      "postType","jobTitle","industry","workType","mode","jobDescription",
-      "programName","startDateTime","videoUrl","programDescription","status","rejectionNote"
-    ];
-    for (const key of allowed) {
-      if (body[key] !== undefined) doc[key] = body[key];
-    }
-    doc.updatedAt = new Date();
-    await doc.save();
-    res.json({ success: true, message: "Updated by admin", post: doc });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ success: false, message: "Server error" });
-  }
-});
-
-// get interested users for a post (poster or admin)
-router.get("/:id/interested", authenticate, async (req, res) => {
-  try {
-    const { id } = req.params;
-    const doc = await Employment.findById(id);
-    if (!doc) return res.status(404).json({ success: false, message: "Not found" });
-
-    // Only poster or admin can view interested users
-    if (doc.posterEmail !== req.user.email && req.user.email !== "admin@onsolve.au") {
-        return res.status(403).json({ success: false, message: "Unauthorized" });
-    }
-
-    res.json({ success: true, data: doc.interested || [] });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ success: false, message: "Server error" });
-  }
-});
-
-// get all posts (admin only - for management)
-router.get("/admin/all", authenticate, async (req, res) => {
-    if (req.user.email !== "admin@onsolve.au") return res.status(403).json({ success: false, message: "Admin access required" });
-  try {
-    const list = await Employment.find({}).sort({ createdAt: -1 });
-    res.json({ success: true, data: list });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ success: false, message: "Server error" });
-  }
-});
-
-// express interest on a post (public)
-router.post("/:id/interest", async (req, res) => {
-  try {
-    const { id } = req.params;
-    const { name, email, phone, message } = req.body;
-    if (!name || (!email && !phone)) return res.status(400).json({ success: false, message: "Provide name and email or phone" });
-
-    const doc = await Employment.findById(id);
-    if (!doc) return res.status(404).json({ success: false, message: "Post not found" });
-
-    const entry = { name, email, phone, message };
-    doc.interested.push(entry);
-    await doc.save();
-
-    // notify poster by email (best-effort)
+// 3. Upload Photos
+router.post('/:id/upload', verifyToken, upload.fields([{ name: 'profilePhoto', maxCount: 1 }, { name: 'photos', maxCount: 10 }]), async (req, res) => {
     try {
-      const mailText = `Someone is interested in your listing "${doc.jobTitle || doc.programName || "untitled"}"\n\nName: ${name}\nEmail: ${email || "N/A"}\nPhone: ${phone || "N/A"}\nMessage: ${message || ""}`;
-      await transporter.sendMail({
-        from: "onsolve.com.au@gmail.com",
-        to: doc.posterEmail,
-        subject: `Interest in your listing "${doc.jobTitle || doc.programName || "untitled"}"`,
-        text: mailText
-      });
-    } catch (e) { console.warn("Email error", e.message); }
+        const post = await Employment.findById(req.params.id);
+        if (!post) return res.status(404).json({ success: false, message: "Post not found" });
 
-    res.json({ success: true, message: "Interest registered" });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ success: false });
-  }
+        // Check ownership
+        if (post.posterEmail !== req.user.email && !req.user.isAdmin) {
+            return res.status(403).json({ success: false, message: "Unauthorized" });
+        }
+
+        if (req.files['profilePhoto']) {
+            post.profilePhoto = `/uploads/${req.files['profilePhoto'][0].filename}`;
+        }
+
+        if (req.files['photos']) {
+            const newPhotos = req.files['photos'].map(f => `/uploads/${f.filename}`);
+            post.photos = [...(post.photos || []), ...newPhotos];
+        }
+
+        await post.save();
+        res.json({ success: true, data: post });
+    } catch (err) {
+        res.status(500).json({ success: false, message: err.message });
+    }
 });
 
-// get single post
-router.get("/:id", async (req, res) => {
-  try {
-    const doc = await Employment.findById(req.params.id);
-    if (!doc) return res.status(404).json({ success: false, message: "Not found" });
-    res.json({ success: true, data: doc });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ success: false });
-  }
+// 4. Get My Posts
+router.get('/mine', verifyToken, async (req, res) => {
+    try {
+        const posts = await Employment.find({ posterEmail: req.user.email }).sort({ createdAt: -1 });
+        res.json({ success: true, data: posts });
+    } catch (err) {
+        res.status(500).json({ success: false, message: err.message });
+    }
+});
+
+// 5. Get Single Post
+router.get('/:id', async (req, res) => {
+    try {
+        const post = await Employment.findById(req.params.id);
+        if (!post) return res.status(404).json({ success: false, message: "Post not found" });
+        res.json({ success: true, data: post });
+    } catch (err) {
+        res.status(500).json({ success: false, message: err.message });
+    }
+});
+
+// 6. Update Post
+router.patch('/:id', verifyToken, async (req, res) => {
+    try {
+        const post = await Employment.findById(req.params.id);
+        if (!post) return res.status(404).json({ success: false, message: "Post not found" });
+
+        if (post.posterEmail !== req.user.email && !req.user.isAdmin) {
+            return res.status(403).json({ success: false, message: "Unauthorized" });
+        }
+
+        // Update fields
+        Object.assign(post, req.body);
+        post.updatedAt = Date.now();
+
+        // If user edits, set to pending if it was approved
+        if (post.status === 'approved' && !req.user.isAdmin) {
+            post.status = 'pending';
+        }
+
+        await post.save();
+        res.json({ success: true, data: post });
+    } catch (err) {
+        res.status(500).json({ success: false, message: err.message });
+    }
+});
+
+// 7. Delete Post
+router.delete('/:id', verifyToken, async (req, res) => {
+    try {
+        const post = await Employment.findById(req.params.id);
+        if (!post) return res.status(404).json({ success: false, message: "Post not found" });
+
+        if (post.posterEmail !== req.user.email && !req.user.isAdmin) {
+            return res.status(403).json({ success: false, message: "Unauthorized" });
+        }
+
+        await Employment.findByIdAndDelete(req.params.id);
+        res.json({ success: true, message: "Post deleted" });
+    } catch (err) {
+        res.status(500).json({ success: false, message: err.message });
+    }
+});
+
+// 8. Delete Photo
+router.delete('/:id/photo', verifyToken, async (req, res) => {
+    try {
+        const { photoUrl } = req.body;
+        const post = await Employment.findById(req.params.id);
+        if (!post) return res.status(404).json({ success: false, message: "Post not found" });
+
+        if (post.posterEmail !== req.user.email && !req.user.isAdmin) {
+            return res.status(403).json({ success: false, message: "Unauthorized" });
+        }
+
+        if (post.photos) {
+            post.photos = post.photos.filter(p => p !== photoUrl);
+        }
+        await post.save();
+        res.json({ success: true, data: post });
+    } catch (err) {
+        res.status(500).json({ success: false, message: err.message });
+    }
+});
+
+// 9. Express Interest
+router.post('/:id/interest', async (req, res) => {
+    try {
+        const { name, email, phone, message } = req.body;
+        const post = await Employment.findById(req.params.id);
+        if (!post) return res.status(404).json({ success: false, message: "Post not found" });
+
+        if (!post.interested) post.interested = [];
+        post.interested.push({ name, email, phone, message });
+        await post.save();
+        res.json({ success: true, message: "Interest sent" });
+    } catch (err) {
+        res.status(500).json({ success: false, message: err.message });
+    }
+});
+
+// 10. Get Interested Users (Owner/Admin only)
+router.get('/:id/interested', verifyToken, async (req, res) => {
+    try {
+        const post = await Employment.findById(req.params.id);
+        if (!post) return res.status(404).json({ success: false, message: "Post not found" });
+
+        if (post.posterEmail !== req.user.email && !req.user.isAdmin) {
+            return res.status(403).json({ success: false, message: "Unauthorized" });
+        }
+
+        res.json({ success: true, data: post.interested || [] });
+    } catch (err) {
+        res.status(500).json({ success: false, message: err.message });
+    }
+});
+
+// ---------- ADMIN ROUTES ----------
+
+// 11. Get All Posts (Admin)
+router.get('/admin/all', verifyToken, isAdmin, async (req, res) => {
+    try {
+        const posts = await Employment.find().sort({ createdAt: -1 });
+        res.json({ success: true, data: posts });
+    } catch (err) {
+        res.status(500).json({ success: false, message: err.message });
+    }
+});
+
+// 12. Approve Post
+router.patch('/:id/approve', verifyToken, isAdmin, async (req, res) => {
+    try {
+        const post = await Employment.findByIdAndUpdate(req.params.id, { status: 'approved', rejectionNote: null }, { new: true });
+        res.json({ success: true, data: post });
+    } catch (err) {
+        res.status(500).json({ success: false, message: err.message });
+    }
+});
+
+// 13. Reject Post
+router.patch('/:id/reject', verifyToken, isAdmin, async (req, res) => {
+    try {
+        const { note } = req.body;
+        const post = await Employment.findByIdAndUpdate(req.params.id, { status: 'rejected', rejectionNote: note }, { new: true });
+        res.json({ success: true, data: post });
+    } catch (err) {
+        res.status(500).json({ success: false, message: err.message });
+    }
+});
+
+// 14. Admin Edit
+router.patch('/:id/admin-edit', verifyToken, isAdmin, async (req, res) => {
+    try {
+        const post = await Employment.findByIdAndUpdate(req.params.id, req.body, { new: true });
+        res.json({ success: true, data: post });
+    } catch (err) {
+        res.status(500).json({ success: false, message: err.message });
+    }
+});
+
+// 15. Get Pending Posts (Admin/Fallback)
+router.get('/pending', verifyToken, isAdmin, async (req, res) => {
+    try {
+        const posts = await Employment.find({ status: 'pending' }).sort({ createdAt: -1 });
+        res.json({ success: true, data: posts });
+    } catch (err) {
+        res.status(500).json({ success: false, message: err.message });
+    }
 });
 
 export default router;

@@ -9,32 +9,38 @@
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
   <style>
+    /* ---------- THEME VARIABLES ---------- */
     :root {
       --primary: #4f46e5;
       --accent: #ec4899;
       --gradient: linear-gradient(135deg, var(--primary), var(--accent));
+
       --bg-body: #f8fafc;
-      --bg-card: rgba(255, 255, 255, 0.88);
-      --bg-glass: rgba(255, 255, 255, 0.95);
+      --bg-card: rgba(255, 255, 255, 0.85);
+      --bg-glass: rgba(255, 255, 255, 0.9);
+
       --text-main: #0f172a;
       --text-muted: #64748b;
       --border: 1px solid rgba(0, 0, 0, 0.08);
-      --radius: 24px;
-      --shadow: 0 12px 45px -10px rgba(0, 0, 0, 0.1);
+
+      --radius: 20px;
+      --shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.08);
       --font: 'Outfit', sans-serif;
     }
 
     [data-theme="dark"] {
       --bg-body: #0f172a;
-      --bg-card: rgba(30, 41, 59, 0.8);
-      --bg-glass: rgba(15, 23, 42, 0.95);
+      --bg-card: rgba(30, 41, 59, 0.7);
+      --bg-glass: rgba(15, 23, 42, 0.9);
       --text-main: #f1f5f9;
       --text-muted: #94a3b8;
-      --border: 1px solid rgba(255, 255, 255, 0.1);
-      --shadow: 0 18px 50px -8px rgba(0, 0, 0, 0.5);
+      --border: 1px solid rgba(255, 255, 255, 0.08);
+      --shadow: 0 15px 40px -5px rgba(0, 0, 0, 0.4);
     }
 
+    /* ---------- RESET & BASE ---------- */
     * {
       box-sizing: border-box;
       margin: 0;
@@ -46,116 +52,120 @@
       background: var(--bg-body);
       color: var(--text-main);
       line-height: 1.6;
-      padding-bottom: 80px;
+      padding-bottom: 60px;
     }
 
+    /* ---------- LAYOUT ---------- */
     .container {
-      max-width: 1280px;
+      max-width: 1200px;
       margin: 0 auto;
       padding: 20px 5vw;
     }
 
+    /* ---------- HEADER ---------- */
     .page-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 36px;
-      padding-bottom: 24px;
+      margin-bottom: 30px;
+      padding-bottom: 20px;
       border-bottom: var(--border);
       flex-wrap: wrap;
       gap: 20px;
     }
 
     .page-title h1 {
-      font-size: 2.5rem;
+      font-size: 2rem;
       background: var(--gradient);
       -webkit-background-clip: text;
+      background-clip: text;
       color: transparent;
       font-weight: 700;
     }
 
     .page-title p {
       color: var(--text-muted);
-      font-size: 1.12rem;
-      margin-top: 10px;
+      font-size: 1rem;
     }
 
+    /* Buttons */
     .btn-primary {
       background: var(--gradient);
       color: white;
       border: none;
-      padding: 14px 30px;
+      padding: 12px 24px;
       border-radius: 50px;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 10px;
-      box-shadow: 0 6px 22px rgba(236, 72, 153, 0.35);
-      transition: all 0.3s;
+      gap: 8px;
+      box-shadow: 0 4px 15px rgba(236, 72, 153, 0.3);
+      transition: 0.3s;
       text-decoration: none;
-      font-size: 1rem;
+      font-size: 0.95rem;
     }
 
     .btn-primary:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 12px 32px rgba(236, 72, 153, 0.45);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(236, 72, 153, 0.4);
     }
 
     .btn-ghost {
       background: transparent;
-      border: 1.5px solid var(--text-muted);
+      border: 1px solid var(--text-muted);
       color: var(--text-muted);
-      padding: 12px 26px;
+      padding: 10px 20px;
       border-radius: 50px;
       cursor: pointer;
       transition: 0.3s;
-      font-weight: 500;
     }
 
     .btn-ghost:hover {
       border-color: var(--primary);
       color: var(--primary);
-      background: rgba(79, 70, 229, 0.08);
+      background: rgba(79, 70, 229, 0.05);
     }
 
+    /* ---------- GRID LAYOUT ---------- */
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
-      gap: 32px;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 25px;
     }
 
+    /* Card Styles */
     .card {
       background: var(--bg-card);
-      backdrop-filter: blur(14px);
+      backdrop-filter: blur(12px);
       border: var(--border);
       border-radius: var(--radius);
       overflow: hidden;
       box-shadow: var(--shadow);
-      transition: all 0.4s ease;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
       display: flex;
       flex-direction: column;
     }
 
     .card:hover {
-      transform: translateY(-10px);
-      box-shadow: 0 22px 45px rgba(0, 0, 0, 0.16);
+      transform: translateY(-5px);
+      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.12);
     }
 
     .card-header {
-      padding: 20px 28px 0;
+      padding: 24px 24px 0;
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: 15px;
     }
 
     .logo-wrapper {
-      width: 70px;
-      height: 70px;
-      border-radius: 16px;
+      width: 60px;
+      height: 60px;
+      border-radius: 12px;
       overflow: hidden;
       background: white;
-      border: 3px solid rgba(79, 70, 229, 0.15);
+      border: 1px solid rgba(0, 0, 0, 0.1);
       flex-shrink: 0;
       display: flex;
       align-items: center;
@@ -165,105 +175,80 @@
     .logo-wrapper img {
       width: 100%;
       height: 100%;
-      object-fit: contain;
+      object-fit: cover;
     }
 
     .logo-placeholder {
       background: var(--gradient);
       color: white;
-      font-size: 1.8rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      font-size: 1.5rem;
     }
 
     .card-body {
-      padding: 0 28px 28px;
+      padding: 24px;
       flex-grow: 1;
       display: flex;
       flex-direction: column;
     }
 
-    .post-type-badge {
-      align-self: flex-start;
-      padding: 6px 16px;
-      border-radius: 30px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      margin-bottom: 12px;
-    }
-
-    .job-badge {
-      background: rgba(34, 197, 94, 0.15);
-      color: #16a34a;
-    }
-
-    .training-badge {
-      background: rgba(168, 85, 247, 0.15);
-      color: #a855f7;
-    }
-
     .card-title {
-      font-size: 1.45rem;
+      font-size: 1.25rem;
       font-weight: 700;
-      margin-bottom: 10px;
+      margin-bottom: 5px;
       color: var(--text-main);
+      line-height: 1.3;
     }
 
     .card-subtitle {
-      font-size: 1.05rem;
+      font-size: 0.95rem;
       color: var(--primary);
-      margin-bottom: 12px;
       font-weight: 600;
+      margin-bottom: 10px;
     }
 
     .card-location {
-      font-size: 0.98rem;
+      font-size: 0.9rem;
       color: var(--text-muted);
-      margin-bottom: 16px;
+      margin-bottom: 15px;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
 
+    /* Badges */
     .tags {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 18px;
+      gap: 8px;
+      margin-bottom: 15px;
     }
 
     .tag {
-      font-size: 0.78rem;
-      padding: 6px 14px;
-      border-radius: 30px;
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 20px;
       font-weight: 600;
-      background: rgba(79, 70, 229, 0.12);
+      background: rgba(79, 70, 229, 0.1);
       color: var(--primary);
     }
 
-    .tag.fulltime {
-      background: rgba(34, 197, 94, 0.15);
-      color: #16a34a;
+    .tag.green {
+      background: rgba(16, 185, 129, 0.1);
+      color: #10b981;
     }
 
-    .tag.parttime {
-      background: rgba(251, 146, 60, 0.15);
-      color: #ea580c;
-    }
-
-    .tag.remote {
-      background: rgba(59, 130, 246, 0.15);
-      color: #2563eb;
+    .tag.orange {
+      background: rgba(245, 158, 11, 0.1);
+      color: #f59e0b;
     }
 
     .card-desc {
-      font-size: 0.96rem;
+      font-size: 0.9rem;
       color: var(--text-muted);
-      margin-bottom: 22px;
-      flex-grow: 1;
+      margin-bottom: 20px;
       display: -webkit-box;
-      -webkit-line-clamp: 4;
+      -webkit-line-clamp: 3;
+      line-clamp: 3;
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
@@ -271,18 +256,18 @@
     .card-actions {
       margin-top: auto;
       display: flex;
-      gap: 14px;
+      gap: 10px;
     }
 
     .btn-sm {
-      padding: 11px 22px;
-      border-radius: 12px;
-      font-size: 0.92rem;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.9rem;
       font-weight: 600;
       cursor: pointer;
       border: none;
       flex: 1;
-      transition: 0.25s;
+      transition: 0.2s;
     }
 
     .btn-action {
@@ -291,12 +276,12 @@
     }
 
     .btn-action:hover {
-      opacity: 0.92;
+      opacity: 0.9;
     }
 
     .btn-outline {
       background: transparent;
-      border: 1.5px solid var(--border);
+      border: 1px solid var(--border);
       color: var(--text-main);
     }
 
@@ -306,17 +291,18 @@
       color: var(--primary);
     }
 
+    /* ---------- MODAL ---------- */
     .modal {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.72);
-      backdrop-filter: blur(10px);
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(5px);
       display: none;
       align-items: center;
       justify-content: center;
       z-index: 2000;
       opacity: 0;
-      transition: opacity 0.4s;
+      transition: opacity 0.3s;
     }
 
     .modal.show {
@@ -327,13 +313,13 @@
     .modal-box {
       background: var(--bg-glass);
       width: 90%;
-      max-width: 560px;
-      padding: 38px;
-      border-radius: 30px;
+      max-width: 550px;
+      padding: 30px;
+      border-radius: 24px;
       border: var(--border);
-      box-shadow: 0 35px 80px rgba(0, 0, 0, 0.32);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
       transform: scale(0.9);
-      transition: transform 0.45s ease;
+      transition: transform 0.3s;
     }
 
     .modal.show .modal-box {
@@ -341,40 +327,43 @@
     }
 
     .form-group {
-      margin-bottom: 20px;
+      margin-bottom: 15px;
     }
 
     .form-group label {
       display: block;
-      font-size: 0.96rem;
+      font-size: 0.9rem;
       font-weight: 500;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
       color: var(--text-main);
     }
 
     input,
-    textarea {
+    textarea,
+    select {
       width: 100%;
-      padding: 15px;
-      border-radius: 16px;
-      border: 1.5px solid rgba(0, 0, 0, 0.12);
-      background: rgba(255, 255, 255, 0.6);
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(0, 0, 0, 0.1);
+      background: rgba(255, 255, 255, 0.5);
       font-family: var(--font);
-      transition: all 0.3s;
+      transition: 0.3s;
     }
 
     input:focus,
-    textarea:focus {
+    textarea:focus,
+    select:focus {
       border-color: var(--primary);
       outline: none;
       background: #fff;
     }
 
+    /* ---------- ALERTS & LOADING ---------- */
     .alert {
-      padding: 16px;
-      border-radius: 14px;
-      margin-top: 14px;
-      font-size: 0.96rem;
+      padding: 12px;
+      border-radius: 12px;
+      margin-top: 10px;
+      font-size: 0.9rem;
       text-align: center;
     }
 
@@ -390,36 +379,26 @@
 
     .loading-state {
       text-align: center;
-      padding: 90px;
+      padding: 60px;
       color: var(--text-muted);
     }
 
     .spinner {
-      font-size: 2.8rem;
+      font-size: 2rem;
       color: var(--primary);
-      margin-bottom: 18px;
-      animation: spin 1s linear infinite;
+      margin-bottom: 10px;
     }
 
-    @keyframes spin {
-      from {
-        transform: rotate(0deg);
-      }
-
-      to {
-        transform: rotate(360deg);
-      }
-    }
-
+    /* ---------- NAV BACK BUTTON ---------- */
     .nav-back {
       position: absolute;
       top: 20px;
       left: 5vw;
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       color: var(--text-muted);
-      font-size: 0.96rem;
+      font-size: 0.9rem;
       font-weight: 500;
       text-decoration: none;
     }
@@ -428,20 +407,43 @@
       color: var(--primary);
     }
 
+    /* Gallery Grid in Details */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    .gallery-img {
+      width: 100%;
+      height: 80px;
+      object-fit: cover;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .gallery-img:hover {
+      transform: scale(1.05);
+    }
+
+    /* Responsive */
     @media (max-width: 768px) {
       .page-header {
         flex-direction: column;
         align-items: flex-start;
+        gap: 15px;
       }
 
       .nav-back {
         position: relative;
         top: 0;
         left: 0;
-        margin-bottom: 16px;
+        margin-bottom: 15px;
       }
 
-      .grid {
+      .filters-grid {
         grid-template-columns: 1fr;
       }
     }
@@ -449,19 +451,20 @@
 </head>
 
 <body>
+
   <div class="container">
-    <a href="main.html" class="nav-back">Back to Dashboard</a>
+
+    <a href="main.html" class="nav-back"><i class="fa-solid fa-arrow-left"></i> Back to Dashboard</a>
 
     <header class="page-header" style="margin-top: 20px;">
       <div class="page-title">
-        <h1>Jobs & Training</h1>
-        <p>Find inclusive employment and skill-building programs for people with disability</p>
+        <h1><i class="fa-solid fa-briefcase" style="color:var(--primary); margin-right:10px;"></i> Jobs & Training</h1>
+        <p>Find inclusive employment and skill-building programs.</p>
       </div>
-      <div style="display:flex; gap:14px;">
-        <button id="refreshBtn" class="btn-ghost">Refresh</button>
-        <a href="/postpage/employmentpost.html" class="btn-primary">
-          Post Job / Program
-        </a>
+      <div style="display:flex; gap:12px;">
+        <button id="refreshBtn" class="btn-ghost"><i class="fa-solid fa-rotate-right"></i> Refresh</button>
+        <a href="/postpage/employmentpost.html" class="btn-primary"><i class="fa-solid fa-plus"></i> Post
+          Opportunity</a>
       </div>
     </header>
 
@@ -469,109 +472,113 @@
     <div class="filters-section"
       style="background: var(--bg-glass); backdrop-filter: blur(12px); border: var(--border); border-radius: var(--radius); padding: 24px; margin-bottom: 30px; box-shadow: var(--shadow);">
       <h3 style="margin-bottom: 20px; font-size: 1.25rem; font-weight: 600; color: var(--text-main);">Search & Filter
-        Opportunities</h3>
+      </h3>
       <div class="filters-grid"
-        style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; align-items: end;">
-        <div class="filter-group">
-          <label for="searchInput"
-            style="display: block; font-size: 0.9rem; font-weight: 500; margin-bottom: 6px; color: var(--text-main);">Search</label>
-          <input type="text" id="searchInput" placeholder="Search title, employer, description..."
-            style="width: 100%; padding: 12px; border-radius: 12px; border: 1px solid rgba(0,0,0,0.1); background: rgba(255,255,255,0.5); font-family: var(--font); transition: 0.3s;">
+        style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; align-items: end;">
+
+        <div class="form-group" style="margin-bottom:0">
+          <label>Search</label>
+          <input type="text" id="searchInput" placeholder="Title, employer...">
         </div>
-        <div class="filter-group">
-          <label for="locationFilter"
-            style="display: block; font-size: 0.9rem; font-weight: 500; margin-bottom: 6px; color: var(--text-main);">Location</label>
-          <input type="text" id="locationFilter" placeholder="e.g., Sydney, Melbourne..."
-            style="width: 100%; padding: 12px; border-radius: 12px; border: 1px solid rgba(0,0,0,0.1); background: rgba(255,255,255,0.5); font-family: var(--font); transition: 0.3s;">
+        <div class="form-group" style="margin-bottom:0">
+          <label>Location</label>
+          <input type="text" id="locationFilter" placeholder="Suburb, city...">
         </div>
-        <div class="filter-group">
-          <label for="postTypeFilter"
-            style="display: block; font-size: 0.9rem; font-weight: 500; margin-bottom: 6px; color: var(--text-main);">Post
-            Type</label>
-          <select id="postTypeFilter"
-            style="width: 100%; padding: 12px; border-radius: 12px; border: 1px solid rgba(0,0,0,0.1); background: rgba(255,255,255,0.5); font-family: var(--font); transition: 0.3s;">
+        <div class="form-group" style="margin-bottom:0">
+          <label>Type</label>
+          <select id="postTypeFilter">
             <option value="">All Types</option>
             <option value="Job Listing">Job Listing</option>
             <option value="Training Program">Training Program</option>
           </select>
         </div>
-        <div class="filter-group">
-          <label for="industryFilter"
-            style="display: block; font-size: 0.9rem; font-weight: 500; margin-bottom: 6px; color: var(--text-main);">Industry</label>
-          <input type="text" id="industryFilter" placeholder="e.g., Disability Services..."
-            style="width: 100%; padding: 12px; border-radius: 12px; border: 1px solid rgba(0,0,0,0.1); background: rgba(255,255,255,0.5); font-family: var(--font); transition: 0.3s;">
+        <div class="form-group" style="margin-bottom:0">
+          <label>Industry</label>
+          <input type="text" id="industryFilter" placeholder="e.g. Retail">
         </div>
-        <div class="filter-group">
-          <label for="workTypeFilter"
-            style="display: block; font-size: 0.9rem; font-weight: 500; margin-bottom: 6px; color: var(--text-main);">Work
-            Type</label>
-          <select id="workTypeFilter"
-            style="width: 100%; padding: 12px; border-radius: 12px; border: 1px solid rgba(0,0,0,0.1); background: rgba(255,255,255,0.5); font-family: var(--font); transition: 0.3s;">
+        <div class="form-group" style="margin-bottom:0">
+          <label>Work Type</label>
+          <select id="workTypeFilter">
             <option value="">Any</option>
-            <option value="Full-time">Full-time</option>
-            <option value="Part-time">Part-time</option>
+            <option value="Full Time">Full Time</option>
+            <option value="Part Time">Part Time</option>
           </select>
         </div>
-        <div class="filter-group">
-          <label for="modeFilter"
-            style="display: block; font-size: 0.9rem; font-weight: 500; margin-bottom: 6px; color: var(--text-main);">Mode</label>
-          <select id="modeFilter"
-            style="width: 100%; padding: 12px; border-radius: 12px; border: 1px solid rgba(0,0,0,0.1); background: rgba(255,255,255,0.5); font-family: var(--font); transition: 0.3s;">
+        <div class="form-group" style="margin-bottom:0">
+          <label>Mode</label>
+          <select id="modeFilter">
             <option value="">Any</option>
             <option value="Online">Online</option>
             <option value="Physical">Physical</option>
             <option value="Hybrid">Hybrid</option>
           </select>
         </div>
-        <div class="filter-group" style="display: flex; gap: 8px; align-items: end;">
-          <button id="applyFilters" class="btn-primary" style="flex: 1; padding: 12px 16px; font-size: 0.9rem;">Apply
-            Filters</button>
-          <button id="clearFilters" class="btn-ghost" style="padding: 12px 16px; font-size: 0.9rem;">Clear</button>
+
+        <div style="display: flex; gap: 8px;">
+          <button id="applyFilters" class="btn-primary" style="flex: 1; padding: 12px;">Apply</button>
+          <button id="clearFilters" class="btn-ghost" style="padding: 12px;">Clear</button>
         </div>
       </div>
     </div>
 
     <div id="loadingState" class="loading-state">
-      <div class="spinner"><i class="fa-solid fa-briefcase"></i></div>
+      <i class="fa-solid fa-circle-notch fa-spin spinner"></i>
       <p>Loading opportunities...</p>
     </div>
 
     <div id="emptyState" class="loading-state" style="display:none">
-      <i class="fa-solid fa-user-tie" style="font-size:4.2rem; margin-bottom:22px; opacity:0.3"></i>
-      <h3>No Jobs or Training Programs Yet</h3>
-      <p>Be the first to create inclusive opportunities!</p>
+      <i class="fa-solid fa-folder-open" style="font-size:3rem; margin-bottom:15px; opacity:0.3"></i>
+      <h3>No Opportunities Found</h3>
+      <p>Be the first to post a job or training program!</p>
       <br>
-      <a href="/postpage/employmentpost.html" class="btn-primary">Post an Opportunity</a>
+      <a href="/postpage/employmentpost.html" class="btn-primary">Post Opportunity</a>
     </div>
 
     <div id="grid" class="grid"></div>
+
   </div>
 
   <!-- Interest Modal -->
   <div id="modal" class="modal">
     <div class="modal-box">
-      <h3 style="margin-bottom:8px; font-size:1.55rem;">Express Interest</h3>
-      <p id="modalTitle" style="color:var(--text-muted); font-size:1rem; margin-bottom:26px;">Loading opportunity...</p>
+      <h3 style="margin-bottom:5px; font-size:1.4rem;">Express Interest</h3>
+      <p id="modalTitle" style="color:var(--text-muted); font-size:0.9rem; margin-bottom:20px;">Loading...</p>
+
       <div class="form-group">
         <label>Your Name</label>
         <input id="i_name" placeholder="Full Name" />
       </div>
+
       <div class="form-group">
-        <label>Email Address</label>
-        <input id="i_email" type="email" placeholder="you@example.com" />
+        <label>Contact Email</label>
+        <input id="i_email" type="email" placeholder="email@example.com" />
       </div>
+
       <div class="form-group">
         <label>Phone Number</label>
         <input id="i_phone" type="tel" placeholder="0400 000 000" />
       </div>
+
       <div class="form-group">
         <label>Message (Optional)</label>
-        <textarea id="i_message" rows="4" placeholder="I'm interested in this opportunity because..."></textarea>
+        <textarea id="i_message" rows="3" placeholder="I'm interested in this opportunity because..."></textarea>
       </div>
+
       <div id="modalStatus"></div>
-      <div style="display:flex; gap:16px; margin-top:26px;">
+
+      <div style="display:flex; gap:10px; margin-top:20px;">
         <button id="sendInterest" class="btn-primary" style="flex:1; justify-content:center;">Send Application</button>
-        <button id="closeModal" class="btn-ghost" style="flex:1;">Cancel</button>
+        <button id="closeModal" class="btn-ghost" style="flex:1; text-align:center;">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Details Modal -->
+  <div id="detailsModal" class="modal">
+    <div class="modal-box" style="max-width: 700px;">
+      <div id="detailsContent"></div>
+      <div style="margin-top:20px; text-align:right;">
+        <button id="closeDetailsModal" class="btn-ghost">Close</button>
       </div>
     </div>
   </div>
@@ -579,17 +586,21 @@
   <script>
     const API_BASE = "/employment";
     let currentPostId = null;
+    let allPosts = [];
 
+    // Load Posts
     async function loadOpportunities(filters = {}) {
       const loading = document.getElementById("loadingState");
       const empty = document.getElementById("emptyState");
       const grid = document.getElementById("grid");
+
       loading.style.display = "block";
       empty.style.display = "none";
       grid.innerHTML = "";
 
+      console.log("Fetching opportunities with filters:", filters);
+
       try {
-        // Build query string from filters
         const params = new URLSearchParams();
         if (filters.search) params.append('search', filters.search);
         if (filters.location) params.append('location', filters.location);
@@ -598,89 +609,198 @@
         if (filters.workType) params.append('workType', filters.workType);
         if (filters.mode) params.append('mode', filters.mode);
 
-        const queryString = params.toString();
-        const url = `${API_BASE}/public${queryString ? '?' + queryString : ''}`;
+        const url = `${API_BASE}/public?${params.toString()}&_t=${Date.now()}`;
+        console.log("Fetch URL:", url);
 
-        const res = await fetch(url);
-        const { success, data } = await res.json();
+        // Add timeout to fetch
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 10000); // 10 second timeout
+
+        const res = await fetch(url, { signal: controller.signal });
+        clearTimeout(timeoutId);
+
+        if (!res.ok) {
+          throw new Error(`Server returned ${res.status} ${res.statusText}`);
+        }
+
+        const json = await res.json();
+        console.log("Server response:", json);
+
+        const { success, data } = json;
 
         loading.style.display = "none";
-        if (!success || !data || data.length === 0) {
+
+        if (!success) {
+          throw new Error("API reported failure");
+        }
+
+        if (!data || data.length === 0) {
           empty.style.display = "block";
           return;
         }
+
+        allPosts = data;
 
         data.forEach(item => {
           const card = document.createElement("div");
           card.className = "card";
 
-          const logoHtml = item.photos?.[0]
-            ? `<div class="logo-wrapper"><img src="${item.photos[0]}" alt="${escapeHtml(item.employerName)} logo"></div>`
-            : `<div class="logo-wrapper logo-placeholder"><i class="fa-solid fa-building"></i></div>`;
+          // Logo handling
+          let imgSrc = item.profilePhoto || (item.photos && item.photos.length > 0 ? item.photos[0] : null);
+          const logoHtml = imgSrc
+            ? `<div class="logo-wrapper"><img src="${imgSrc}" alt="Logo"></div>`
+            : `<div class="logo-wrapper logo-placeholder"><i class="fa-solid fa-briefcase"></i></div>`;
 
           const isJob = item.postType === "Job Listing";
           const title = isJob ? item.jobTitle : (item.programName || "Training Program");
-          const subtitle = isJob ? item.industry : "Training & Development";
 
-          const badgeClass = isJob ? "job-badge" : "training-badge";
-          const badgeText = isJob ? "JOB" : "TRAINING";
-
-          let tags = "";
+          // Tags
+          let tagsHtml = `<span class="tag">${isJob ? 'JOB' : 'TRAINING'}</span>`;
           if (isJob) {
-            if (item.workType === "Full-time") tags += `<span class="tag fulltime">Full-time</span>`;
-            if (item.workType === "Part-time") tags += `<span class="tag parttime">Part-time</span>`;
-            if (item.mode === "Remote") tags += `<span class="tag remote">Remote</span>`;
-            if (item.mode === "Hybrid") tags += `<span class="tag remote">Hybrid</span>`;
+            if (item.workType) tagsHtml += `<span class="tag green">${escapeHtml(item.workType)}</span>`;
+            if (item.mode) tagsHtml += `<span class="tag orange">${escapeHtml(item.mode)}</span>`;
+          } else {
+            if (item.startDateTime) tagsHtml += `<span class="tag green">Starts: ${new Date(item.startDateTime).toLocaleDateString()}</span>`;
           }
 
+          const description = isJob ? item.jobDescription : item.programDescription || item.bio || "No description available.";
+
           card.innerHTML = `
-        <div class="card-header">
-          ${logoHtml}
-          <div>
-            <div class="post-type-badge ${badgeClass}">${badgeText}</div>
-            <div class="card-title">${escapeHtml(title || "Untitled Opportunity")}</div>
-            <div class="card-subtitle">${escapeHtml(item.employerName)}</div>
-          </div>
-        </div>
-        <div class="card-body">
-          <div class="card-location">
-            <i class="fa-solid fa-location-dot"></i> ${escapeHtml(item.location || "Location not specified")}
-          </div>
-          ${tags ? `<div class="tags">${tags}</div>` : ""}
-          <div class="card-desc">${escapeHtml(isJob ? item.jobDescription : item.programDescription || item.bio || "No description available.")}</div>
-          <div class="card-actions">
-            <button class="btn-sm btn-action" onclick='openInterestModal("${item._id}", "${escapeHtml(title)} – ${escapeHtml(item.employerName)}")'>
-              I'm Interested
-            </button>
-            <button class="btn-sm btn-outline" onclick='alert("Full details coming soon!")'>
-              View Details
-            </button>
-          </div>
-        </div>
-      `;
+            <div class="card-header">
+              ${logoHtml}
+              <div>
+                <div class="card-title">${escapeHtml(title || "Untitled")}</div>
+                <div class="card-subtitle">${escapeHtml(item.employerName)}</div>
+              </div>
+            </div>
+            
+            <div class="card-body">
+              <div class="card-location"><i class="fa-solid fa-location-dot"></i> ${escapeHtml(item.location || "Location not specified")}</div>
+              <div class="tags">${tagsHtml}</div>
+              <div class="card-desc">${escapeHtml(description)}</div>
+              
+              <div class="card-actions">
+                <button class="btn-sm btn-action" onclick='openInterestModal("${item._id}")'>
+                  I'm Interested
+                </button>
+                <button class="btn-sm btn-outline" onclick='openDetails("${item._id}")'>
+                  Details
+                </button>
+              </div>
+            </div>
+          `;
           grid.appendChild(card);
         });
 
-        gsap.from(".card", { y: 60, opacity: 0, duration: 0.9, stagger: 0.14, ease: "power3.out" });
+        // Animation removed to ensure visibility
+        // if (typeof gsap !== 'undefined') {
+        //   gsap.from(".card", { y: 30, opacity: 0, duration: 0.6, stagger: 0.05, ease: "power2.out" });
+        // }
 
       } catch (err) {
-        console.error(err);
+        console.error("Load Error:", err);
         loading.style.display = "none";
-        grid.innerHTML = `<div class="alert alert-error">Failed to load opportunities. Please try again later.</div>`;
+        grid.innerHTML = `<div class="alert alert-error">Failed to load opportunities. <br>Error: ${err.message}</div>`;
       }
     }
 
-    function openInterestModal(id, title) {
-      currentPostId = id;
-      document.getElementById("modalTitle").textContent = title;
-      document.getElementById("modalStatus").innerHTML = "";
-      ["i_name", "i_email", "i_phone", "i_message"].forEach(f => document.getElementById(f).value = "");
-      document.getElementById("modal").classList.add("show");
-      gsap.from(".modal-box", { scale: 0.88, opacity: 0, duration: 0.45, ease: "back.out(1.7)" });
+    function escapeHtml(text) {
+      if (!text) return "";
+      return String(text).replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
     }
 
-    document.getElementById("closeModal").onclick = () => {
-      document.getElementById("modal").classList.remove("show");
+    // Modal Functions
+    function openInterestModal(id) {
+      const item = allPosts.find(p => p._id === id);
+      if (!item) return;
+
+      const isJob = item.postType === "Job Listing";
+      const title = isJob ? item.jobTitle : (item.programName || "Training Program");
+      const modalTitle = `${title} – ${item.employerName}`;
+
+      currentPostId = id;
+      document.getElementById("modalTitle").textContent = modalTitle;
+      document.getElementById("modalStatus").innerHTML = "";
+      ["i_name", "i_email", "i_phone", "i_message"].forEach(f => document.getElementById(f).value = "");
+
+      const modal = document.getElementById("modal");
+      modal.classList.add("show");
+      gsap.fromTo("#modal .modal-box", { scale: 0.9, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.3, ease: "back.out(1.2)" });
+    }
+
+    function openDetails(id) {
+      const item = allPosts.find(p => p._id === id);
+      if (!item) return;
+
+      const isJob = item.postType === "Job Listing";
+      const title = isJob ? item.jobTitle : (item.programName || "Training Program");
+      const description = isJob ? item.jobDescription : item.programDescription;
+
+      let content = `
+        <div style="display:flex; align-items:center; gap:1.5rem; margin-bottom:1.5rem;">
+          ${item.profilePhoto ?
+          `<img src="${item.profilePhoto}" style="width:80px; height:80px; border-radius:1rem; object-fit:cover;">` :
+          `<div style="width:80px; height:80px; border-radius:1rem; background:#eee; display:flex; align-items:center; justify-content:center; font-size:2rem; color:#aaa;"><i class="fa-solid fa-building"></i></div>`
+        }
+          <div>
+            <h2 style="margin:0; font-size:1.5rem; color:var(--text-main);">${escapeHtml(title)}</h2>
+            <div style="color:var(--primary); font-weight:600; margin-top:0.25rem;">${escapeHtml(item.employerName)}</div>
+          </div>
+        </div>
+        
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:1rem; margin-bottom:1.5rem; background:rgba(255,255,255,0.5); padding:1.5rem; border-radius:1rem; border:1px solid rgba(0,0,0,0.05);">
+          <div><strong>Location:</strong><br>${escapeHtml(item.location || "N/A")}</div>
+          ${item.registrationNumber ? `<div><strong>Reg. Number:</strong><br>${escapeHtml(item.registrationNumber)}</div>` : ''}
+          ${isJob ? `
+            <div><strong>Industry:</strong><br>${escapeHtml(item.industry || "N/A")}</div>
+            <div><strong>Work Type:</strong><br>${escapeHtml(item.workType || "N/A")}</div>
+            <div><strong>Mode:</strong><br>${escapeHtml(item.mode || "N/A")}</div>
+          ` : `
+            <div><strong>Start Date:</strong><br>${item.startDateTime ? new Date(item.startDateTime).toLocaleDateString() : "N/A"}</div>
+          `}
+        </div>
+
+        <h3 style="font-size:1.1rem; margin-bottom:10px; color:var(--text-main);">About the Opportunity</h3>
+        <p style="line-height:1.7; color:var(--text-muted); white-space:pre-wrap; margin-bottom:20px;">${escapeHtml(description || "No description provided.")}</p>
+        
+        ${item.bio ? `
+          <h3 style="font-size:1.1rem; margin-bottom:10px; color:var(--text-main);">About the Employer</h3>
+          <p style="line-height:1.7; color:var(--text-muted); white-space:pre-wrap; margin-bottom:20px;">${escapeHtml(item.bio)}</p>
+        ` : ''}
+        
+        ${item.videoUrl ? `
+          <h3 style="font-size:1.1rem; margin-bottom:10px; color:var(--text-main);">Video Introduction</h3>
+          <a href="${item.videoUrl}" target="_blank" class="btn-outline" style="display:inline-flex; align-items:center; gap:0.5rem; padding:10px 20px; border-radius:50px; text-decoration:none; margin-bottom:20px;">
+            <i class="fa-brands fa-youtube"></i> Watch Video
+          </a>
+        ` : ''}
+
+        ${item.photos && item.photos.length > 0 ? `
+          <h3 style="font-size:1.1rem; margin-bottom:10px; color:var(--text-main);">Gallery</h3>
+          <div class="gallery-grid">
+            ${item.photos.map(url => `<img src="${url}" class="gallery-img" onclick="window.open('${url}', '_blank')">`).join('')}
+          </div>
+        ` : ''}
+      `;
+
+      document.getElementById("detailsContent").innerHTML = content;
+      const modal = document.getElementById("detailsModal");
+      modal.classList.add("show");
+      gsap.fromTo("#detailsModal .modal-box", { scale: 0.9, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.3, ease: "back.out(1.2)" });
+    }
+
+    // Event Listeners
+    document.getElementById("closeModal").onclick = () => document.getElementById("modal").classList.remove("show");
+    document.getElementById("closeDetailsModal").onclick = () => document.getElementById("detailsModal").classList.remove("show");
+
+    window.onclick = (e) => {
+      if (e.target.classList.contains("modal")) {
+        e.target.classList.remove("show");
+      }
     };
 
     document.getElementById("sendInterest").onclick = async () => {
@@ -696,7 +816,7 @@
         return;
       }
 
-      btn.innerHTML = "Sending...";
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
       btn.disabled = true;
 
       try {
@@ -713,48 +833,21 @@
             document.getElementById("modal").classList.remove("show");
             btn.disabled = false;
             btn.innerHTML = "Send Application";
-          }, 2200);
+          }, 2000);
         } else {
           throw new Error(data.message || "Failed");
         }
       } catch (e) {
+        console.error(e);
         status.innerHTML = `<div class="alert alert-error">Error: ${e.message}</div>`;
         btn.disabled = false;
         btn.innerHTML = "Send Application";
       }
     };
 
-    function escapeHtml(text) {
-      if (!text) return "";
-      return String(text)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;");
-    }
-
-    document.getElementById("refreshBtn").addEventListener("click", () => loadOpportunities(getCurrentFilters()));
-
-    // Filter event listeners
+    // Filters
     document.getElementById("applyFilters").addEventListener("click", () => {
-      const filters = getCurrentFilters();
-      loadOpportunities(filters);
-    });
-
-    document.getElementById("clearFilters").addEventListener("click", () => {
-      document.getElementById("searchInput").value = "";
-      document.getElementById("locationFilter").value = "";
-      document.getElementById("postTypeFilter").value = "";
-      document.getElementById("industryFilter").value = "";
-      document.getElementById("workTypeFilter").value = "";
-      document.getElementById("modeFilter").value = "";
-      loadOpportunities();
-    });
-
-    // Helper to get current filter values
-    function getCurrentFilters() {
-      return {
+      const filters = {
         search: document.getElementById("searchInput").value.trim(),
         location: document.getElementById("locationFilter").value.trim(),
         postType: document.getElementById("postTypeFilter").value,
@@ -762,11 +855,20 @@
         workType: document.getElementById("workTypeFilter").value,
         mode: document.getElementById("modeFilter").value
       };
-    }
+      loadOpportunities(filters);
+    });
+
+    document.getElementById("clearFilters").addEventListener("click", () => {
+      document.querySelectorAll("input, select").forEach(el => el.value = "");
+      loadOpportunities();
+    });
+
+    document.getElementById("refreshBtn").addEventListener("click", () => loadOpportunities());
 
     // Init
     loadOpportunities();
   </script>
+
 </body>
 
 </html>

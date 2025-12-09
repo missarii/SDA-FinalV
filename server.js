@@ -1,4 +1,4 @@
-// server.js (ESM - Node 20+)
+// server.js (ESM - Node 20+) - Restart Triggered
 import express from "express";
 import mongoose from "mongoose";
 import bodyParser from "body-parser";
@@ -53,22 +53,22 @@ mongoose.connect(MONGO_URL, {
 
     // ----------------- SUBSERVERS (defensive) -----------------
     const subservers = ["accommodation", "assistive", "cleaning", "early-childhood",
-       "support", "gardening", "transport", "plan-manage", "therapy", "employment", "social"];
+      "support", "gardening", "transport", "plan-manage", "therapy", "employment", "social"];
     for (const name of subservers) {
-    try {
-    // dynamic import so missing files don't crash the entire server
-    const modulePath = `./subservers/${name}.js`;
-    // eslint-disable-next-line no-await-in-loop
-    const imported = await import(modulePath);
-    const router = imported.default || imported.router || imported;
-    app.use(`/${name}`, router);
-    console.log(`Mounted /${name} from ${modulePath}`);
+      try {
+        // dynamic import so missing files don't crash the entire server
+        const modulePath = `./subservers/${name}.js`;
+        // eslint-disable-next-line no-await-in-loop
+        const imported = await import(modulePath);
+        const router = imported.default || imported.router || imported;
+        app.use(`/${name}`, router);
+        console.log(`Mounted /${name} from ${modulePath}`);
       } catch (err) {
-    console.warn(`Could not load ./subservers/${name}.js — mounting placeholder. Error:`, err.message);
-    // placeholder router returning 501 so the app doesn't crash
-    const placeholder = express.Router();
-    placeholder.all("/*", (req, res) => res.status(501).json({ error: `${name} subserver not implemented` }));
-    app.use(`/${name}`, placeholder);
+        console.warn(`Could not load ./subservers/${name}.js — mounting placeholder. Error:`, err.message);
+        // placeholder router returning 501 so the app doesn't crash
+        const placeholder = express.Router();
+        placeholder.all("/*", (req, res) => res.status(501).json({ error: `${name} subserver not implemented` }));
+        app.use(`/${name}`, placeholder);
       }
     }
     // ----------------- START -----------------
@@ -81,89 +81,89 @@ mongoose.connect(MONGO_URL, {
   });
 // ----------------- MODEL -----------------
 const UserSchema = new mongoose.Schema({
-name: String,
-email: { type: String, unique: true },
-password: String
+  name: String,
+  email: { type: String, unique: true },
+  password: String
 }, { timestamps: true });
 const User = mongoose.models.User || mongoose.model("User", UserSchema);
 // ----------------- EMAIL OTP -----------------
 // NOTE: use env vars for credentials in production
 const transporter = nodemailer.createTransport({
-service: "gmail",
-auth: {
-user: process.env.EMAIL_USER || "onsolve.com.au@gmail.com",
-pass: process.env.EMAIL_PASS || "cgrayiylfrprbjgh"
+  service: "gmail",
+  auth: {
+    user: process.env.EMAIL_USER || "onsolve.com.au@gmail.com",
+    pass: process.env.EMAIL_PASS || "cgrayiylfrprbjgh"
   }
 });
 let OTP_STORE = {}; // simple in-memory store (reset on restart)
 // ----------------- SEND OTP -----------------
 app.post("/send-otp", async (req, res) => {
-try {
-const { email } = req.body;
-if (!email) return res.status(400).json({ success: false, message: "Email required" });
-const otp = Math.floor(100000 + Math.random() * 900000).toString();
-OTP_STORE[email] = { otp, createdAt: Date.now() };
-await transporter.sendMail({
-from: process.env.EMAIL_USER || "onsolve.com.au@gmail.com",
-to: email,
-subject: "Your OTP",
-text: `Your OTP is ${otp}. It expires in 10 minutes.`
+  try {
+    const { email } = req.body;
+    if (!email) return res.status(400).json({ success: false, message: "Email required" });
+    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+    OTP_STORE[email] = { otp, createdAt: Date.now() };
+    await transporter.sendMail({
+      from: process.env.EMAIL_USER || "onsolve.com.au@gmail.com",
+      to: email,
+      subject: "Your OTP",
+      text: `Your OTP is ${otp}. It expires in 10 minutes.`
     });
-return res.json({ success: true, message: "OTP sent!" });
+    return res.json({ success: true, message: "OTP sent!" });
   } catch (err) {
-console.error("send-otp error:", err);
-return res.status(500).json({ success: false, message: "Failed to send OTP" });
+    console.error("send-otp error:", err);
+    return res.status(500).json({ success: false, message: "Failed to send OTP" });
   }
 });
 // ----------------- SIGNUP -----------------
 app.post("/signup", async (req, res) => {
-try {
-const { name, email, otp, password } = req.body;
-if (!name || !email || !otp || !password) {
-return res.status(400).json({ success: false, message: "All fields required" });
+  try {
+    const { name, email, otp, password } = req.body;
+    if (!name || !email || !otp || !password) {
+      return res.status(400).json({ success: false, message: "All fields required" });
     }
-const record = OTP_STORE[email];
-if (!record || record.otp !== otp) {
-return res.json({ success: false, message: "Invalid or expired OTP" });
+    const record = OTP_STORE[email];
+    if (!record || record.otp !== otp) {
+      return res.json({ success: false, message: "Invalid or expired OTP" });
     }
-// optional expiry (10 minutes)
-if (Date.now() - record.createdAt > 10 * 60 * 1000) {
-delete OTP_STORE[email];
-return res.json({ success: false, message: "OTP expired" });
+    // optional expiry (10 minutes)
+    if (Date.now() - record.createdAt > 10 * 60 * 1000) {
+      delete OTP_STORE[email];
+      return res.json({ success: false, message: "OTP expired" });
     }
-const hashed = await bcrypt.hash(password, 10);
-const existing = await User.findOne({ email });
-if (existing) return res.json({ success: false, message: "User already exists" });
-await User.create({ name, email, password: hashed });
-delete OTP_STORE[email];
-return res.json({ success: true, message: "Signup Success" });
+    const hashed = await bcrypt.hash(password, 10);
+    const existing = await User.findOne({ email });
+    if (existing) return res.json({ success: false, message: "User already exists" });
+    await User.create({ name, email, password: hashed });
+    delete OTP_STORE[email];
+    return res.json({ success: true, message: "Signup Success" });
   } catch (err) {
-console.error("signup error:", err);
-return res.status(500).json({ success: false, message: "Signup failed" });
+    console.error("signup error:", err);
+    return res.status(500).json({ success: false, message: "Signup failed" });
   }
 });
 // ----------------- LOGIN -----------------
 app.post("/login", async (req, res) => {
-try {
-const { email, password } = req.body;
-if (!email || !password) return res.status(400).json({ success: false, message: "Email & password required" });
+  try {
+    const { email, password } = req.body;
+    if (!email || !password) return res.status(400).json({ success: false, message: "Email & password required" });
 
-// Special case for admin
-if (email === "admin@onsolve.au" && password === "OnSolve@621126") {
-  const token = jsonwebtoken.sign({ email: "admin@onsolve.au", name: "Admin", isAdmin: true }, JWT_SECRET, { expiresIn: '24h' });
-  return res.json({ success: true, message: "Admin Login Success", name: "Admin", token });
-}
+    // Special case for admin
+    if (email === "admin@onsolve.au" && password === "OnSolve@621126") {
+      const token = jsonwebtoken.sign({ email: "admin@onsolve.au", name: "Admin", isAdmin: true }, JWT_SECRET, { expiresIn: '24h' });
+      return res.json({ success: true, message: "Admin Login Success", name: "Admin", token });
+    }
 
-const user = await User.findOne({ email });
-if (!user) return res.json({ success: false, message: "User not found" });
-const match = await bcrypt.compare(password, user.password);
-if (!match) return res.json({ success: false, message: "Wrong password" });
+    const user = await User.findOne({ email });
+    if (!user) return res.json({ success: false, message: "User not found" });
+    const match = await bcrypt.compare(password, user.password);
+    if (!match) return res.json({ success: false, message: "Wrong password" });
 
-const token = jsonwebtoken.sign({ email: user.email, name: user.name, isAdmin: false }, JWT_SECRET, { expiresIn: '24h' });
-return res.json({ success: true, message: "Login Success", name: user.name, token });
+    const token = jsonwebtoken.sign({ email: user.email, name: user.name, isAdmin: false }, JWT_SECRET, { expiresIn: '24h' });
+    return res.json({ success: true, message: "Login Success", name: user.name, token });
   } catch (err) {
-console.error("login error:", err);
-return res.status(500).json({ success: false, message: "Login failed" });
+    console.error("login error:", err);
+    return res.status(500).json({ success: false, message: "Login failed" });
   }
 });
 // ----------------- ME -----------------

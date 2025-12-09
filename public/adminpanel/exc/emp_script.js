@@ -19,7 +19,7 @@ async function loadPosts() {
         const json = await res.json();
         posts = json.data || [];
       }
-    } catch(e) {
+    } catch (e) {
       const [pending, approved] = await Promise.all([
         fetch(`${API_BASE}/pending`, { headers: { Authorization: `Bearer ${token}` } }).then(r => r.json()),
         fetch(`${API_BASE}/public`).then(r => r.json())
@@ -46,14 +46,21 @@ async function loadPosts() {
       const title = isJob ? post.jobTitle : post.programName;
       const desc = isJob ? post.jobDescription : post.programDescription;
 
+      const profileImg = post.profilePhoto
+        ? `<img src="${post.profilePhoto}" style="width:50px; height:50px; border-radius:8px; object-fit:cover; margin-right:10px;">`
+        : `<div style="width:50px; height:50px; border-radius:8px; background:#eee; display:flex; align-items:center; justify-content:center; margin-right:10px; color:#aaa;"><i class="fas fa-user"></i></div>`;
+
       return `
         <div class="card">
           <div class="post-header">
-            <div>
-              <div class="post-title">${escape(title || "Untitled Opportunity")}</div>
-              <div style="color:var(--muted); margin-top:6px; font-size:0.95rem;">
-                <i class="fas fa-envelope"></i> ${escape(post.posterEmail)}
-                • <i class="fas fa-calendar-alt"></i> ${new Date(post.createdAt).toLocaleDateString()}
+            <div style="display:flex; align-items:center;">
+              ${profileImg}
+              <div>
+                <div class="post-title">${escape(title || "Untitled Opportunity")}</div>
+                <div style="color:var(--muted); margin-top:6px; font-size:0.95rem;">
+                  <i class="fas fa-envelope"></i> ${escape(post.posterEmail)}
+                  • <i class="fas fa-calendar-alt"></i> ${new Date(post.createdAt).toLocaleDateString()}
+                </div>
               </div>
             </div>
             <div class="status-badge status-${post.status}">
@@ -105,7 +112,7 @@ async function loadPosts() {
 }
 
 function escape(str) {
-  return String(str || "").replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[m]);
+  return String(str || "").replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m]);
 }
 
 async function approve(id) {
