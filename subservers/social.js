@@ -2,9 +2,6 @@
 import express from "express";
 import mongoose from "mongoose";
 import multer from "multer";
-import path from "path";
-import { fileURLToPath } from "url";
-import fs from "fs/promises";
 import nodemailer from "nodemailer";
 import jsonwebtoken from "jsonwebtoken";
 
@@ -25,23 +22,12 @@ const transporter = nodemailer.createTransport({
   }
 });
 
-// ---------- FILE PATH HELPERS ----------
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const UPLOAD_DIR = path.join(__dirname, "..", "public", "uploads");
-
-// ensure upload dir exists
-await fs.mkdir(UPLOAD_DIR, { recursive: true });
-
-// ---------- MULTER ----------
-const storage = multer.diskStorage({
-  destination: (_req, _file, cb) => cb(null, UPLOAD_DIR),
-  filename: (_req, file, cb) => {
-    const safe = `${Date.now()}-${file.originalname.replace(/\s+/g, "-")}`;
-    cb(null, safe);
-  }
+// ---------- MULTER (Memory Storage for MongoDB) ----------
+const storage = multer.memoryStorage();
+const upload = multer({
+  storage,
+  limits: { fileSize: 5 * 1024 * 1024 } // 5MB limit per file
 });
-const upload = multer({ storage });
 
 // ---------- MONGOOSE MODEL ----------
 const SocialSchema = new mongoose.Schema({
@@ -151,7 +137,7 @@ router.get("/mine", authenticate, async (req, res) => {
 
 // get all posts (admin only - for management) - moved before parameterized routes
 router.get("/admin/all", authenticate, async (req, res) => {
-    if (req.user.email !== "admin@onsolve.au") return res.status(403).json({ success: false, message: "Admin access required" });
+  if (req.user.email !== "admin@onsolve.au") return res.status(403).json({ success: false, message: "Admin access required" });
   try {
     const list = await Social.find({}).sort({ createdAt: -1 });
     res.json({ success: true, data: list });
@@ -198,8 +184,14 @@ router.post("/:id/photo", authenticate, upload.array("photos", 6), async (req, r
       return res.status(403).json({ success: false, message: "Unauthorized" });
     }
 
-    const urls = (req.files || []).map(f => `/uploads/${f.filename}`);
-    doc.photos.push(...urls);
+    // Convert uploaded files to Base64 and store in MongoDB
+    const base64Images = (req.files || []).map(file => {
+      const base64 = file.buffer.toString('base64');
+      const mimeType = file.mimetype;
+      return `data:${mimeType};base64,${base64}`;
+    });
+
+    doc.photos.push(...base64Images);
     doc.updatedAt = new Date();
     await doc.save();
 
@@ -230,7 +222,7 @@ router.patch("/:id", authenticate, async (req, res) => {
 
     // allow edit only if it's the poster
     const allowed = [
-      "activityName","type","location","date","contactPhone","contactEmail","features","description"
+      "activityName", "type", "location", "date", "contactPhone", "contactEmail", "features", "description"
     ];
     for (const key of allowed) {
       if (body[key] !== undefined) doc[key] = body[key];
@@ -252,18 +244,13 @@ router.delete("/:id", authenticate, async (req, res) => {
     const { id } = req.params;
     const doc = await Social.findById(id);
     if (!doc) return res.status(404).json({ success: false, message: "Not found" });
-    
+
     // Allow deletion if it's the poster or an admin
     if (doc.posterEmail !== req.user.email && req.user.email !== "admin@onsolve.au") {
-        return res.status(403).json({ success: false, message: "Unauthorized" });
+      return res.status(403).json({ success: false, message: "Unauthorized" });
     }
 
-    // remove photo files
-    for (const p of doc.photos || []) {
-      const filename = path.basename(p);
-      const full = path.join(UPLOAD_DIR, filename);
-      try { await fs.unlink(full); } catch (_) {}
-    }
+    // Photos are stored in MongoDB, no file cleanup needed
     await Social.findByIdAndDelete(id);
     res.json({ success: true, message: "Deleted" });
   } catch (err) {
@@ -278,24 +265,19 @@ router.delete("/:id/photo", authenticate, async (req, res) => {
     const { id } = req.params;
     const { photoUrl } = req.body;
     if (!photoUrl) return res.status(400).json({ success: false, message: "photoUrl required" });
-    
+
     const doc = await Social.findById(id);
     if (!doc) return res.status(404).json({ success: false, message: "Post not found" });
-    
+
     // Allow deletion if it's the poster or an admin
     if (doc.posterEmail !== req.user.email && req.user.email !== "admin@onsolve.au") {
-        return res.status(403).json({ success: false, message: "Unauthorized" });
+      return res.status(403).json({ success: false, message: "Unauthorized" });
     }
 
-    // Remove from array
+    // Remove from array (photos are Base64 strings in MongoDB)
     doc.photos = doc.photos.filter(p => p !== photoUrl);
     doc.updatedAt = new Date();
     await doc.save();
-
-    // Delete physical file
-    const filename = path.basename(photoUrl);
-    const full = path.join(UPLOAD_DIR, filename);
-    try { await fs.unlink(full); } catch (e) { console.warn("File delete failed:", e.message); }
 
     res.json({ success: true, message: "Photo deleted", photos: doc.photos });
   } catch (err) {
@@ -372,7 +354,7 @@ router.patch("/:id/admin-edit", authenticate, async (req, res) => {
 
     // Admin can edit any field
     const allowed = [
-      "activityName","type","location","date","contactPhone","contactEmail","features","description","status","rejectionNote"
+      "activityName", "type", "location", "date", "contactPhone", "contactEmail", "features", "description", "status", "rejectionNote"
     ];
     for (const key of allowed) {
       if (body[key] !== undefined) doc[key] = body[key];
@@ -392,10 +374,10 @@ router.get("/:id/interested", authenticate, async (req, res) => {
     const { id } = req.params;
     const doc = await Social.findById(id);
     if (!doc) return res.status(404).json({ success: false, message: "Not found" });
-    
+
     // Only poster or admin can view interested users
     if (doc.posterEmail !== req.user.email && req.user.email !== "admin@onsolve.au") {
-        return res.status(403).json({ success: false, message: "Unauthorized" });
+      return res.status(403).json({ success: false, message: "Unauthorized" });
     }
 
     res.json({ success: true, data: doc.interested || [] });

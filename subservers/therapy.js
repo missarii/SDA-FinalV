@@ -2,9 +2,6 @@
 import express from "express";
 import mongoose from "mongoose";
 import multer from "multer";
-import path from "path";
-import { fileURLToPath } from "url";
-import fs from "fs/promises";
 import nodemailer from "nodemailer";
 import jsonwebtoken from "jsonwebtoken";
 
@@ -25,19 +22,8 @@ const authenticate = (req, res, next) => {
   }
 };
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const UPLOAD_DIR = path.join(__dirname, "..", "public", "uploads");
-await fs.mkdir(UPLOAD_DIR, { recursive: true });
-
-const storage = multer.diskStorage({
-  destination: (_req, _file, cb) => cb(null, UPLOAD_DIR),
-  filename: (_req, file, cb) => {
-    const safe = `therapist-${Date.now()}-${Math.random().toString(36).substr(2, 9)}${path.extname(file.originalname)}`;
-    cb(null, safe);
-  }
-});
-
+// ---------- MULTER (Memory Storage for MongoDB) ----------
+const storage = multer.memoryStorage();
 const upload = multer({
   storage,
   limits: { fileSize: 8 * 1024 * 1024 },
@@ -141,12 +127,10 @@ router.post("/:id/photo", authenticate, upload.array("photos", 1), async (req, r
     if (!doc) return res.status(404).json({ success: false });
     if (doc.posterEmail !== req.user.email) return res.status(403).json({ success: false, message: "Unauthorized" });
 
-    // Delete old photo if exists
-    if (doc.photo) {
-      try { await fs.unlink(path.join(UPLOAD_DIR, path.basename(doc.photo))); } catch (_) { }
-    }
-
-    doc.photo = `/uploads/${file.filename}`;
+    // Convert to Base64 and store in MongoDB (old photo is automatically replaced)
+    const base64 = file.buffer.toString('base64');
+    const mimeType = file.mimetype;
+    doc.photo = `data:${mimeType};base64,${base64}`;
     doc.updatedAt = new Date();
     await doc.save();
 
@@ -195,12 +179,7 @@ router.delete("/:id", authenticate, async (req, res) => {
       return res.status(403).json({ success: false, message: "Unauthorized" });
     }
 
-    // remove photo file
-    if (doc.photo) {
-      const filename = path.basename(doc.photo);
-      const full = path.join(UPLOAD_DIR, filename);
-      try { await fs.unlink(full); } catch (_) { }
-    }
+    // Photos are stored in MongoDB, no file cleanup needed
     await Therapy.findByIdAndDelete(id);
     res.json({ success: true, message: "Deleted" });
   } catch (err) {
@@ -215,8 +194,8 @@ router.delete("/:id/photo", authenticate, async (req, res) => {
   const doc = await Therapy.findById(req.params.id);
   if (!doc || doc.posterEmail !== req.user.email) return res.status(403).json({ success: false, message: "Unauthorized" });
 
+  // Remove photo from MongoDB (photos are Base64 strings)
   if (doc.photo === photoUrl) {
-    try { await fs.unlink(path.join(UPLOAD_DIR, path.basename(photoUrl))); } catch (_) { }
     doc.photo = null;
     await doc.save();
   }

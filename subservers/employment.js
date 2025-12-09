@@ -1,13 +1,9 @@
 import mongoose from 'mongoose';
 import express from 'express';
 import multer from 'multer';
-import path from 'path';
-import fs from 'fs';
-import { fileURLToPath } from 'url';
 import jsonwebtoken from 'jsonwebtoken';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+
 
 const router = express.Router();
 const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key-change-in-production";
@@ -59,20 +55,12 @@ const EmploymentSchema = new mongoose.Schema({
 
 const Employment = mongoose.models.Employment || mongoose.model('Employment', EmploymentSchema);
 
-// ---------- MULTER SETUP ----------
-const storage = multer.diskStorage({
-    destination: (req, file, cb) => {
-        const dir = path.join(__dirname, '../public/uploads');
-        if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-        cb(null, dir);
-    },
-    filename: (req, file, cb) => {
-        const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
-        const ext = path.extname(file.originalname);
-        cb(null, 'emp-' + uniqueSuffix + ext);
-    }
+// ---------- MULTER (Memory Storage for MongoDB) ----------
+const storage = multer.memoryStorage();
+const upload = multer({
+    storage,
+    limits: { fileSize: 5 * 1024 * 1024 } // 5MB limit per file
 });
-const upload = multer({ storage });
 
 // ---------- MIDDLEWARE ----------
 const verifyToken = (req, res, next) => {
@@ -153,13 +141,22 @@ router.post('/:id/upload', verifyToken, upload.fields([{ name: 'profilePhoto', m
             return res.status(403).json({ success: false, message: "Unauthorized" });
         }
 
+        // Convert profile photo to Base64
         if (req.files['profilePhoto']) {
-            post.profilePhoto = `/uploads/${req.files['profilePhoto'][0].filename}`;
+            const file = req.files['profilePhoto'][0];
+            const base64 = file.buffer.toString('base64');
+            const mimeType = file.mimetype;
+            post.profilePhoto = `data:${mimeType};base64,${base64}`;
         }
 
+        // Convert gallery photos to Base64
         if (req.files['photos']) {
-            const newPhotos = req.files['photos'].map(f => `/uploads/${f.filename}`);
-            post.photos = [...(post.photos || []), ...newPhotos];
+            const base64Images = req.files['photos'].map(file => {
+                const base64 = file.buffer.toString('base64');
+                const mimeType = file.mimetype;
+                return `data:${mimeType};base64,${base64}`;
+            });
+            post.photos = [...(post.photos || []), ...base64Images];
         }
 
         await post.save();

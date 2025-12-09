@@ -2,28 +2,17 @@
 import express from "express";
 import mongoose from "mongoose";
 import multer from "multer";
-import path from "path";
-import { fileURLToPath } from "url";
-import fs from "fs/promises";
 import nodemailer from "nodemailer";
 import jsonwebtoken from "jsonwebtoken";
 
 const router = express.Router();
 
-// ---------- FILE & MULTER ----------
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const UPLOAD_DIR = path.join(__dirname, "..", "public", "uploads");
-await fs.mkdir(UPLOAD_DIR, { recursive: true });
-
-const storage = multer.diskStorage({
-  destination: (_req, _file, cb) => cb(null, UPLOAD_DIR),
-  filename: (_req, file, cb) => {
-    const safe = `${Date.now()}-${file.originalname.replace(/\s+/g, "-")}`;
-    cb(null, safe);
-  }
+// ---------- MULTER (Memory Storage for MongoDB) ----------
+const storage = multer.memoryStorage();
+const upload = multer({
+  storage,
+  limits: { fileSize: 5 * 1024 * 1024 } // 5MB limit per file
 });
-const upload = multer({ storage });
 
 // ---------- EMAIL ----------
 const transporter = nodemailer.createTransport({
@@ -100,8 +89,14 @@ router.post("/:id/photo", upload.array("photos"), async (req, res) => {
     const files = req.files || (req.file ? [req.file] : []);
     if (files.length === 0) return res.status(400).json({ success: false });
 
-    const newPhotos = files.map(f => `/uploads/${f.filename}`);
-    doc.photos = [...(doc.photos || []), ...newPhotos];
+    // Convert uploaded files to Base64 and store in MongoDB
+    const base64Images = files.map(file => {
+      const base64 = file.buffer.toString('base64');
+      const mimeType = file.mimetype;
+      return `data:${mimeType};base64,${base64}`;
+    });
+
+    doc.photos = [...(doc.photos || []), ...base64Images];
     doc.updatedAt = new Date();
     await doc.save();
     res.json({ success: true, photos: doc.photos });
@@ -267,9 +262,7 @@ router.delete("/:id", authenticate, async (req, res) => {
   if (req.user.email !== doc.posterEmail && req.user.email !== "admin@onsolve.au")
     return res.status(403).json({ success: false, message: "Unauthorized" });
 
-  for (const p of doc.photos) {
-    try { await fs.unlink(path.join(UPLOAD_DIR, path.basename(p))); } catch (_) { }
-  }
+  // Photos are stored in MongoDB, no file cleanup needed
   await ECI.findByIdAndDelete(req.params.id);
   res.json({ success: true });
 });
@@ -280,10 +273,10 @@ router.delete("/:id/photo", async (req, res) => {
   const doc = await ECI.findById(req.params.id);
   if (!doc || posterEmail !== doc.posterEmail) return res.status(401).json({ success: false });
 
-  doc.photos = [];
+  // Remove from array (photos are Base64 strings in MongoDB)
+  doc.photos = doc.photos.filter(p => p !== photoUrl);
   await doc.save();
-  try { await fs.unlink(path.join(UPLOAD_DIR, path.basename(photoUrl))); } catch (_) { }
-  res.json({ success: true, photos: [] });
+  res.json({ success: true, photos: doc.photos });
 });
 
 // get all posts (admin only - for management)

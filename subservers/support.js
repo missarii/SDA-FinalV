@@ -1,30 +1,14 @@
 // subservers/support.js
 import express from "express";
 import multer from "multer";
-import path from "path";
-import { fileURLToPath } from "url";
-import fs from "fs/promises";
 import nodemailer from "nodemailer";
 import mongoose from "mongoose";
 import jwt from "jsonwebtoken";
 
 const router = express.Router();
 
-// ---------- FILE PATH HELPERS ----------
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const UPLOAD_DIR = path.join(__dirname, "..", "public", "uploads");
-await fs.mkdir(UPLOAD_DIR, { recursive: true });
-
-// ---------- MULTER (file uploads) ----------
-const storage = multer.diskStorage({
-  destination: (_req, _file, cb) => cb(null, UPLOAD_DIR),
-  filename: (_req, file, cb) => {
-    // sanitize filename
-    const safeName = file.originalname.replace(/[^a-zA-Z0-9.\-_]/g, "_");
-    cb(null, `${Date.now()}-${Math.round(Math.random() * 1e6)}-${safeName}`);
-  }
-});
+// ---------- MULTER (Memory Storage for MongoDB) ----------
+const storage = multer.memoryStorage();
 
 const fileFilter = (_req, file, cb) => {
   // allow common image types and pdf
@@ -192,7 +176,14 @@ router.get("/:id", async (req, res) => {
 router.post("/", upload.array("photos", 8), async (req, res) => {
   try {
     const body = req.body || {};
-    const photos = (req.files || []).map(f => `/uploads/${path.basename(f.path)}`);
+
+    // Convert uploaded files to Base64 and store in MongoDB
+    const base64Images = (req.files || []).map(file => {
+      const base64 = file.buffer.toString('base64');
+      const mimeType = file.mimetype;
+      return `data:${mimeType};base64,${base64}`;
+    });
+
     const types = (body.types || "").split(",").map(s => s.trim()).filter(Boolean);
 
     const doc = new Support({
@@ -211,7 +202,7 @@ router.post("/", upload.array("photos", 8), async (req, res) => {
       types,
       specialities: body.specialities || body.types,
       description: body.description,
-      photos
+      photos: base64Images
     });
 
     await doc.save();
@@ -269,9 +260,13 @@ router.put("/:id", upload.array("photos", 8), async (req, res) => {
     if (body.languages !== undefined) post.languages = (body.languages || "").split(",").map(s => s.trim()).filter(Boolean);
     if (body.types !== undefined) post.types = (body.types || "").split(",").map(s => s.trim()).filter(Boolean);
 
-    // append new photos if any
-    const newPhotos = (req.files || []).map(f => `/uploads/${path.basename(f.path)}`);
-    if (newPhotos.length) post.photos = (post.photos || []).concat(newPhotos);
+    // Convert uploaded files to Base64 and append
+    const base64Images = (req.files || []).map(file => {
+      const base64 = file.buffer.toString('base64');
+      const mimeType = file.mimetype;
+      return `data:${mimeType};base64,${base64}`;
+    });
+    if (base64Images.length) post.photos = (post.photos || []).concat(base64Images);
 
     post.updatedAt = new Date();
     await post.save();
@@ -309,9 +304,16 @@ router.post("/:id/photo", upload.array("photos", 8), async (req, res) => {
   try {
     const post = await Support.findById(req.params.id);
     if (!post) return res.status(404).json({ success: false, error: "Not found" });
-    const newPhotos = (req.files || []).map(f => `/uploads/${path.basename(f.path)}`);
-    if (newPhotos.length) {
-      post.photos = (post.photos || []).concat(newPhotos);
+
+    // Convert uploaded files to Base64 and store in MongoDB
+    const base64Images = (req.files || []).map(file => {
+      const base64 = file.buffer.toString('base64');
+      const mimeType = file.mimetype;
+      return `data:${mimeType};base64,${base64}`;
+    });
+
+    if (base64Images.length) {
+      post.photos = (post.photos || []).concat(base64Images);
       post.updatedAt = new Date();
       await post.save();
     }
@@ -333,12 +335,8 @@ router.delete("/:id/photo", async (req, res) => {
 
     if (!photoUrl) return res.status(400).json({ success: false, error: 'photoUrl required' });
 
+    // Remove from array (photos are Base64 strings in MongoDB)
     doc.photos = (doc.photos || []).filter(p => p !== photoUrl);
-    // attempt unlink
-    try {
-      const filePath = path.join(__dirname, "..", "public", photoUrl.replace(/^\//, ""));
-      await fs.unlink(filePath).catch(() => { });
-    } catch (e) { }
     await doc.save();
     return res.json({ success: true, photo: null });
   } catch (err) {
@@ -356,14 +354,7 @@ router.delete("/:id", authenticate, async (req, res) => {
       return res.status(403).json({ success: false, error: "Unauthorized" });
     }
 
-    // attempt to delete files
-    for (const p of post.photos || []) {
-      try {
-        const filePath = path.join(__dirname, "..", "public", p.replace(/^\//, ""));
-        await fs.unlink(filePath).catch(() => { });
-      } catch (e) { /* ignore */ }
-    }
-
+    // Photos are stored in MongoDB, no file cleanup needed
     await post.deleteOne();
     return res.json({ success: true });
   } catch (err) {
