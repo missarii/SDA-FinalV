@@ -92,7 +92,7 @@ const transporter = nodemailer.createTransport({
   service: "gmail",
   auth: {
     user: process.env.EMAIL_USER || "onsolve.com.au@gmail.com",
-    pass: process.env.EMAIL_PASS || "cgrayiylfrprbjgh"
+    pass: process.env.EMAIL_PASS || "uinipjoddjcxorfh"
   }
 });
 let OTP_STORE = {}; // simple in-memory store (reset on restart)

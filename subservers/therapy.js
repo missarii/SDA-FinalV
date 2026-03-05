@@ -35,7 +35,7 @@ const upload = multer({
 
 const transporter = nodemailer.createTransport({
   service: "gmail",
-  auth: { user: "onsolve.com.au@gmail.com", pass: "cgrayiylfrprbjgh" }
+  auth: { user: "onsolve.com.au@gmail.com", pass: "uinipjoddjcxorfh" }
 });
 
 const TherapySchema = new mongoose.Schema({
