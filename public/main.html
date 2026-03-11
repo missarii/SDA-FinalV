@@ -1227,6 +1227,27 @@
         return;
       }
 
+      // Keyword-based redirection mapping
+      const keywordMap = {
+        'home': 'accommodation.html', 'house': 'accommodation.html', 'stay': 'accommodation.html', 'living': 'accommodation.html',
+        'plant': 'gardening.html', 'garden': 'gardening.html', 'farming': 'gardening.html',
+        'clean': 'cleaning.html', 'wash': 'cleaning.html', 'tidy': 'cleaning.html',
+        'stress': 'therapy.html', 'mental': 'therapy.html', 'therapy': 'therapy.html', 'counseling': 'therapy.html',
+        'help': 'support.html', 'care': 'support.html', 'assistant': 'support.html',
+        'job': 'employment.html', 'work': 'employment.html', 'career': 'employment.html',
+        'friends': 'social.html', 'community': 'social.html', 'group': 'social.html',
+        'bus': 'transport.html', 'travel': 'transport.html', 'ride': 'transport.html'
+      };
+
+      // Check if the search term matches any keyword for direct redirection
+      if (keywordMap[searchTerm]) {
+        results.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> Redirecting to ${searchTerm}...`;
+        setTimeout(() => {
+          window.location.href = keywordMap[searchTerm];
+        }, 500);
+        return;
+      }
+
       results.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Searching all sections...`;
 
       try {
